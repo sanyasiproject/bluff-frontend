@@ -1,4 +1,4 @@
-import { inviteLink, inviteMessage, inviteText, whatsappUrl } from '../lib/invite';
+import { inviteLink, inviteMessage, inviteText, whatsappUrl, type InviteFrom } from '../lib/invite';
 import { WhatsAppIcon } from './Icons';
 import { APP_NAME } from '../types';
 
@@ -13,11 +13,13 @@ interface Props {
   requests?: number;
   /** friends online now, shown in green on the Friends button */
   online?: number;
+  /** game and inviter, for the link's preview card */
+  from?: InviteFrom;
 }
 
 /** one compact row: WhatsApp, share sheet, copy, friends; the link drops people straight into this room */
-export function InvitePanel({ code, pin, onToast, onFriends, requests = 0, online = 0 }: Props) {
-  const link = inviteLink(code, pin);
+export function InvitePanel({ code, pin, onToast, onFriends, requests = 0, online = 0, from }: Props) {
+  const link = inviteLink(code, pin, from);
   const canShare = typeof navigator.share === 'function';
 
   const share = async () => {
@@ -31,11 +33,11 @@ export function InvitePanel({ code, pin, onToast, onFriends, requests = 0, onlin
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(inviteMessage(code, pin));
+      await navigator.clipboard.writeText(inviteMessage(code, pin, from));
       onToast('Invite copied, paste it anywhere');
     } catch {
       // clipboard is blocked on plain-http pages, so let the player copy it by hand
-      window.prompt('Copy this invite', inviteMessage(code, pin));
+      window.prompt('Copy this invite', inviteMessage(code, pin, from));
     }
   };
 
@@ -43,7 +45,7 @@ export function InvitePanel({ code, pin, onToast, onFriends, requests = 0, onlin
     <section className="invite-bar">
       <p className="invite-caption">Invite friends</p>
       <div className="share-row">
-        <a className="share-btn whatsapp" href={whatsappUrl(code, pin)} target="_blank" rel="noopener noreferrer">
+        <a className="share-btn whatsapp" href={whatsappUrl(code, pin, from)} target="_blank" rel="noopener noreferrer">
           <span>
             <WhatsAppIcon />
           </span>

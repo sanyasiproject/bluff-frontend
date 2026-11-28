@@ -2,6 +2,7 @@
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
 import { SPIKES_LIVES, type SpikeDir, type SpikesView } from '../../types';
+import { Banda, type BandaMood } from './Banda';
 import { cellSafe, freeCells, hitBy, reachesOf, reachRect, type Cell } from './rules';
 
 interface Props {
@@ -21,6 +22,17 @@ interface Props {
   onThud: () => void;
   onHit: (ids: string[]) => void;
   onTick: (msLeft: number, onMe: boolean) => void;
+}
+
+/** a player's drawn motion, worked out once per frame (a repeat render of the same frame reuses it) */
+interface Motion {
+  frame: number;
+  p: [number, number];
+  lean: number;
+  at: number;
+  v: number;
+  face: number;
+  moved: boolean;
 }
 
 interface Flying {
@@ -43,12 +55,12 @@ const easeOut = (k: number) => 1 - (1 - k) ** 3;
 const DIRS: SpikeDir[] = ['left', 'right', 'top', 'bottom'];
 
 export function Arena({ sv, now, order, colorOf, initialOf, nameOf, meId, posOf, onStrike, onThud, onHit, onTick }: Props) {
-  const [, setFrame] = useState(0);
+  const [frame, setFrame] = useState(0);
   const flown = useRef(new Set<number>());
   const seenStrikes = useRef(new Set<number>(sv.strikes.map((s) => s.id)));
   const flying = useRef<Flying[]>([]);
   const hitAt = useRef<Record<string, number>>({});
-  const lastPos = useRef<Record<string, { p: [number, number]; lean: number }>>({});
+  const lastPos = useRef<Record<string, Motion>>({});
   const n = sv.size;
   const boxes = sv.boxes ?? [];
   const boxKey = JSON.stringify(boxes);
@@ -234,20 +246,34 @@ export function Arena({ sv, now, order, colorOf, initialOf, nameOf, meId, posOf,
       {order.map((id) => {
         const [x, y] = posOf(id);
         const lives = sv.lives[id] ?? 0;
-        // lean into the run, eased so it doesn't flicker
+        // lean into the run, eased so it doesn't flicker; speed (squares/s) sets the stride, direction the facing
         const prev = was[id];
-        const vx = prev ? x - prev.p[0] : 0;
-        const moved = prev ? Math.hypot(vx, y - prev.p[1]) > 0.004 : false;
-        const lean = (prev?.lean ?? 0) * 0.8 + Math.max(-1, Math.min(1, vx * 25)) * 0.2;
-        was[id] = { p: [x, y], lean };
+        if (prev?.frame !== frame) {
+          const vx = prev ? x - prev.p[0] : 0;
+          const step = prev ? Math.hypot(vx, y - prev.p[1]) : 0;
+          const dt = prev ? Math.max(1, pnow - prev.at) / 1000 : 1;
+          was[id] = {
+            frame,
+            p: [x, y],
+            lean: (prev?.lean ?? 0) * 0.8 + Math.max(-1, Math.min(1, vx * 25)) * 0.2,
+            at: pnow,
+            v: (prev?.v ?? 0) * 0.85 + Math.min(6, step / dt) * 0.15,
+            face: Math.abs(vx) > 0.002 ? Math.sign(vx) : (prev?.face ?? 1),
+            moved: step > 0.004,
+          };
+        }
+        const { lean, v, face, moved } = was[id];
+        const stride = v > 2.4 ? 0.24 : v > 1.4 ? 0.32 : 0.42;
         const hurt = (sv.safeUntil[id] ?? 0) > t || pnow - (hitAt.current[id] ?? -1e9) < 900;
         const popped = pnow - (hitAt.current[id] ?? -1e9) < 900;
         const danger = id === meId && myDanger.length > 0 && lives > 0;
+        const scared = lives > 0 && (danger || live.some((w) => w.strikeAt > t && hitBy(n, reaches[w.dir], w.dir, [x, y])));
+        const mood: BandaMood = lives <= 0 ? 'out' : popped ? 'hurt' : scared ? 'scared' : moved ? 'run' : 'idle';
         return (
           <div
             key={id}
             className={cx('sp-player', id === meId && 'me', lives <= 0 && 'ghost', hurt && lives > 0 && 'hurt', moved && 'run', danger && 'danger')}
-            style={{ '--c': colorOf(id), '--x': x, '--y': y, '--lean': `${(lean * 12).toFixed(1)}deg` } as CSSProperties}
+            style={{ '--c': colorOf(id), '--x': x, '--y': y, '--lean': `${(lean * 12).toFixed(1)}deg`, '--face': face, '--stride': `${stride}s` } as CSSProperties}
           >
             {lives > 0 && (
               <span className="sp-hp" aria-hidden>
@@ -258,9 +284,8 @@ export function Arena({ sv, now, order, colorOf, initialOf, nameOf, meId, posOf,
                 ))}
               </span>
             )}
-            <span className="sp-body">
-              <span className="sp-eyes" />
-              <span className="sp-mouth" />
+            <span className="sp-fig">
+              <Banda seat={Math.max(0, order.indexOf(id))} mood={mood} />
               <b data-no-translate>{initialOf(id)}</b>
             </span>
             {danger && <em className="sp-me-count">{Math.max(1, Math.ceil(myLeft / 1000))}</em>}

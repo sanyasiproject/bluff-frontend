@@ -1,11 +1,11 @@
-// Spike Attack game over: the survival podium (players out on the same strike share a place) with fireworks and hearts left
+// Spike Attack game over: the survival podium with each player's little person (players out on the same strike share a place) with fireworks and hearts left
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { Avatar } from '../../components/Avatar';
 import { Backdrop } from '../../components/Overlays';
 import { cx } from '../../lib/cards';
 import { confetti, reducedMotion } from '../../lib/motion';
 import { SPIKES_LIVES, type RoomView, type SpikesView } from '../../types';
 import { MEDALS } from '../../lib/common';
+import { Banda } from './Banda';
 
 interface Props {
   view: RoomView;
@@ -25,6 +25,8 @@ export function SpikesOver({ view, sv, order, colorOf, onNext }: Props) {
   const sorted = [...order].sort((a, b) => placeOf(a) - placeOf(b) || (sv.lives[b] ?? 0) - (sv.lives[a] ?? 0));
   const won = (id: string) => (view.winnerIds.length ? view.winnerIds.includes(id) : placeOf(id) === 1);
   const winners = sorted.filter(won);
+  // the seat index picks each figure's hat, as in the arena
+  const i0 = (id: string) => Math.max(0, order.indexOf(id));
 
   useEffect(() => {
     if (view.stopped || reducedMotion()) return;
@@ -53,12 +55,11 @@ export function SpikesOver({ view, sv, order, colorOf, onNext }: Props) {
         <h2 className="lu-over-title">{title}</h2>
         <ol className="lu-podium">
           {sorted.map((id, i) => {
-            const p = who(id);
             const place = placeOf(id);
             return (
               <li key={id} className={cx('lu-step', `at-${Math.min(4, i + 1)}`, won(id) && 'won')} style={{ '--lu-col': colorOf(id), '--i': i } as CSSProperties}>
                 <span className="lu-step-who">
-                  <Avatar name={p?.name ?? '?'} avatar={p?.avatar ?? null} bot={p?.bot} size="sm" />
+                  <Banda seat={i0(id)} color={colorOf(id)} mood={won(id) && !view.stopped ? 'cheer' : (sv.lives[id] ?? 0) > 0 ? 'idle' : 'out'} className="sp-pod" />
                 </span>
                 <b data-no-translate>{name(id)}</b>
                 <span className="lu-step-medal">{MEDALS[place - 1] ?? `${place}th`}</span>

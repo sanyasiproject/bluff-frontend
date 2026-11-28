@@ -93,17 +93,17 @@ export function LobbyRoom(props: Props) {
   const shareCode = async () => {
     if (typeof navigator.share === 'function') {
       try {
-        await navigator.share({ title: APP_NAME, text: inviteText(view.code, view.pin), url: inviteLink(view.code, view.pin) });
+        await navigator.share({ title: APP_NAME, text: inviteText(view.code, view.pin), url: inviteLink(view.code, view.pin, { game: view.config.game, by: meAny?.name }) });
       } catch {
         // share sheet closed
       }
       return;
     }
     try {
-      await navigator.clipboard.writeText(inviteMessage(view.code, view.pin));
+      await navigator.clipboard.writeText(inviteMessage(view.code, view.pin, { game: view.config.game, by: meAny?.name }));
       actions.toast('Invite copied, paste it anywhere');
     } catch {
-      window.prompt('Copy this invite', inviteMessage(view.code, view.pin));
+      window.prompt('Copy this invite', inviteMessage(view.code, view.pin, { game: view.config.game, by: meAny?.name }));
     }
   };
 

@@ -40,6 +40,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   // avatar pictures use the browser's own cache, so they never push the app's files out of this one
   if (url.pathname.startsWith('/avatars/')) return;
+  // invite preview pictures are for chat apps: never cached here
+  if (url.pathname.startsWith('/og/')) return;
   // built files have their hash in the name and never change: cache first, so a reopened app starts at once
   if (url.pathname.startsWith('/assets/')) {
     // ignoreVary: module scripts ask with an Origin header that the precache request didn't send

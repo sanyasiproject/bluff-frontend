@@ -66,6 +66,7 @@ export const D: Dict = {
   'Fastest sword!': 'सबसे तेज़ तलवार!',
   'Too early!': 'बहुत जल्दी!',
   'Nobody!': 'किसी ने नहीं!',
+  Nobody: 'कोई नहीं',
   'Slowed 2 items': '2 चीज़ों तक धीमी',
   'Tapping before anything appears does nothing': 'कुछ दिखने से पहले टैप करने से कुछ नहीं होता',
   'Tap Strike the moment a fruit appears: fastest reaction wins it': 'फल दिखते ही वार दबाओ: सबसे तेज़ रिएक्शन वाला जीतता है',
@@ -112,5 +113,5 @@ export const P: Pattern[] = [
   [/^A row or column glows red with a countdown: when it hits 0, spikes shoot right across it\. Warnings start at (\d) seconds(?: \(Fast: 2\))? and get shorter, and more come at once\.$/, 'एक पंक्ति या कॉलम गिनती के साथ लाल चमकता है: 0 होते ही काँटे उसके आर-पार निकलते हैं। चेतावनी $1 सेकंड से शुरू होकर छोटी होती जाती है, और एक साथ ज़्यादा आती हैं।'],
   [/^Wooden crates stand on a few squares for the whole game \((.+)\)\. They are solid: nobody walks through them\.$/, (m) => `कुछ खानों पर पूरे खेल लकड़ी के बक्से रहते हैं (${m[1].replace(/ on /g, ' पर ')})। वे ठोस हैं: कोई उनके आर-पार नहीं जा सकता।`],
   [/^A whole side lights up red with a big countdown: at 0 a wall of spikes shoots in from that side across every row \(or column\), stopping at the first crate in its way\. Warnings start at (\d) seconds(?: \(Fast: 2\))? and get shorter; later two sides can fire at once\.$/, 'एक पूरी तरफ़ बड़ी गिनती के साथ लाल चमकती है: 0 पर उस तरफ़ से काँटों की दीवार हर पंक्ति (या कॉलम) में निकलती है और रास्ते के पहले बक्से पर रुक जाती है। चेतावनी $1 सेकंड से शुरू होकर छोटी होती जाती है; बाद में दो तरफ़ से एक साथ भी आ सकती है।'],
-  [/^Hide behind a crate on the far side from the wall: the squares in its shadow stay clear \(green\)\. Even half a blob in the red gets hit\. A hit costs a ❤️; you have (\d+), and a second of safety after each hit\.$/, 'दीवार से दूसरी तरफ़ किसी बक्से के पीछे छिपो: उसकी छाया वाले खाने सुरक्षित (हरे) रहते हैं। आधा भी लाल में रहा तो चोट लगेगी। हर चोट पर एक ❤️ जाता है; आपके पास $1 हैं, और हर चोट के बाद एक सेकंड की सुरक्षा।'],
+  [/^Hide behind a crate on the far side from the wall: the squares in its shadow stay clear \(green\)\. Even half a body in the red gets hit\. A hit costs a ❤️; you have (\d+), and a second of safety after each hit\.$/, 'दीवार से दूसरी तरफ़ किसी बक्से के पीछे छिपो: उसकी छाया वाले खाने सुरक्षित (हरे) रहते हैं। आधा भी लाल में रहा तो चोट लगेगी। हर चोट पर एक ❤️ जाता है; आपके पास $1 हैं, और हर चोट के बाद एक सेकंड की सुरक्षा।'],
 ];

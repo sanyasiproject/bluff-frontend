@@ -6,6 +6,7 @@ import { cx } from '../lib/cards';
 import { formatCoins, compactCoins, stakeLabel } from '../lib/coins';
 import { PluggedHelp, PluggedSettings, pluggedSummary } from '../games/GameOptions';
 import { VoiceSettings } from './VoiceSettings';
+import { gameDefaults, gameIsNew, gameListed, useSettings } from '../lib/settings';
 import {
   BOT_LEVEL_NAMES,
   GAME_CATALOG,
@@ -179,6 +180,8 @@ interface BodyProps {
 
 /** every game setting block: host controls, the read-only summary for others, help and voice */
 export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: BodyProps) {
+  // remote switches: hidden or switched-off games stay out of the picker (the room's own game stays)
+  const settings = useSettings();
   const land = tab !== null;
   const show = (t: LobbyTab) => tab === null || tab === t;
   // the game's own settings panel has rows on every tab but Help
@@ -259,21 +262,25 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
           {!land && <h2 className="section-title">Game</h2>}
           <div className="seg game-seg">
             {/* every game in the catalog; one too big for the seated players can't be picked */}
-            {GAME_CATALOG.map((g) => (
+            {GAME_CATALOG.filter((g) => g.kind === view.config.game || gameListed(settings, g.kind)).map((g) => (
               <Option
                 key={g.kind}
                 on={view.config.game === g.kind}
                 disabled={view.players.length > Math.min(5, g.maxPlayers)}
-                title={`${g.emoji} ${g.name}${g.isNew ? ' 🆕' : ''}`}
+                title={`${g.emoji} ${g.name}${gameIsNew(settings, g) ? ' 🆕' : ''}`}
                 art={
                   <>
                     <GameArt kind={g.kind} />
-                    {g.isNew && <i className="nt-badge new">New</i>}
+                    {gameIsNew(settings, g) && <i className="nt-badge new">New</i>}
                   </>
                 }
                 desc={view.players.length > Math.min(5, g.maxPlayers) ? `Up to ${g.maxPlayers} players: move someone to watching first` : (GAME_DESC[g.kind] ?? g.tagline)}
                 // ranked kept on from before can't come back while bots sit at the table
-                onClick={() => set({ game: g.kind, ...(g.kind === 'bluff' && bots.length > 0 && view.config.ranked ? { ranked: false } : {}) })}
+                // a switch to another game takes the admin's option defaults for it
+                onClick={() => {
+                  const defaults = g.kind !== view.config.game ? gameDefaults(settings, g.kind) : undefined;
+                  set({ game: g.kind, ...(defaults && { opts: { ...view.config.opts, ...defaults } }), ...(g.kind === 'bluff' && bots.length > 0 && view.config.ranked ? { ranked: false } : {}) });
+                }}
               />
             ))}
           </div>

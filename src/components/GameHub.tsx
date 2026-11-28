@@ -6,7 +6,8 @@ import { Icon } from '../art/icons';
 import { lastGame } from '../games/lastPlayed';
 import { cx } from '../lib/cards';
 import { loadPref, savePref } from '../lib/storage';
-import { GAME_CATALOG, GAME_CATEGORIES, type GameCategory, type GameKind } from '../types';
+import { gameIsNew, listedGames, useSettings } from '../lib/settings';
+import { GAME_CATEGORIES, type GameCategory, type GameKind } from '../types';
 
 type Cat = 'all' | GameCategory;
 const CAT_KEY = 'hubCategory';
@@ -23,13 +24,16 @@ export function GameHub({ onPick }: { onPick: (kind: GameKind) => void }) {
     savePref(CAT_KEY, c);
   };
   // the one played last comes first, then the catalog's order
-  const games = GAME_CATALOG.filter((g) => cat === 'all' || g.category === cat).sort((a, b) => Number(b.kind === last) - Number(a.kind === last));
-  const count = (c: GameCategory) => GAME_CATALOG.filter((g) => g.category === c).length;
+  // games an admin hid or switched off are left out (still playable by code)
+  const settings = useSettings();
+  const shown = listedGames(settings);
+  const games = shown.filter((g) => cat === 'all' || g.category === cat).sort((a, b) => Number(b.kind === last) - Number(a.kind === last));
+  const count = (c: GameCategory) => shown.filter((g) => g.category === c).length;
   return (
     <section className="hub" aria-label="Games">
       <nav className="hub-chips" role="tablist" aria-label="Game types">
         <button type="button" role="tab" aria-selected={cat === 'all'} className={cx('hub-chip nt-chip', cat === 'all' && 'on')} onClick={() => pick('all')}>
-          ✨ All <small>{GAME_CATALOG.length}</small>
+          ✨ All <small>{shown.length}</small>
         </button>
         {GAME_CATEGORIES.map((c) => (
           <button key={c.id} type="button" role="tab" aria-selected={cat === c.id} className={cx('hub-chip nt-chip', cat === c.id && 'on')} onClick={() => pick(c.id)}>
@@ -50,7 +54,7 @@ export function GameHub({ onPick }: { onPick: (kind: GameKind) => void }) {
           >
             <span className="hub-art" aria-hidden>
               <GameArt kind={g.kind} />
-              {g.isNew && <i className="hub-new nt-badge new">New</i>}
+              {gameIsNew(settings, g) && <i className="hub-new nt-badge new">New</i>}
               {g.kind === last && <i className="hub-last">▶ Last played</i>}
             </span>
             <span className="hub-body">

@@ -1,4 +1,4 @@
-/* ---------- Spike Attack: a neon arena as big as the screen allows, red striped warnings, a spike wall, free-running blobs and a thumb joystick ---------- */
+/* ---------- Spike Attack: a neon arena as big as the screen allows, red striped warnings, a spike wall, free-running little people and a thumb joystick ---------- */
 
 .table.sp-table {
   --b: clamp(54px, 17dvh, 78px);
@@ -101,7 +101,7 @@
   from { opacity: 1; }
   to { opacity: 0; }
 }
-/* the players: cute round blobs in their colour, hearts over their heads and a name tag below; centred on their free [x, y] */
+/* the players: little people in their colour (land-spikes-banda.css), hearts over their heads and a name tag below; centred on their free [x, y] */
 .sp-player {
   position: absolute;
   left: 0;
@@ -116,60 +116,6 @@
   will-change: transform;
 }
 
-.sp-body {
-  position: relative;
-  display: grid;
-  place-items: end center;
-  width: 74%;
-  height: 70%;
-  margin-top: 4%;
-  rotate: var(--lean, 0deg);
-  border-radius: 50% 50% 44% 44%;
-  background: radial-gradient(circle at 35% 26%, color-mix(in srgb, var(--c) 35%, #fff), var(--c) 52%, color-mix(in srgb, var(--c) 62%, #000));
-  box-shadow: 0 0 0 2.5px #fff, 0 6px 0 rgba(0, 0, 0, 0.35), 0 10px 16px rgba(0, 0, 0, 0.5);
-  animation: sp-bob 0.9s ease-in-out infinite alternate;
-}
-
-@keyframes sp-bob {
-  to { transform: translateY(-5%) scaleY(1.04); }
-}
-
-.sp-eyes {
-  position: absolute;
-  left: 14%;
-  right: 14%;
-  top: 20%;
-  height: 36%;
-  background:
-    radial-gradient(circle at 30% 58%, #111 0 14%, #fff 15% 34%, transparent 35%),
-    radial-gradient(circle at 70% 58%, #111 0 14%, #fff 15% 34%, transparent 35%);
-}
-
-.sp-mouth {
-  position: absolute;
-  left: 40%;
-  right: 40%;
-  top: 58%;
-  height: 10%;
-  border-radius: 0 0 99px 99px;
-  background: #3a0a1a;
-}
-
-/* the initial stays for screen readers only: the name tag says who it is */
-.sp-body b {
-  position: absolute;
-  opacity: 0;
-  margin-bottom: 4%;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: calc(var(--cell) * 0.16);
-  font-weight: 900;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-}
-
-.sp-player.run .sp-body {
-  animation-duration: 0.22s;
-}
-
 /* a soft shadow under each runner, so they read as standing on the floor */
 .sp-player::before {
   content: '';
@@ -179,10 +125,6 @@
   height: 14%;
   border-radius: 50%;
   background: rgba(5, 2, 20, 0.45);
-}
-
-.sp-player.me .sp-body {
-  box-shadow: 0 0 0 3px #fff, 0 0 18px 5px var(--c), 0 6px 0 rgba(0, 0, 0, 0.35);
 }
 
 .sp-player.me {
@@ -231,23 +173,12 @@
   color: var(--nt-gold-ink, #3a2400);
 }
 
-.sp-player.hurt .sp-body {
-  animation: sp-hurt 0.16s steps(2) infinite;
-}
-
 @keyframes sp-hurt {
   50% { opacity: 0.35; filter: brightness(2) saturate(0.3); }
 }
 
 .sp-player.ghost {
   z-index: 1;
-}
-
-.sp-player.ghost .sp-body {
-  opacity: 0.45;
-  filter: grayscale(1) brightness(1.5);
-  border-radius: 50% 50% 20% 20%;
-  animation: sp-ghost 1.6s ease-in-out infinite alternate;
 }
 
 .sp-player.ghost .sp-tag {
@@ -345,7 +276,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sp-body,
   .sp-flash,
   .sp-shake { animation: none; }
   .sp-joy.on .sp-joy-base { animation: none; }

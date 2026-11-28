@@ -19,6 +19,8 @@ interface Props {
   playName: string;
   /** guest play is off and this is a guest */
   locked: boolean;
+  /** maintenance: creating and joining are paused (rejoining is on Home) */
+  maintenance?: boolean;
   invite: string | null;
   onDropInvite: () => void;
   pendingWatch: PendingWatch | null;
@@ -35,6 +37,8 @@ export function PlayPanel(p: Props) {
   const { auth, actions, online, busy, go, playName, invite, pendingWatch } = p;
   const [code, setCode] = useState('');
   const info = gameInfo(p.game ?? 'bluff');
+  const paused = !!p.maintenance;
+  const pausedLine = paused ? <p className="hp-maint">🛠️ Under maintenance: new rooms and joining are paused for a little while.</p> : null;
 
   const nameField = auth.user ? (
     <p className="playing-as">
@@ -120,7 +124,8 @@ export function PlayPanel(p: Props) {
           Room <b>{invite}</b>
         </p>
         {nameField}
-        <button className="btn primary block shine" disabled={!playName || !online || busy} onClick={() => go(() => actions.join(invite, playName, invitePin()))}>
+        {pausedLine}
+        <button className="btn primary block shine" disabled={!playName || !online || busy || paused} onClick={() => go(() => actions.join(invite, playName, invitePin()))}>
           {busy ? `Joining room ${invite}…` : `Join room ${invite}`}
         </button>
         <button className="link-btn" onClick={p.onDropInvite}>
@@ -132,6 +137,7 @@ export function PlayPanel(p: Props) {
     body = (
       <section className="stack hp-card">
         {nameField}
+        {pausedLine}
         <div className="hp-ways">
           <div className="hp-way">
             <p className="hp-way-title">New game</p>
@@ -147,7 +153,7 @@ export function PlayPanel(p: Props) {
                 </small>
               </span>
             </div>
-            <button className="btn primary block shine" disabled={!playName || !online || busy} onClick={() => go(() => actions.create(playName, info.kind))}>
+            <button className="btn primary block shine" disabled={!playName || !online || busy || paused} onClick={() => go(() => actions.create(playName, info.kind))}>
               Create a room
             </button>
           </div>
@@ -167,7 +173,7 @@ export function PlayPanel(p: Props) {
                 spellCheck={false}
                 onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4))}
               />
-              <button className="btn" disabled={!playName || code.length !== 4 || !online || busy} onClick={() => go(() => actions.join(code, playName))}>
+              <button className="btn" disabled={!playName || code.length !== 4 || !online || busy || paused} onClick={() => go(() => actions.join(code, playName))}>
                 Join
               </button>
             </div>

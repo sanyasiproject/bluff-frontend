@@ -3,11 +3,14 @@ import type { CSSProperties, ReactNode } from 'react';
 import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
 import { lastGame } from '../games/lastPlayed';
-import { GAME_CATALOG, gameInfo, type GameKind } from '../types';
+import { gameIsNew, listedGames, useSettings } from '../lib/settings';
+import { GAME_CATALOG, gameInfo, type GameKind, type PublicSettings } from '../types';
 
-/** the game to feature: the first new one, else the one played last, else the first in the catalog */
-export function featuredGame(): GameKind {
-  return GAME_CATALOG.find((g) => g.isNew)?.kind ?? lastGame() ?? GAME_CATALOG[0].kind;
+/** the game to feature: the first new one, else the one played last, else the first in the catalog (only games on Home) */
+export function featuredGame(s: PublicSettings | null = null): GameKind {
+  const shown = listedGames(s);
+  const last = lastGame();
+  return shown.find((g) => gameIsNew(s, g))?.kind ?? (last && shown.some((g) => g.kind === last) ? last : null) ?? shown[0]?.kind ?? GAME_CATALOG[0].kind;
 }
 
 interface Props {
@@ -22,13 +25,14 @@ interface Props {
 
 export function HomeFeatured({ kind, onPlay, onCode, chip }: Props) {
   const g = gameInfo(kind);
+  const isNew = gameIsNew(useSettings(), g);
   return (
     <section className="nt-feature" style={{ '--c1': g.colors[0], '--c2': g.colors[1] } as CSSProperties} aria-label={`Featured: ${g.name}`}>
       <button type="button" className="nt-feature-art" tabIndex={-1} aria-hidden onClick={onPlay}>
         <GameArt kind={kind} className="nt-float-slow" />
       </button>
       <div className="nt-feature-top">
-        {g.isNew ? <span className="nt-badge new">New</span> : <span className="nt-badge">Featured</span>}
+        {isNew ? <span className="nt-badge new">New</span> : <span className="nt-badge">Featured</span>}
         {chip}
       </div>
       <div className="nt-feature-body">

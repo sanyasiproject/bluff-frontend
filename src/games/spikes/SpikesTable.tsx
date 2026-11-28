@@ -6,6 +6,7 @@ import '../../styles/land-spikes.css';
 import '../../styles/land-spikes-walls.css';
 import '../../styles/land-spikes-temple.css';
 import '../../styles/land-spikes-shift.css';
+import '../../styles/land-spikes-banda.css';
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { LevelUp } from '../../components/LevelUp';
 import { LiveVoiceButtons, LiveVoiceNotice } from '../../components/LiveVoice';
@@ -27,6 +28,7 @@ import { LudoMenus, type LudoPanel } from '../ludo/LudoMenus';
 import type { TableProps } from '../registry';
 import { colorName, YouAreBanner } from '../turnkit/ColorMark';
 import { Arena } from './Arena';
+import { Banda } from './Banda';
 import { Joystick, joyVector, type JoyState } from './Joystick';
 import { useMotion } from './motion';
 import { SpikesOver } from './SpikesOver';
@@ -280,7 +282,7 @@ function SpikesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
         color={colorOf(id)}
         mine={id === view.meId}
         out={(sv.lives[id] ?? 0) <= 0 && sv.phase !== 'countdown'}
-        icon={<i className="cm-dot cm-blob" aria-hidden />}
+        icon={<Banda seat={Math.max(0, order.indexOf(id))} color={colorOf(id)} mood={(sv.lives[id] ?? 0) <= 0 && sv.phase !== 'countdown' ? 'out' : 'idle'} className="cm-banda" />}
         lead={playing && sv.phase === 'play' && alive.length === 1 && alive[0] === id}
         bubble={bubbleOf(id)}
         onTap={p && p.id !== view.meId ? () => setTarget(p.id) : undefined}
@@ -337,7 +339,7 @@ function SpikesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
         </div>
       </header>
       <LiveVoiceNotice />
-      {view.players.some((p) => p.id === view.meId) && <YouAreBanner on={view.phase === 'playing'} color={colorOf(view.meId)} name={colorName(colorOf(view.meId))} icon={<i className="cm-dot cm-blob" aria-hidden />} />}
+      {view.players.some((p) => p.id === view.meId) && <YouAreBanner on={view.phase === 'playing'} color={colorOf(view.meId)} name={colorName(colorOf(view.meId))} icon={<Banda seat={Math.max(0, order.indexOf(view.meId))} color={colorOf(view.meId)} className="cm-banda" />} />}
       {!me && <p className="lu-watch-note">👀 Watching · you'll play next game</p>}
 
       {view.phase === 'over' && podium && !overSeen && <SpikesOver view={view} sv={sv} order={order} colorOf={colorOf} onNext={() => setOverSeen(true)} />}

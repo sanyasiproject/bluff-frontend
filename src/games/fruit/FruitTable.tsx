@@ -5,6 +5,7 @@ import '../../styles/land-arcade.css';
 import '../../styles/land-fruit.css';
 import '../../styles/land-fruit-slash.css';
 import '../../styles/land-fruit-talwar.css';
+import '../../styles/land-fruit-last.css';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { LevelUp } from '../../components/LevelUp';
 import { LiveVoiceButtons, LiveVoiceNotice } from '../../components/LiveVoice';
@@ -25,11 +26,14 @@ import { ArcadeSeat, seatOrder } from './ArcadeSeat';
 import { useServerClock } from './clock';
 import { CONTACT_MS, Duel, swordSize, swordSpots, type Shown, type SwordRoom } from './Duel';
 import { FruitOver, type DuelStats } from './FruitOver';
+import { LastRound } from './LastRound';
 import { fruitSfx } from './sounds';
 import { useTimeouts } from '../../lib/useTimeouts';
 import { BUBBLE_MS } from '../../lib/common';
 
 const RESULT_MS = 1300;
+/** the times stay at least this long, and until the next item is up */
+const TIMES_MS = 3000;
 
 export function FruitTable(props: TableProps) {
   const fv = props.view.plugged?.kind === 'fruit' ? props.view.plugged.fruit : null;
@@ -55,6 +59,7 @@ function FruitTableInner({ view, actions, bubbles, auth, notes = [], fv }: Table
   const [mine, setMine] = useState<{ round: number; reaction: number } | null>(null);
   const [early, setEarly] = useState(0);
   const [shown, setShown] = useState<Shown | null>(null);
+  const [times, setTimes] = useState<{ s: Shown; at: number } | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const startLevel = useRef<number | null>(null);
   const painted = useRef<{ round: number; at: number } | null>(null);
@@ -149,7 +154,9 @@ function FruitTableInner({ view, actions, bubbles, auth, notes = [], fv }: Table
   useEffect(() => {
     const r = fv.result;
     if (!r) return;
-    setShown({ round: r.round, kind: r.kind, winner: r.winner, reactions: r.reactions, slowed: r.slowed });
+    const res = { round: r.round, kind: r.kind, winner: r.winner, reactions: r.reactions, slowed: r.slowed };
+    setShown(res);
+    setTimes({ s: res, at: performance.now() });
     for (const [id, ms] of Object.entries(r.reactions)) {
       const s = (stats.current[id] ??= { won: 0, best: null, magnets: 0 });
       if (ms !== null && r.kind !== 'magnet') s.best = s.best === null ? ms : Math.min(s.best, ms);
@@ -166,6 +173,13 @@ function FruitTableInner({ view, actions, bubbles, auth, notes = [], fv }: Table
     const t = window.setTimeout(() => setShown((s) => (s?.round === r.round ? null : s)), RESULT_MS);
     return () => window.clearTimeout(t);
   }, [resultRound]);
+
+  // the last times go once the next item is up and 3 s have passed
+  useEffect(() => {
+    if (!times || itemRound === null || itemRound <= times.s.round) return;
+    const t = window.setTimeout(() => setTimes((x) => (x === times ? null : x)), Math.max(0, TIMES_MS - (performance.now() - times.at)));
+    return () => window.clearTimeout(t);
+  }, [times, itemRound]);
 
   // the Strike button: reaction = tap time - when this phone painted the item
   const strike = (tapAt: number) => {
@@ -306,6 +320,7 @@ function FruitTableInner({ view, actions, bubbles, auth, notes = [], fv }: Table
           nameOf={shortName}
           live={item}
           shown={item ? null : shown}
+          times={times?.s ?? null}
           mine={mine}
           early={early}
           onPainted={(r, t) => (painted.current = { round: r, at: t })}
@@ -327,6 +342,7 @@ function FruitTableInner({ view, actions, bubbles, auth, notes = [], fv }: Table
           ))}
         </ol>
       </div>
+      {fv.result && fv.phase === 'play' && <LastRound r={fv.result} meId={view.meId} colorOf={colorOf} nameOf={shortName} />}
 
       {!watching && view.phase !== 'over' && (
         <button

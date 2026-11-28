@@ -8,6 +8,8 @@ import { AccountSheet } from './AccountSheet';
 import { BaithakLogo, BaithakWordmark } from '../art/BaithakLogo';
 import { APP_FULL_NAME } from '../art/appVariant';
 import { HomeFeatured, featuredGame } from './HomeFeatured';
+import { MaintenanceCard, OpsBanner } from './HomeOps';
+import { gameEnabled, gameListed, getSettings, inMaintenance, liveBanner, useSettings } from '../lib/settings';
 import { GameHub } from './GameHub';
 import { lastGame } from '../games/lastPlayed';
 import { prefetchFavourites, prefetchTable, whenIdle } from '../games/tableLoaders';
@@ -45,13 +47,20 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
   /** the Play panel; an invite link opens it straight away */
   const [play, setPlay] = useState(() => inviteCode() !== null);
   /** the game a new room starts in: the tapped tile, else the one played last */
-  const [game, setGame] = useState<GameKind>(() => lastGame() ?? 'bluff');
+  const [pickedGame, setGame] = useState<GameKind>(() => lastGame() ?? 'bluff');
+  // remote switches: games an admin switched off or hid, the banner, maintenance
+  const settings = useSettings();
+  const maintenance = inMaintenance(settings);
+  const banner = liveBanner(settings);
   const openGame = (kind: GameKind) => {
     setGame(kind);
     setPlay(true);
   };
-  /** the banner's game, picked once per visit */
-  const [featured] = useState<GameKind>(featuredGame);
+  /** the banner's game, picked once per visit (again if an admin takes it off Home) */
+  const [featuredFirst] = useState<GameKind>(() => featuredGame(getSettings()));
+  const featured = gameListed(settings, featuredFirst) ? featuredFirst : featuredGame(settings);
+  // a switched-off game can't start a room: the featured one instead
+  const game = gameEnabled(settings, pickedGame) ? pickedGame : featured;
   const [friends, setFriends] = useState(false);
   const [accountSheet, setAccountSheet] = useState<'login' | 'register' | null>(null);
   /** How to play: choosing a lesson, then the lesson itself */
@@ -101,7 +110,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
     void go(async () => {
       if (saved?.code === invite && (await actions.rejoinSaved()) !== null) return;
       // guests can't join while guest play is off; the home screen asks them to log in
-      if (playName && !locked) await actions.join(invite, playName, invitePin());
+      if (playName && !locked && !inMaintenance(getSettings())) await actions.join(invite, playName, invitePin());
     });
   }, [invite, online, connectionId, auth.checking]);
 
@@ -149,7 +158,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
           <BaithakLogo size={40} className="nt-brand-logo" />
           <BaithakWordmark size={26} className="nt-brand-word" showVariant />
         </div>
-        <HomeNotice auth={auth} />
+        {banner ? <OpsBanner banner={banner} /> : <HomeNotice auth={auth} />}
         <div className="home-corner">
           <LangToggle />
           {/* the green count beside my profile: how many friends are online */}
@@ -181,6 +190,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
           }
         />
         <div className="nt-side">
+          {maintenance && settings && <MaintenanceCard maintenance={settings.maintenance} canRejoin={!!saved && online} />}
           <GameHub onPick={openGame} />
           {serverStatus && <div className="home-sub">{serverStatus}</div>}
           {/* pass-and-play on this phone; big when the server can't be reached */}
@@ -207,6 +217,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
             setName={setName}
             playName={playName}
             locked={locked}
+            maintenance={maintenance}
             invite={invite}
             onDropInvite={() => {
               clearInvite();

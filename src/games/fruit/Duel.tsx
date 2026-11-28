@@ -61,6 +61,8 @@ interface Props {
   live: { round: number; kind: FruitItemKind } | null;
   /** the result on show */
   shown: Shown | null;
+  /** the last result's times: kept on screen until the next item is up and at least 3 s */
+  times: Shown | null;
   /** sword length in % of the stage */
   swordLen: number;
   /** my strike on the live item: my sword swings at once */
@@ -69,13 +71,16 @@ interface Props {
   onPainted: (round: number, at: number) => void;
 }
 
-const secs = (ms: number) => `${(ms / 1000).toFixed(2)}s`;
+export const secs = (ms: number) => `${(ms / 1000).toFixed(2)}s`;
+/** the fastest striker of a result */
+export const bestOf = (r: { reactions: Record<string, number | null> }): string | undefined =>
+  Object.entries(r.reactions).filter((e): e is [string, number] => e[1] !== null).sort((a, b) => a[1] - b[1])[0]?.[0];
 /** my blade holds its follow-through this long if no result comes, then goes back to rest */
 const HOLD_MS = 700;
 /** when a blade reaches the fruit, ms into its swing */
 export const CONTACT_MS = 125;
 
-export function Duel({ fv, spots, swordLen, meId, colorOf, nameOf, live, shown, mine, early, onPainted }: Props) {
+export function Duel({ fv, spots, swordLen, meId, colorOf, nameOf, live, shown, times, mine, early, onPainted }: Props) {
   // the moment the item is first on screen: reaction counts from here
   const round = live?.round ?? null;
   useLayoutEffect(() => {
@@ -86,7 +91,6 @@ export function Duel({ fv, spots, swordLen, meId, colorOf, nameOf, live, shown, 
 
   // strikers by speed, fastest first (their swords swing in that order)
   const struck = shown ? Object.entries(shown.reactions).filter((e): e is [string, number] => e[1] !== null).sort((a, b) => a[1] - b[1]) : [];
-  const fastest = struck[0]?.[0];
   const fruitWon = shown && shown.kind !== 'magnet' && shown.winner;
   const winnerSpot = fruitWon ? spots.find((s) => s.id === shown.winner) : undefined;
   // one tap = one swing: my sword swings on the tap and is never replayed by the result
@@ -165,14 +169,18 @@ export function Duel({ fv, spots, swordLen, meId, colorOf, nameOf, live, shown, 
         })}
       </div>
 
-      {/* everyone's reaction under their hilt: mine at once, everyone's with the result */}
+      {/* everyone's reaction under their hilt: mine at once, everyone's with the result, kept a while after (faded once the next item is up) */}
       {spots.map((s) => {
-        const r = shown ? shown.reactions[s.id] : s.id === meId && mine && live && mine.round === live.round ? mine.reaction : undefined;
+        const myNow = s.id === meId && mine && live && mine.round === live.round ? mine.reaction : undefined;
+        const res = shown ?? times;
+        const r = myNow !== undefined ? myNow : res ? res.reactions[s.id] : undefined;
         if (r === undefined) return null;
-        const zapped = shown?.slowed.includes(s.id);
+        const from = myNow !== undefined ? null : res;
+        const best = !!from && from.kind !== 'magnet' && s.id === bestOf(from);
+        const zapped = from?.slowed.includes(s.id);
         return (
-          <span key={`t-${s.id}-${shown?.round ?? 'm'}`} className={cx('fd-time', s.id === meId && 'me', s.id === fastest && shown?.kind !== 'magnet' && 'best')} style={{ '--c': colorOf(s.id), left: `${s.x < 50 ? 13 : 87}%`, top: `${s.y + 13}%` } as CSSProperties}>
-            {r === null ? `${nameOf(s.id)} —` : `${nameOf(s.id)} ${secs(r)}${s.id === fastest && shown?.kind !== 'magnet' ? ' ⚡' : ''}`}
+          <span key={`t-${s.id}-${from?.round ?? 'm'}`} className={cx('fd-time', s.id === meId && 'me', best && 'best', !!from && !!live && 'old')} style={{ '--c': colorOf(s.id), left: `${s.x < 50 ? 13 : 87}%`, top: `${s.y + 13}%` } as CSSProperties}>
+            {r === null ? `${nameOf(s.id)} —` : `${nameOf(s.id)} ${secs(r)}${best ? ' ⚡' : ''}`}
             {zapped && <b className="fd-zap">🧲 Slowed 2 items</b>}
           </span>
         );

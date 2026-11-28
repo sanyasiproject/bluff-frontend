@@ -9,6 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
+    "test:invite": "node --test tools/invite-page.test.ts",
+    "og-images": "node tools/og-images.mjs",
     "avatars": "node tools/draw-characters.ts"
   },
   "dependencies": {

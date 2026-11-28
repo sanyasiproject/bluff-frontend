@@ -19,6 +19,7 @@ import { retryImport } from './lib/lazyRetry';
 import { useLook } from './lib/look';
 import { autoPush } from './lib/push';
 import { loadName, loadTabSession } from './lib/storage';
+import { startSettings } from './lib/settings';
 import { loadGame } from './offline/store';
 import { useAuth } from './useAuth';
 import { useBluff } from './useBluff';
@@ -59,6 +60,9 @@ export default function App() {
   const inRoom = view !== null;
   const { refresh } = auth;
   const settled = view?.coinResults != null;
+
+  // remote switches (games, banner, maintenance) for the online screens
+  useEffect(startSettings, []);
 
   useEffect(() => {
     const t = setTimeout(() => setIntroShown(true), 900);

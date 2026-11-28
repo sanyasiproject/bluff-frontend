@@ -7,6 +7,9 @@ import { timeAgo } from '../lib/dates';
 import { levelOf, RANK_SEASON_DROP, SEASON_REMIND_DAY, SEASON_START_DELAY_DAYS, type AdminUser, type AppSettings } from '../types';
 import type { Auth } from '../useAuth';
 import { AdminStats } from './AdminStats';
+import { AdminSwitches } from './AdminSwitches';
+import { AdminGames } from './AdminGames';
+import { AdminEconomy } from './AdminEconomy';
 import { AdminUserPage } from './AdminUserPage';
 import { BackButton } from './BackButton';
 import { ConfirmBox } from './ConfirmBox';
@@ -218,7 +221,7 @@ export function AdminPanel({ auth, onBack }: { auth: Auth; onBack: () => void })
   const [error, setError] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   /** Stats first; Users is the search */
-  const [tab, setTab] = useState<'stats' | 'users'>('stats');
+  const [tab, setTab] = useState<'stats' | 'users' | 'switches' | 'games' | 'economy'>('stats');
   /** where Stats puts its Refresh button, in the header */
   const [slot, setSlot] = useState<HTMLSpanElement | null>(null);
   useBack(onBack);
@@ -257,6 +260,15 @@ export function AdminPanel({ auth, onBack }: { auth: Auth; onBack: () => void })
           <button role="tab" className={cx(tab === 'users' && 'on')} aria-selected={tab === 'users'} onClick={() => setTab('users')}>
             👥 Users
           </button>
+          <button role="tab" className={cx(tab === 'switches' && 'on')} aria-selected={tab === 'switches'} onClick={() => setTab('switches')}>
+            ⚙️ Switches
+          </button>
+          <button role="tab" className={cx(tab === 'games' && 'on')} aria-selected={tab === 'games'} onClick={() => setTab('games')}>
+            🎮 Games
+          </button>
+          <button role="tab" className={cx(tab === 'economy' && 'on')} aria-selected={tab === 'economy'} onClick={() => setTab('economy')}>
+            🪙 Economy
+          </button>
         </div>
         <span className="grow" />
         <span className="admin-head-slot" ref={setSlot} />
@@ -268,6 +280,9 @@ export function AdminPanel({ auth, onBack }: { auth: Auth; onBack: () => void })
       </header>
 
       {tab === 'stats' && <AdminStats auth={auth} slot={slot} />}
+      {tab === 'switches' && <AdminSwitches auth={auth} />}
+      {tab === 'games' && <AdminGames auth={auth} />}
+      {tab === 'economy' && <AdminEconomy auth={auth} />}
 
       {/* landscape: app switches on the left, the user list on the right */}
       <div className="lp2-admin" hidden={tab !== 'users'}>

@@ -23,12 +23,14 @@ startTurnedScroll();
 // Hindi, when chosen, is applied over the rendered page
 startI18n();
 
-// dev only: ?art=1 / ?ludoPreview / ?chessPreview / ?carromPreview / ?bombPreview / ?seaPreview / ?gomokuPreview / ?ultimatePreview / ?wordhuntPreview / ?snakesPreview / ?rmcsPreview / ?homePreview / ?lobbyPreview show screens on fake data (no server); dropped from production builds
+// dev only: ?art=1 / ?ogCard / ?ludoPreview / ?chessPreview / ?carromPreview / ?bombPreview / ?seaPreview / ?gomokuPreview / ?ultimatePreview / ?wordhuntPreview / ?snakesPreview / ?rmcsPreview / ?homePreview / ?lobbyPreview show screens on fake data (no server); dropped from production builds
 const q = new URLSearchParams(location.search);
 const LudoPreview = !import.meta.env.DEV
   ? null
   : q.has('art')
     ? lazy(() => import('./art/ArtGallery').then((m) => ({ default: m.ArtGallery })))
+    : q.has('ogCard')
+    ? lazy(() => import('./art/OgCard').then((m) => ({ default: m.OgCard })))
     : q.has('ludoPreview')
     ? lazy(() => import('./games/ludo/preview').then((m) => ({ default: m.LudoPreview })))
     : q.has('snakesPreview')

@@ -388,6 +388,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
       onFriends={auth.user ? () => setFriendsOpen(true) : undefined}
       requests={auth.friendRequests}
       online={friendsOnline}
+      from={{ game: view.config.game, by: me?.name }}
     />
   );
 
