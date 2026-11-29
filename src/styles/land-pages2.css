@@ -1,5 +1,5 @@
 /* landscape: land-pages2 (only inside @media (orientation: landscape) unless noted) */
-/* friends, player card, messages, room chat, replay, admin, rules, practice */
+/* friends, player card, messages, room chat, replay, admin, practice */
 
 /* noted: upright screens ignore the landscape wrappers, so the old layout stays exactly as it was */
 @media (orientation: portrait) {
@@ -17,8 +17,7 @@
   .lp2-admin-main,
   .lp2-au,
   .lp2-au-a,
-  .lp2-au-b,
-  .lp2-rules {
+  .lp2-au-b {
     display: contents;
   }
   .lp2-fr-tip,
@@ -687,76 +686,6 @@
 
   .lp2-au .btn {
     min-height: 40px;
-  }
-}
-
-/* ---------- rules: closed sections as tiles, the open one across the page ---------- */
-@media (orientation: landscape) {
-  .lp2-rules {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-    align-items: start;
-    gap: calc(var(--u) * 1.6);
-    width: 100%;
-    max-width: 1180px;
-    margin: 0 auto;
-  }
-
-  .lp2-rules > .rules-section {
-    padding: 0;
-    overflow: hidden;
-    border-color: rgba(255, 255, 255, 0.08);
-    background: var(--land-panel);
-  }
-
-  .lp2-rules > .rules-section[open] {
-    grid-column: 1 / -1;
-    border-color: var(--land-edge);
-    box-shadow: var(--land-shadow);
-  }
-
-  .lp2-rules .rules-section summary {
-    min-height: 48px;
-    padding: 10px 14px;
-    font-size: 15px;
-  }
-
-  .lp2-rules .rules-section summary:hover {
-    background: rgba(255, 255, 255, 0.04);
-  }
-
-  .lp2-rules .rules-section[open] summary {
-    border-bottom: 1px solid rgba(246, 196, 83, 0.16);
-    color: var(--gold);
-  }
-
-  .lp2-rules .rules-body {
-    padding: 4px 14px 14px;
-  }
-
-  /* each rule a small card, read left to right then down, at a comfortable width */
-  .lp2-rules .rules-body > ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
-    gap: 8px;
-    padding-left: 0;
-    list-style: none;
-  }
-
-  .lp2-rules .rules-body > ul > li {
-    max-width: 70ch;
-    padding: 8px 12px;
-    border-left: 3px solid rgba(246, 196, 83, 0.4);
-    border-radius: 10px;
-    background: rgba(0, 0, 0, 0.22);
-  }
-
-  /* lists inside a rule stay plain lists */
-  .lp2-rules .rules-body ul ul {
-    display: block;
-    margin: 4px 0 0;
-    padding-left: 18px;
-    list-style: disc;
   }
 }
 

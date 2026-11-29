@@ -17,6 +17,11 @@ export function ludoRuleLines(config?: GameConfig): string[] {
       `Timed${config ? ` (${gameOpt<number>(config, 'time')} min)` : ''}: most points when time runs out. ${LUDO_POINTS.step} a square, ${LUDO_POINTS.kill} a kill, ${LUDO_POINTS.home} a goti home; a goti knocked off loses its squares.`,
     );
   if (!mode || mode === 'master') lines.push('Master: your lane to home stays shut 🔒 until you make your first kill.');
+  if (!config || gameOpt<boolean>(config, 'joda'))
+    lines.push(
+      "Joda (host option): two or more gotis of one colour on one square make a joda. A single goti that lands on it can't cut it and just shares the square: that is not a kill, so no extra roll.",
+      "Gotis can still move past a joda. It ends as soon as one of its gotis moves away. Your goti and your partner's goti together are not a joda.",
+    );
   if (!config || config.teams) lines.push('2 vs 2: partners sit opposite. Once your gotis are home you roll and move for your partner; the team wins together.');
   return lines;
 }

@@ -33,6 +33,16 @@ export const D: Dict = {
   'Most points when time runs out': 'समय खत्म होने पर सबसे ज़्यादा अंक',
   'No way home before your first kill': 'पहली गोटी काटे बिना घर का रास्ता बंद',
   '2 vs 2 with exactly 4: partners sit opposite and win together': '2 बनाम 2, ठीक 4 खिलाड़ी: साथी आमने-सामने, साथ जीतते हैं',
+  // joda house rule
+  Joda: 'जोड़ा',
+  'Two gotis on one square can still be cut': 'एक खाने पर दो गोटियाँ भी कट सकती हैं',
+  "Two of one colour on a square can't be cut": 'एक खाने पर एक ही रंग की दो गोटियाँ नहीं कटतीं',
+  'Joda on': 'जोड़ा चालू',
+  'Joda off': 'जोड़ा बंद',
+  "Joda (host option): two or more gotis of one colour on one square make a joda. A single goti that lands on it can't cut it and just shares the square: that is not a kill, so no extra roll.":
+    'जोड़ा (होस्ट का विकल्प): एक ही रंग की दो या ज़्यादा गोटियाँ एक खाने पर हों तो जोड़ा बनता है। उस पर उतरने वाली अकेली गोटी उसे काट नहीं सकती, बस उसी खाने पर साथ रहती है: यह गोटी काटना नहीं गिना जाता, इसलिए एक और बारी नहीं मिलती।',
+  "Gotis can still move past a joda. It ends as soon as one of its gotis moves away. Your goti and your partner's goti together are not a joda.":
+    'गोटियाँ जोड़े को पार कर सकती हैं। उसकी एक भी गोटी हटते ही जोड़ा टूट जाता है। आपकी और आपके साथी की गोटी मिलकर जोड़ा नहीं बनातीं।',
   'How to play Ludo': 'लूडो कैसे खेलें',
   // table
   'Tap the dice to roll': 'पासा फेंकने के लिए टैप करें',

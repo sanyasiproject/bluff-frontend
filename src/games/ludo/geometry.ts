@@ -1,5 +1,5 @@
 // Board geometry: turns the 15x15 board so my colour sits at the near-left corner
-import { LUDO_BASE, LUDO_BASE_CELLS, LUDO_HOME, ludoCellOf, type LudoColor, type LudoSeat } from '../../types';
+import { LUDO_BASE, LUDO_BASE_CELLS, LUDO_HOME, ludoCellOf, ludoJodaAt, ludoRingOf, type LudoColor, type LudoSeat } from '../../types';
 
 /** quarter turns clockwise that bring each colour's base to the near-left (bottom-left) corner */
 const TURNS: Record<LudoColor, number> = { red: 3, green: 2, yellow: 1, blue: 0 };
@@ -61,14 +61,17 @@ export interface GotiSpot {
   k: number;
   dx: number;
   dy: number;
+  /** joda rule on and this goti is one of a pair (or more) of its colour on a plain square */
+  joda: boolean;
 }
 
 /** where every goti stands; several on one square shrink and fan out */
-export function gotiSpots(seats: LudoSeat[], turns: number): GotiSpot[] {
+export function gotiSpots(seats: LudoSeat[], turns: number, joda = false): GotiSpot[] {
   const out: GotiSpot[] = [];
   for (const seat of seats) {
     seat.tokens.forEach((progress, token) => {
-      out.push({ key: `${seat.color}-${token}`, seat, color: seat.color, token, progress, at: spotOf(seat.color, progress, token, turns), k: 1, dx: 0, dy: 0 });
+      const ring = joda ? ludoRingOf(seat.color, progress) : null;
+      out.push({ key: `${seat.color}-${token}`, seat, color: seat.color, token, progress, at: spotOf(seat.color, progress, token, turns), k: 1, dx: 0, dy: 0, joda: ring !== null && ludoJodaAt(seat, ring) });
     });
   }
   // group by square (base spots are each their own); home gotis share their colour's triangle

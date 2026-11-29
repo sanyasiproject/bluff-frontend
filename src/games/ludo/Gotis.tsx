@@ -134,7 +134,7 @@ export function GotiLayer({ spots, cell, turns, last, legal, ghost, styleOf, min
               e.pawn = wrap?.querySelector('.lu-pawn') ?? null;
               els.current.set(s.key, e);
             }}
-            className={cx('lu-g', can && 'legal', almost && 'almost', s.progress >= LUDO_HOME && 'home', mine.includes(s.color) && 'mine', you === s.color && 'you')}
+            className={cx('lu-g', can && 'legal', almost && 'almost', s.progress >= LUDO_HOME && 'home', mine.includes(s.color) && 'mine', you === s.color && 'you', s.joda && `joda lu-c-${s.color}`)}
             style={{ transform: px(s.at, cell, s.dx, s.dy), ['--k' as string]: s.k } as CSSProperties}
           >
             <i className="lu-g-shadow" />

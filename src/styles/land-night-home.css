@@ -460,6 +460,7 @@
 .nt-home .home-dock > .dock-friends { --disc: #8b5cff; }
 .nt-home .home-dock > .dock-howto { --disc: #3ec7e6; }
 .nt-home .home-dock > .dock-getapp { --disc: #22c58b; }
+.nt-home .home-dock > .dock-pass { --disc: #5b7cff; }
 
 .nt-home .home-dock > .dock-item.guest .dock-icon {
   opacity: 0.85;
@@ -488,6 +489,27 @@
 
 .nt-home .home-dock :is(.missions-pill:not(.done), .shop-entry-pill.on) {
   background: var(--nt-pink);
+}
+
+/* season pass: days left under its name, the missions-style pink dot on its icon when a reward waits */
+.nt-home .home-dock > .dock-pass .dock-sub {
+  margin-top: -3px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--nt-dim);
+  white-space: nowrap;
+}
+
+.nt-home .home-dock > .dock-pass .pass-dot {
+  position: absolute;
+  top: -1px;
+  left: calc(50% + var(--ic) / 2 - 13px);
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--nt-bg-2);
+  background: var(--nt-pink);
+  box-shadow: none;
 }
 
 /* ---------- sideways: banner left, rail right, dock below; nothing scrolls but the rail ---------- */
@@ -633,6 +655,10 @@
 
   .nt-home .home-dock > :is(.dock-item, .missions-entry, .league-entry, .shop-entry) {
     gap: 5px;
+  }
+
+  .nt-home .home-dock > .dock-pass .dock-sub {
+    font-size: clamp(9.5px, calc(var(--u) * 1.45), 12px);
   }
 
   /* who's online: a slim strip under the rail on tall screens only */

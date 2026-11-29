@@ -5,6 +5,7 @@ import { compactCoins } from '../lib/coins';
 import { gameInfo, type AdminStats as Stats } from '../types';
 import type { Auth } from '../useAuth';
 import { AdminChart } from './AdminChart';
+import { AdminDbSpace } from './AdminDbSpace';
 import '../styles/land-admin-stats.css';
 
 /** how often the open tab reads the stats again */
@@ -232,6 +233,8 @@ export function AdminStats({ auth, slot = null }: { auth: Auth; slot?: HTMLEleme
                 <b data-no-translate>{s.server.maxSocketsPerIp}</b> · <span data-no-translate>{s.server.node}</span>
               </p>
             </section>
+
+            <AdminDbSpace space={s.space} />
           </div>
         </>
       )}

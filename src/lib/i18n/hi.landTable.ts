@@ -23,7 +23,6 @@ export const D: Dict = {
   'Double-tap a card to pick every card of that rank': 'उस रैंक के सारे पत्ते चुनने के लिए किसी पत्ते पर दो बार टैप करें',
   'Hold the pile to react to the last play': 'पिछली चाल पर रिएक्ट करने के लिए ढेर को दबाए रखें',
   'Big hand? ▦ Stacks groups your cards by rank': 'बड़ा हाथ? ▦ ढेर आपके पत्तों को रैंक से जमाता है',
-  'Landscape and the 3D table': 'आड़ी स्क्रीन और 3D मेज़',
   'Show every card': 'हर पत्ता दिखाएँ',
   'Group cards by rank': 'पत्ते रैंक के हिसाब से जमाएँ',
   '🂠 Fan': '🂠 पंखा',

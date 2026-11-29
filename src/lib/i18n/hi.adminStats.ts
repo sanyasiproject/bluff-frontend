@@ -46,5 +46,14 @@ export const D: Dict = {
   'Caught errors': 'पकड़ी गई गड़बड़ियाँ',
   'Rooms restored': 'वापस लाए रूम',
   'Most sockets on one network': 'एक नेटवर्क से सबसे ज़्यादा कनेक्शन',
+  // database space box
+  'Database space': 'डेटाबेस की जगह',
+  Used: 'इस्तेमाल हुई',
+  unknown: 'पता नहीं',
+  Data: 'डेटा',
+  Indexes: 'इंडेक्स',
+  'On disk': 'डिस्क पर',
+  Documents: 'डॉक्यूमेंट',
+  'Biggest collections': 'सबसे बड़े कलेक्शन',
   'Search name or username': 'नाम या यूज़रनेम खोजें',
 };

@@ -294,6 +294,17 @@
   box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.45), 0 0 8px 1px rgba(255, 255, 255, 0.7);
 }
 
+/* joda: a plate in the pair's colour at each goti's foot; the two overlap so the pair reads as one */
+.lu-g.joda .lu-g-shadow::before {
+  content: '';
+  position: absolute;
+  inset: -20% -14%;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--c);
+  opacity: 0.7;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lu-g.legal .lu-pawn,
   .lu-g-ring,

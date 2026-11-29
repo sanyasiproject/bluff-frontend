@@ -5,6 +5,7 @@ import { GetAppButton } from './InstallCard';
 import { LeagueButton } from './LeaguePage';
 import { MissionsButton } from './MissionsPage';
 import { FriendsDockButton } from './OnlineFriends';
+import { SeasonPassHomeButton } from './SeasonPassPage';
 import { ShopButton } from './ShopPage';
 
 interface Props {
@@ -40,6 +41,7 @@ export function HomeDock({ auth, online, onHowTo, onFriends, onLogin }: Props) {
       {user ? (
         <>
           <MissionsButton auth={auth} online={online} />
+          <SeasonPassHomeButton auth={auth} online={online} />
           <LeagueButton auth={auth} online={online} />
           <ShopButton auth={auth} online={online} />
           <SpinButton auth={auth} />

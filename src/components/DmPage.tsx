@@ -2,12 +2,14 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { api, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
 import { refreshUnread, useDmUnread } from '../lib/dm';
-import { useOnlineFriends } from '../lib/onlineFriends';
+import { refreshOnlineFriends, useOnlineFriends } from '../lib/onlineFriends';
 import { socket } from '../lib/socket';
-import { DM_MAX_LENGTH, type DirectMessage, type DmHistoryResponse, type DmReadEvent } from '../types';
+import { DM_MAX_LENGTH, type DirectMessage, type DmClearedEvent, type DmDeletedEvent, type DmHistoryResponse, type DmReadEvent } from '../types';
 import type { Auth } from '../useAuth';
 import { Avatar } from './Avatar';
+import { ConfirmBox } from './ConfirmBox';
 import { FullPage } from './FullPage';
+import '../styles/dm.css';
 
 interface Props {
   auth: Auth;
@@ -40,12 +42,27 @@ function useLandscape(): boolean {
 
 /** a private 1:1 chat with a friend; sideways, the other friends sit in a column beside it */
 export function DmPage({ auth, friend, onClose }: Props) {
+  const me = auth.user?.id ?? '';
   const [active, setActive] = useState(friend);
   const wide = useLandscape();
   // the shared friends list, read only while the column is on screen
   const friends = useOnlineFriends(wide ? auth.token : null);
   const unread = useDmUnread(auth.token);
   const list = friends ? [...friends].sort((a, b) => Number(b.online) - Number(a.online)) : [];
+
+  // an ended friendship takes its chat along: off the column, and closed if it's this one
+  useEffect(() => {
+    const onCleared = (e: DmClearedEvent) => {
+      const other = e.by === me ? e.other : e.other === me ? e.by : null;
+      if (!other) return;
+      if (wide) void refreshOnlineFriends();
+      if (other === active.id) onClose();
+    };
+    socket.on('dm:cleared', onCleared);
+    return () => {
+      socket.off('dm:cleared', onCleared);
+    };
+  }, [me, active.id, wide, onClose]);
 
   return (
     <FullPage title={`💬 ${active.displayName}`} onBack={onClose}>
@@ -89,6 +106,12 @@ function DmThread({ auth, friend }: Omit<Props, 'onClose'>) {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  /** my message whose delete button shows */
+  const [picked, setPicked] = useState<string | null>(null);
+  /** my message waiting for the delete confirm */
+  const [deleting, setDeleting] = useState<DirectMessage | null>(null);
+  const toggle = (id: string) => setPicked((p) => (p === id ? null : id));
+  const delRef = useRef<HTMLButtonElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   /** keeps the view still while older messages load above it */
   const keepFrom = useRef<number | null>(null);
@@ -131,11 +154,21 @@ function DmThread({ auth, friend }: Omit<Props, 'onClose'>) {
     const onRead = (e: DmReadEvent) => {
       if (e.reader === friend.id && e.other === me) setMessages((prev) => prev.map((m) => (m.from === me ? { ...m, read: true } : m)));
     };
+    const onDeleted = (e: DmDeletedEvent) => {
+      if (!((e.from === me && e.to === friend.id) || (e.from === friend.id && e.to === me))) return;
+      // a delete never scrolls: the view stays where it is
+      stick.current = false;
+      setMessages((prev) => prev.filter((m) => m.id !== e.id));
+      // deleted from my other phone while its confirm is open here
+      setDeleting((d) => (d?.id === e.id ? null : d));
+    };
     socket.on('dm', onDm);
     socket.on('dm:read', onRead);
+    socket.on('dm:deleted', onDeleted);
     return () => {
       socket.off('dm', onDm);
       socket.off('dm:read', onRead);
+      socket.off('dm:deleted', onDeleted);
     };
   }, [friend.id, me, markRead]);
 
@@ -149,6 +182,11 @@ function DmThread({ auth, friend }: Omit<Props, 'onClose'>) {
       endRef.current?.scrollIntoView({ block: 'end' });
     }
   }, [messages]);
+
+  // the delete button shows above the box to type in, not under it
+  useLayoutEffect(() => {
+    if (picked) delRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [picked]);
 
   const loadOlder = async () => {
     const first = messages[0];
@@ -181,6 +219,21 @@ function DmThread({ auth, friend }: Omit<Props, 'onClose'>) {
     }
   };
 
+  /** deletes my message for both of us; it leaves the list only once the server says yes */
+  const unsend = async (m: DirectMessage) => {
+    setDeleting(null);
+    setPicked(null);
+    setError('');
+    try {
+      await api(`/friends/${friend.id}/messages/${m.id}/delete`, { method: 'POST', token: auth.token });
+      // a delete never scrolls: the view stays where it is
+      stick.current = false;
+      setMessages((prev) => prev.filter((x) => x.id !== m.id));
+    } catch (err) {
+      setError(errorText(err));
+    }
+  };
+
   const lastMine = [...messages].reverse().find((m) => m.from === me);
   const left = DM_MAX_LENGTH - [...text.trim()].length;
 
@@ -200,10 +253,31 @@ function DmThread({ auth, friend }: Omit<Props, 'onClose'>) {
           return (
             <div key={m.id} className="dm-item">
               {newDay && <p className="dm-day">{dayOf(m.at)}</p>}
-              <div className={cx('dm-bubble', mine ? 'mine' : 'theirs')}>
+              <div
+                className={cx('dm-bubble', mine ? 'mine' : 'theirs', picked === m.id && 'picked')}
+                role={mine ? 'button' : undefined}
+                tabIndex={mine ? 0 : undefined}
+                aria-expanded={mine ? picked === m.id : undefined}
+                onClick={mine ? () => toggle(m.id) : undefined}
+                onKeyDown={
+                  mine
+                    ? (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          toggle(m.id);
+                        }
+                      }
+                    : undefined
+                }
+              >
                 <span className="dm-text" data-no-translate>{m.text}</span>
                 <span className="dm-time">{timeOf(m.at)}</span>
               </div>
+              {mine && picked === m.id && (
+                <button ref={delRef} type="button" className="dm-del" onClick={() => setDeleting(m)}>
+                  🗑️ Delete for everyone
+                </button>
+              )}
               {mine && m === lastMine && m.read && <p className="dm-seen">Seen</p>}
             </div>
           );
@@ -241,6 +315,15 @@ function DmThread({ auth, friend }: Omit<Props, 'onClose'>) {
         </div>
         {left < 40 && <p className={cx('muted small dm-left', left < 0 && 'over')}>{left} left</p>}
       </form>
+      {deleting && (
+        <ConfirmBox
+          title="Delete this message for everyone?"
+          body="It will be gone for both of you."
+          action="Delete"
+          onCancel={() => setDeleting(null)}
+          onConfirm={() => void unsend(deleting)}
+        />
+      )}
     </div>
   );
 }

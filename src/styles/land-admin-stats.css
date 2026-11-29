@@ -269,3 +269,53 @@
     font-size: 12px;
   }
 }
+
+/* database space: green bar against the free plan (red above DB_SPACE_WARN_PCT), biggest collections beside it */
+.as-db {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.as-db-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.as-db-meter {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--faint);
+  overflow: hidden;
+}
+
+.as-db-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--ok);
+}
+
+.as-db-meter.warn i {
+  background: var(--danger);
+}
+
+.as-db-top .as-top span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (orientation: landscape) {
+  .as-db-box {
+    grid-column: 1 / -1;
+  }
+
+  .as-db {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}

@@ -109,7 +109,7 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
     return () => ro.disconnect();
   }, []);
 
-  const spots = useMemo(() => gotiSpots(lv.seats, turns), [lv.seats, turns]);
+  const spots = useMemo(() => gotiSpots(lv.seats, turns, lv.joda === true), [lv.seats, turns, lv.joda]);
   const legal = useMemo(
     () => new Set(myTurn && lv.rolled && mover ? lv.movable.map((t) => `${mover.color}-${t}`) : []),
     [myTurn, lv.rolled, lv.movable, mover?.color],

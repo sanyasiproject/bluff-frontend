@@ -1,6 +1,5 @@
-import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { cx } from '../lib/cards';
-import { retryImport } from '../lib/lazyRetry';
 import { compactCoins, formatCoins, signedCoins } from '../lib/coins';
 import { monthYear } from '../lib/dates';
 import { achievementsOf, levelInfo, percent, winStreak } from '../lib/progress';
@@ -33,9 +32,6 @@ import '../styles/land-hub.css';
 import { LudoLookRows } from '../games/ludo/LudoLooks';
 import { ChessLookRows } from '../games/chess/ChessLookRows';
 import { ChessProfileLazy } from '../games/chess/lazy';
-
-// admin-only and long: downloaded when opened
-const RulesPage = lazy(retryImport(() => import('./RulesPage').then((m) => ({ default: m.RulesPage }))));
 import '../styles/land-chess-profile.css';
 import { ProfileTabs, useProfileTab } from './ProfileTabs';
 import { Rolling } from './Rolling';
@@ -59,7 +55,6 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
   const [overview, setOverview] = useState<ProfileOverview | null>(null);
   const [friendsOpen, setFriendsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
-  const [rulesOpen, setRulesOpen] = useState(false);
   /** the game whose replay is open */
   const [replayOf, setReplayOf] = useState<GameSummary | null>(null);
   const [avatarOpen, setAvatarOpen] = useState(false);
@@ -362,11 +357,6 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
                 </button>
               </div>
             )}
-            {user.role === 'admin' && (
-              <button className="btn block rules-btn" onClick={() => setRulesOpen(true)}>
-                📖 Rules & features <span className="tag">Admin</span>
-              </button>
-            )}
             <button
               className="btn ghost block"
               onClick={() => {
@@ -381,11 +371,6 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
       </div>
 
       {guideOpen && <XpGuide level={lvl.level} xp={lvl.xp} onClose={() => setGuideOpen(false)} />}
-      {rulesOpen && (
-        <Suspense fallback={null}>
-          <RulesPage onClose={() => setRulesOpen(false)} />
-        </Suspense>
-      )}
       {replayOf && <ReplayPage game={replayOf} load={auth.replay} onClose={() => setReplayOf(null)} />}
       {avatarOpen && <AvatarPicker auth={auth} onClose={() => setAvatarOpen(false)} />}
       {friendsOpen && <FriendsSheet auth={auth} roomCode={roomCode} onInvite={onInvite} onJoin={onJoin} onClose={() => setFriendsOpen(false)} />}

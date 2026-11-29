@@ -3,9 +3,6 @@ import { useEffect, useState } from 'react';
 import { loadPref, savePref } from '../../lib/storage';
 import {
   DEFAULT_LUDO_LOOK,
-  LUDO_BOARD_LOOKS,
-  LUDO_DICE_LOOKS,
-  LUDO_GOTI_LOOKS,
   LUDO_LOOKS,
   ludoLookOk,
   type LudoLookChoice,
@@ -16,9 +13,6 @@ import {
 export type LudoLooks = LudoLookChoice;
 export type { LudoLookKind };
 
-export const LUDO_BOARDS = LUDO_BOARD_LOOKS;
-export const LUDO_GOTIS = LUDO_GOTI_LOOKS;
-export const LUDO_DICE = LUDO_DICE_LOOKS;
 export const LUDO_LOOK_LISTS = LUDO_LOOKS;
 
 const KEY = (k: LudoLookKind) => `ludo.${k}`;
