@@ -36,19 +36,23 @@ import * as chessRules from './hi.chessRules';
 import * as fairplay from './hi.fairplay';
 import * as adminStats from './hi.adminStats';
 import * as adminOps from './hi.adminOps';
+import * as adminRooms from './hi.adminRooms';
 import * as offline from './hi.offline';
 import * as privateRooms from './hi.private';
 import * as splitLines from './hi.splitLines';
+import * as gifts from './hi.gifts';
 import type { Dict, Pattern } from './types';
 
 // later files win on the same exact line
-const dicts: Dict[] = [privateRooms.D, offline.D, adminStats.D, adminOps.D, gridGames.D, newGames.D, chess.D, chessRules.D, common.D, fruitSpikes.D, dartsDots.D, cards.D, titles.D, home.D, lobby1.D, lobby2.D, table.D, over.D, crazy7.D, rang.D, profile.D, social.D, missions.D, shop.D, league.D, extra.D, land.D, landHome.D, landLobby.D, landPages.D, landPages2.D, landOverlays.D, landTable.D, landC7.D, landRang.D, games2.D, ludo.D, errors.D, fairplay.D, splitLines.D];
+const dicts: Dict[] = [gifts.D, privateRooms.D, offline.D, adminStats.D, adminOps.D, adminRooms.D, gridGames.D, newGames.D, chess.D, chessRules.D, common.D, fruitSpikes.D, dartsDots.D, cards.D, titles.D, home.D, lobby1.D, lobby2.D, table.D, over.D, crazy7.D, rang.D, profile.D, social.D, missions.D, shop.D, league.D, extra.D, land.D, landHome.D, landLobby.D, landPages.D, landPages2.D, landOverlays.D, landTable.D, landC7.D, landRang.D, games2.D, ludo.D, errors.D, fairplay.D, splitLines.D];
 
 export const HI_DICT = new Map<string, string>(dicts.flatMap((d) => Object.entries(d)));
 
 // specific screens first, the server's broad lines last
 export const HI_PATTERNS: Pattern[] = [
+  ...gifts.P,
   ...adminOps.P,
+  ...adminRooms.P,
   ...offline.P,
   ...privateRooms.P,
   ...fairplay.P,

@@ -8,7 +8,15 @@ export interface Draft {
   games: Record<GameKind, GameSwitch>;
   banner: { on: boolean; text: string; textHi: string; kind: BannerKind; expiry: Expiry; until?: number };
   maintenance: { on: boolean; text: string; textHi: string };
+  chat: AppSettings['chat'];
 }
+
+/** the chat switches in the order shown, with their names for the save list */
+export const CHAT_SWITCHES: [keyof AppSettings['chat'], string][] = [
+  ['room', 'Room chat'],
+  ['quick', 'Quick chat'],
+  ['dm', 'Private messages'],
+];
 
 export const EXPIRY_HOURS: [number, string][] = [
   [0, 'Never'],
@@ -31,6 +39,8 @@ export function draftOf(s: AppSettings): Draft {
     games,
     banner: { on: !!b, text: b?.text ?? '', textHi: b?.textHi ?? '', kind: b?.kind ?? 'info', expiry: b?.until ? 'keep' : 0, until: b?.until },
     maintenance: { on: !!s.maintenance?.on, text: s.maintenance?.text ?? '', textHi: s.maintenance?.textHi ?? '' },
+    // older servers have no chat switches: all on
+    chat: { room: s.chat?.room !== false, quick: s.chat?.quick !== false, dm: s.chat?.dm !== false },
   };
 }
 
@@ -98,5 +108,13 @@ export function diff(saved: AppSettings, draft: Draft, now = Date.now()): { patc
     patch.maintenance = { on: m.on, ...(m.text.trim() && { text: m.text.trim() }), ...(m.textHi.trim() && { textHi: m.textHi.trim() }) };
     lines.push(m.on !== !!sm.on ? `Maintenance ${onOff(m.on)}` : 'Maintenance text changed');
   }
+
+  const chat: NonNullable<SettingsPatch['chat']> = {};
+  for (const [k, name] of CHAT_SWITCHES) {
+    if (draft.chat[k] === base.chat[k]) continue;
+    chat[k] = draft.chat[k];
+    lines.push(`${name} ${onOff(draft.chat[k])}`);
+  }
+  if (Object.keys(chat).length > 0) patch.chat = chat;
   return { patch, lines };
 }

@@ -1,0 +1,119 @@
+/* admin Rooms tab: a card per open room, side by side (phone sideways first) */
+
+.ar-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.ar-room {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+}
+
+.ar-room.playing {
+  border-color: rgba(157, 255, 90, 0.35);
+}
+
+.ar-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ar-code {
+  font-family: ui-monospace, Menlo, monospace;
+  letter-spacing: 0.08em;
+  font-size: 15px;
+}
+
+.ar-phase {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+}
+
+.ar-phase.playing {
+  background: rgba(157, 255, 90, 0.16);
+  color: var(--ok, #9dff5a);
+}
+
+.ar-sub {
+  margin: 0;
+}
+
+.ar-seats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ar-seat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 2px 4px 2px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.ar-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.ar-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.ar-dot.online {
+  background: var(--ok, #9dff5a);
+}
+
+.ar-dot.away {
+  background: var(--gold, #ffc531);
+}
+
+.ar-dot.offline {
+  background: #ff6b6b;
+}
+
+.ar-dot.bot {
+  background: #7fb2ff;
+}
+
+.ar-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.ar-old {
+  padding: 24px 0;
+}

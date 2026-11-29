@@ -5,6 +5,8 @@ import { request, ServerError, setRejoining, socket } from './lib/socket';
 import { speak, speakLine, voiceShiftOf } from './lib/speech';
 import { clearSession, loadSavedSession, loadTabSession, saveName, saveSession, type Session } from './lib/storage';
 import {
+  ADMIN_ROOM_TEXT,
+  type RoomKickedEvent,
   chatSetOf,
   PIN_TEXT,
   SERVER_RESTART_TEXT,
@@ -313,12 +315,14 @@ export function useBluff() {
       sfx.nudge();
       setNudged({ from, key: ++noteSeq });
     };
-    const onKicked = ({ code }: { code: string }) => {
+    const onKicked = ({ code, admin }: RoomKickedEvent) => {
       session.current = null;
       clearSession();
       viewRef.current = null;
       setView(null);
-      pushNote('error', `You were removed from room ${code} by the host`);
+      // an admin closed the room or removed me: said plainly, and it pops up
+      if (admin) pushNote('error', ADMIN_ROOM_TEXT[admin], true);
+      else pushNote('error', `You were removed from room ${code} by the host`);
     };
     // one invite per friend; a newer one replaces the older
     const onInvite = (i: InviteEvent) => {
@@ -444,6 +448,9 @@ export function useBluff() {
         setView(null);
       },
       kick: (memberId: string) => run(() => request('room:kick', { memberId })),
+      /** admin Rooms: watch any room (no PIN, no host's yes); true once I'm in */
+      adminWatch: async (code: string, name: string) =>
+        (await run(async () => enter(await request<Entered>('admin:watch', { code }), name))) !== null,
       /** host: a bot takes a free seat */
       addBot: () => run(() => request('room:addBot')),
       /** asks a friend to let me into their room (to play or watch); I get in when they say yes */

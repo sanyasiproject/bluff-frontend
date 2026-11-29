@@ -7,6 +7,7 @@ import { FriendOnline } from './components/FriendOnline';
 import { Home } from './components/Home';
 import { Lobby } from './components/Lobby';
 import { BonusPopup, InvitePopup } from './components/Popups';
+import { GiftPopup } from './components/GiftPopup';
 import { Reactions } from './components/Reactions';
 import { ShopFx } from './components/ShopFx';
 import { RotateGate } from './components/RotateGate';
@@ -135,7 +136,7 @@ export default function App() {
       </main>
     );
   } else if (!view && adminOpen && auth.user?.role === 'admin') {
-    screen = <AdminPanel auth={auth} onBack={() => setAdminOpen(false)} />;
+    screen = <AdminPanel auth={auth} onBack={() => setAdminOpen(false)} onWatch={(code) => actions.adminWatch(code, auth.user?.displayName ?? 'Admin')} />;
   } else if (!view) {
     screen = (
       <Home
@@ -193,6 +194,8 @@ export default function App() {
         />
       )}
       {auth.bonus > 0 && !invite && <BonusPopup amount={auth.bonus} streak={auth.user?.loginStreak} onClose={auth.clearBonus} />}
+      {/* admin gifts after the daily bonus popup */}
+      {auth.gifts.length > 0 && auth.bonus === 0 && !invite && <GiftPopup gifts={auth.gifts} onClose={auth.clearGifts} />}
       {/* private rooms: the remove vote over any screen, and the PIN a locked room asks for */}
       <VoteBanner view={replaced ? null : view} actions={actions} />
       <PinPrompt ask={pinAsk} onJoin={(pin) => pinAsk && void actions.join(pinAsk.code, pinAsk.name, pin)} onClose={actions.clearPinAsk} />

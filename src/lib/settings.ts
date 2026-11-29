@@ -73,3 +73,6 @@ export function liveBanner(s: PublicSettings | null, now = Date.now()): AppBanne
 
 /** maintenance is on */
 export const inMaintenance = (s: PublicSettings | null): boolean => !!s?.maintenance?.on;
+
+/** a chat switch (room, quick or dm) is on; older servers don't send them: on */
+export const chatOn = (s: PublicSettings | null, kind: keyof NonNullable<PublicSettings['chat']>): boolean => s?.chat?.[kind] !== false;

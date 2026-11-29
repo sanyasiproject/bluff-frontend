@@ -5,7 +5,7 @@ import { cx } from '../lib/cards';
 import { timeAgo } from '../lib/dates';
 import { BANNER_MAX, GAME_CATALOG, gameInfo, gameOpt, type AdminSettingsResponse, type GameConfig, type GameKind, type GameSwitch } from '../types';
 import type { Auth } from '../useAuth';
-import { diff, draftOf, EXPIRY_HOURS, type Draft, type Expiry } from './adminSwitchDraft';
+import { CHAT_SWITCHES, diff, draftOf, EXPIRY_HOURS, type Draft, type Expiry } from './adminSwitchDraft';
 import { ConfirmBox } from './ConfirmBox';
 import { Choice } from './LobbySettings';
 import '../styles/land-admin-ops.css';
@@ -179,6 +179,17 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
             <p className="muted small" data-no-translate>
               {b.text.length}/{BANNER_MAX}
             </p>
+          </section>
+
+          <section className="panel ao-box">
+            <h3 className="ao-h">💬 Chat</h3>
+            <p className="muted small">Off: nobody can send that kind of message. Old messages can still be read and deleted.</p>
+            {CHAT_SWITCHES.map(([k, name]) => (
+              <div key={k} className="setting-head">
+                <p className="grow">{name}</p>
+                <Choice<boolean> value={draft.chat[k]} options={[[true, 'On'], [false, 'Off']]} onPick={(on) => setDraft({ ...draft, chat: { ...draft.chat, [k]: on } })} />
+              </div>
+            ))}
           </section>
 
           {resp.audit.length > 0 && (

@@ -92,6 +92,11 @@ export const D: Dict = {
   "We're fixing a few things. New rooms are paused for a little while.": 'हम कुछ चीज़ें ठीक कर रहे हैं। नए रूम थोड़ी देर के लिए रुके हैं।',
   'Your game is safe: tap Rejoin to go back.': 'आपका गेम सुरक्षित है: वापस जाने के लिए Rejoin दबाएँ।',
   '🛠️ Under maintenance: new rooms and joining are paused for a little while.': '🛠️ मेंटेनेंस: नए रूम और जुड़ना थोड़ी देर के लिए रुके हैं।',
+  // chat switches
+  'Room chat': 'रूम चैट',
+  'Quick chat': 'क्विक चैट',
+  'Private messages': 'निजी मैसेज',
+  'Off: nobody can send that kind of message. Old messages can still be read and deleted.': 'बंद: कोई भी ऐसा मैसेज नहीं भेज पाएगा। पुराने मैसेज अब भी पढ़े और मिटाए जा सकते हैं।',
 };
 
 export const P: Pattern[] = [

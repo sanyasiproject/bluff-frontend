@@ -3,6 +3,7 @@ import { api, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
 import { refreshUnread, useDmUnread } from '../lib/dm';
 import { refreshOnlineFriends, useOnlineFriends } from '../lib/onlineFriends';
+import { chatOn, useSettings } from '../lib/settings';
 import { socket } from '../lib/socket';
 import { DM_MAX_LENGTH, type DirectMessage, type DmClearedEvent, type DmDeletedEvent, type DmHistoryResponse, type DmReadEvent } from '../types';
 import type { Auth } from '../useAuth';
@@ -106,6 +107,8 @@ function DmThread({ auth, friend }: Omit<Props, 'onClose'>) {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  // an admin switched private messages off: reading and deleting still work
+  const dmOff = !chatOn(useSettings(), 'dm');
   /** my message whose delete button shows */
   const [picked, setPicked] = useState<string | null>(null);
   /** my message waiting for the delete confirm */
@@ -292,10 +295,12 @@ function DmThread({ auth, friend }: Omit<Props, 'onClose'>) {
         }}
       >
         {error && <p className="form-error">{error}</p>}
+        {dmOff && <p className="muted small dm-off">Private messages are turned off for now</p>}
         <div className="dm-compose-row">
           <textarea
             className="input dm-input"
             rows={1}
+            disabled={dmOff}
             placeholder="Message"
             aria-label={`Message ${friend.displayName}`}
             maxLength={DM_MAX_LENGTH + 20}
@@ -309,7 +314,7 @@ function DmThread({ auth, friend }: Omit<Props, 'onClose'>) {
               }
             }}
           />
-          <button className="btn primary" type="submit" disabled={sending || !text.trim() || left < 0}>
+          <button className="btn primary" type="submit" disabled={sending || !text.trim() || left < 0 || dmOff}>
             Send
           </button>
         </div>

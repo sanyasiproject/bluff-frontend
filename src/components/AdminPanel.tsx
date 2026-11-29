@@ -10,6 +10,7 @@ import { AdminStats } from './AdminStats';
 import { AdminSwitches } from './AdminSwitches';
 import { AdminGames } from './AdminGames';
 import { AdminEconomy } from './AdminEconomy';
+import { AdminRooms, takeBackToRooms } from './AdminRooms';
 import { AdminUserPage } from './AdminUserPage';
 import { BackButton } from './BackButton';
 import { ConfirmBox } from './ConfirmBox';
@@ -214,14 +215,14 @@ function AppSwitches({ auth }: { auth: Auth }) {
 }
 
 /** admins: search every account and open one to manage it */
-export function AdminPanel({ auth, onBack }: { auth: Auth; onBack: () => void }) {
+export function AdminPanel({ auth, onBack, onWatch }: { auth: Auth; onBack: () => void; onWatch?: (code: string) => Promise<boolean> }) {
   const [search, setSearch] = useState('');
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
-  /** Stats first; Users is the search */
-  const [tab, setTab] = useState<'stats' | 'users' | 'switches' | 'games' | 'economy'>('stats');
+  /** Stats first; Users is the search; back from watching a room, Rooms */
+  const [tab, setTab] = useState<'stats' | 'users' | 'switches' | 'games' | 'economy' | 'rooms'>(() => (takeBackToRooms() ? 'rooms' : 'stats'));
   /** where Stats puts its Refresh button, in the header */
   const [slot, setSlot] = useState<HTMLSpanElement | null>(null);
   useBack(onBack);
@@ -269,6 +270,9 @@ export function AdminPanel({ auth, onBack }: { auth: Auth; onBack: () => void })
           <button role="tab" className={cx(tab === 'economy' && 'on')} aria-selected={tab === 'economy'} onClick={() => setTab('economy')}>
             🪙 Economy
           </button>
+          <button role="tab" className={cx(tab === 'rooms' && 'on')} aria-selected={tab === 'rooms'} onClick={() => setTab('rooms')}>
+            🚪 Rooms
+          </button>
         </div>
         <span className="grow" />
         <span className="admin-head-slot" ref={setSlot} />
@@ -282,7 +286,8 @@ export function AdminPanel({ auth, onBack }: { auth: Auth; onBack: () => void })
       {tab === 'stats' && <AdminStats auth={auth} slot={slot} />}
       {tab === 'switches' && <AdminSwitches auth={auth} />}
       {tab === 'games' && <AdminGames auth={auth} />}
-      {tab === 'economy' && <AdminEconomy auth={auth} />}
+      {tab === 'economy' && <AdminEconomy auth={auth} onOpenUser={setOpenId} />}
+      {tab === 'rooms' && <AdminRooms auth={auth} onWatch={onWatch} />}
 
       {/* landscape: app switches on the left, the user list on the right */}
       <div className="lp2-admin" hidden={tab !== 'users'}>

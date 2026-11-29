@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useBack } from '../lib/back';
+import { chatOn, useSettings } from '../lib/settings';
 import { chatSetOf, type ChatKind, type RoomView } from '../types';
 import { RoomChatInput, RoomChatList, useRoomChat } from './RoomChat';
 import { useOfflinePlay } from '../offline/context';
@@ -12,6 +13,8 @@ export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: nu
   const { list, unread } = useRoomChat(view, open);
   // the table's own emoji and lines: each game has its own set
   const set = chatSetOf(view?.config.game);
+  // an admin switched quick chat off: no emoji or quick lines
+  const quick = chatOn(useSettings(), 'quick');
   // offline on one phone: nobody to chat with
   const offline = useOfflinePlay();
   if (offline) return null;
@@ -35,20 +38,25 @@ export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: nu
               <div className="tray-handle" />
               {view && <RoomChatList list={list} meId={view.meId} />}
               {view && <RoomChatInput />}
-              <div className="reaction-row">
-                {set.reactions.map((emoji, i) => (
-                  <button key={emoji} className="reaction-btn" aria-label={`React ${emoji}`} onClick={() => send('reaction', i)}>
-                    {emoji}
-                  </button>
-                ))}
-              </div>
-              <div className="message-pills" data-no-translate>
-                {set.messages.map((text, i) => (
-                  <button key={text} className="message-pill" onClick={() => send('message', i)}>
-                    {text}
-                  </button>
-                ))}
-              </div>
+              {!quick && <p className="muted small quick-chat-off">Quick chat is turned off for now</p>}
+              {quick && (
+                <div className="reaction-row">
+                  {set.reactions.map((emoji, i) => (
+                    <button key={emoji} className="reaction-btn" aria-label={`React ${emoji}`} onClick={() => send('reaction', i)}>
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {quick && (
+                <div className="message-pills" data-no-translate>
+                  {set.messages.map((text, i) => (
+                    <button key={text} className="message-pill" onClick={() => send('message', i)}>
+                      {text}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>,
           document.body,

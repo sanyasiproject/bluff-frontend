@@ -5,6 +5,8 @@ import { compactCoins } from '../lib/coins';
 import { cx } from '../lib/cards';
 import type { CoinReason, EconomyReport } from '../types';
 import type { Auth } from '../useAuth';
+import { AdminAlerts } from './AdminAlerts';
+import { AdminGifts } from './AdminGifts';
 import { Columns, type Series } from './AdminOpsCharts';
 import { Choice } from './LobbySettings';
 import '../styles/land-admin-ops.css';
@@ -22,6 +24,7 @@ const REASONS: Record<CoinReason, { label: string; color: string }> = {
   shop: { label: 'Shop', color: '#ef5350' },
   gift: { label: 'Gifts', color: '#ba68c8' },
   admin: { label: 'Admin', color: '#90a4ae' },
+  admin_gift: { label: 'Admin gifts', color: '#f4c95d' },
 };
 
 const DAY_CHOICES: [number, string][] = [
@@ -35,7 +38,7 @@ const reasonsIn = (r: Partial<Record<CoinReason, number>>) =>
 
 const n = (v: number) => v.toLocaleString('en-IN');
 
-export function AdminEconomy({ auth }: { auth: Auth }) {
+export function AdminEconomy({ auth, onOpenUser }: { auth: Auth; onOpenUser?: (id: string) => void }) {
   const [days, setDays] = useState(30);
   const [data, setData] = useState<EconomyReport | null>(null);
   const [error, setError] = useState('');
@@ -149,6 +152,12 @@ export function AdminEconomy({ auth }: { auth: Auth }) {
           </p>
         </>
       )}
+
+      {/* gift to everyone beside the coin farming alerts */}
+      <div className="ag-cols">
+        <AdminGifts auth={auth} />
+        <AdminAlerts auth={auth} onOpenUser={onOpenUser} />
+      </div>
     </section>
   );
 }
