@@ -165,15 +165,28 @@ function DmThread({ auth, friend }: Omit<Props, 'onClose'>) {
       // deleted from my other phone while its confirm is open here
       setDeleting((d) => (d?.id === e.id ? null : d));
     };
+    // back online: fetch what came while the socket was down
+    const onConnect = () => {
+      api<DmHistoryResponse>(`/friends/${friend.id}/messages`, { token: auth.token })
+        .then((res) => {
+          const el = scroller();
+          stick.current = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+          setMessages((prev) => merge(prev, res.messages));
+          if (document.visibilityState === 'visible') markRead();
+        })
+        .catch(() => undefined);
+    };
     socket.on('dm', onDm);
     socket.on('dm:read', onRead);
     socket.on('dm:deleted', onDeleted);
+    socket.on('connect', onConnect);
     return () => {
       socket.off('dm', onDm);
       socket.off('dm:read', onRead);
       socket.off('dm:deleted', onDeleted);
+      socket.off('connect', onConnect);
     };
-  }, [friend.id, me, markRead]);
+  }, [friend.id, me, markRead, auth.token]);
 
   // to the newest message, or hold still after loading older ones
   useLayoutEffect(() => {

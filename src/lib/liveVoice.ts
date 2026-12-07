@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { LiveVoiceJoin, RoomView, RtcSignal } from '../types';
 import { request, socket } from './socket';
 import { mutedMember, onMuteChange } from './mute';
+import { livePeersOf, voiceSelf } from './watchTalk';
 
 /**
  * Live voice: phones talk to each other directly (WebRTC, one connection per other seated player in voice); the server only
@@ -385,8 +386,9 @@ export function syncLiveVoice(view: RoomView | null): void {
     emit();
     return;
   }
-  const me = view.players.find((p) => p.id === meId);
-  // watching now, logged out, or the host turned voice off: off here too
+  // a seat, or a watcher while the host lets watchers talk
+  const me = voiceSelf(view);
+  // watching (muted), logged out, or the host turned voice off: off here too
   if (!me || !me.registered || !view.config.voice) {
     turnOff(false);
     emit();
@@ -403,7 +405,8 @@ export function syncLiveVoice(view: RoomView | null): void {
     emit();
     return;
   }
-  others = view.players.filter((p) => p.live && p.id !== meId).map((p) => p.id);
+  // players and watchers in voice; anyone no longer live is dropped at once
+  others = livePeersOf(view);
   for (const id of [...peers.keys()]) if (!others.includes(id)) closePeer(id);
   for (const id of others) {
     if (peers.has(id)) continue;

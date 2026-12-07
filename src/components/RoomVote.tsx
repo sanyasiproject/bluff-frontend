@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { useNow } from '../lib/useNow';
 import { serverNow } from '../lib/serverClock';
 import { cx } from '../lib/cards';
-import { REMOVE_VOTE, ROOM_PIN_PATTERN, type RoomView } from '../types';
+import { canStartRemoveVote, REMOVE_VOTE, ROOM_PIN_PATTERN, type RoomView } from '../types';
 import type { Actions, PinAsk } from '../useBluff';
 import { Backdrop } from './Overlays';
 
@@ -13,22 +13,13 @@ export const RoomCtx = createContext<{ view: RoomView | null; actions: Actions }
 
 const nameIn = (view: RoomView, id: string) => [...view.players, ...view.watchers].find((p) => p.id === id)?.name ?? 'Someone';
 
-/** a seated person may start a vote on another person, with 3+ people here and no vote running */
-export function canVoteOut(view: RoomView | null, targetId: string): boolean {
-  if (!view || view.vote || targetId === view.meId) return false;
-  if (!view.players.some((p) => p.id === view.meId)) return false;
-  const target = view.players.find((p) => p.id === targetId) ?? view.watchers.find((w) => w.id === targetId);
-  if (!target || ('bot' in target && target.bot)) return false;
-  const people = view.players.filter((p) => !p.bot).length + view.watchers.length;
-  return people >= REMOVE_VOTE.minPeople;
-}
-
-/** "Vote to remove" in a player sheet, with a confirm step */
+/** "Vote to remove" in a player sheet (the host's too, when allowed), with a confirm step */
 export function VoteRemoveButton({ targetId, onDone }: { targetId: string; onDone?: () => void }) {
   const room = useContext(RoomCtx);
   const [sure, setSure] = useState(false);
-  if (!room || !canVoteOut(room.view, targetId)) return null;
-  const name = nameIn(room.view!, targetId);
+  if (!room?.view || !canStartRemoveVote(room.view, targetId)) return null;
+  const name = nameIn(room.view, targetId);
+  const host = targetId === room.view.hostId;
   if (!sure)
     return (
       <button className="btn block ghost danger-text vote-out-btn" onClick={() => setSure(true)}>
@@ -37,9 +28,15 @@ export function VoteRemoveButton({ targetId, onDone }: { targetId: string; onDon
     );
   return (
     <div className="confirm-inline">
-      <p>
-        Start a vote to remove <b data-no-translate>{name}</b>? More than half of the others must say yes within 30 s.
-      </p>
+      {host ? (
+        <p>
+          Start a vote to remove the host <b data-no-translate>{name}</b>? Everyone else playing must say yes within 30 s.
+        </p>
+      ) : (
+        <p>
+          Start a vote to remove <b data-no-translate>{name}</b>? Everyone playing must say yes, then the host decides.
+        </p>
+      )}
       <div className="confirm-actions">
         <button className="btn ghost" onClick={() => setSure(false)}>
           Cancel
@@ -59,25 +56,39 @@ export function VoteRemoveButton({ targetId, onDone }: { targetId: string; onDon
   );
 }
 
-/** the vote running in my room: who, yes / needed, a 30 s countdown and Yes / No for those who may vote */
+/** the vote running in my room: who, yes / needed, the countdown, Yes / No for voters; once all said yes, the host's Remove / Keep */
 export function VoteBanner({ view, actions }: { view: RoomView | null; actions: Actions }) {
   const now = useNow(250);
   const v = view?.vote;
   if (!view || !v) return null;
+  void now;
   const left = Math.max(0, Math.ceil((v.endsAt - serverNow()) / 1000));
-  const total = REMOVE_VOTE.ms / 1000;
+  const waiting = !!v.awaitingHost;
+  const total = (waiting ? REMOVE_VOTE.approveMs : REMOVE_VOTE.ms) / 1000;
   const target = nameIn(view, v.target);
   const isMe = v.target === view.meId;
-  void now;
+  const iDecide = waiting && view.meId === view.hostId;
   return (
-    <div className="vote-banner" role="status" aria-live="polite">
+    <div className={cx('vote-banner', waiting && 'awaiting')} role="status" aria-live="polite">
       <div className="vote-head">
         <span className="vote-emoji" aria-hidden>
-          🗳️
+          {waiting ? '👑' : '🗳️'}
         </span>
         <b className="grow">
-          {isMe ? (
-            'Vote to remove you'
+          {iDecide ? (
+            <>
+              Remove <span data-no-translate>{target}</span>?
+            </>
+          ) : waiting ? (
+            <>
+              Waiting for the host to remove <span data-no-translate>{target}</span>
+            </>
+          ) : isMe ? (
+            v.hostTarget ? 'Vote to remove you as the host' : 'Vote to remove you'
+          ) : v.hostTarget ? (
+            <>
+              Remove the host <span data-no-translate>{target}</span>?
+            </>
           ) : (
             <>
               Remove <span data-no-translate>{target}</span>?
@@ -93,7 +104,16 @@ export function VoteBanner({ view, actions }: { view: RoomView | null; actions: 
         <span className="vote-count">
           ✅ {v.yes} / {v.needed} yes · ❌ {v.no}
         </span>
-        {v.canVote && v.myVote === null ? (
+        {iDecide ? (
+          <span className="vote-actions">
+            <button className="btn small danger" onClick={() => void actions.voteApprove(true)}>
+              Remove
+            </button>
+            <button className="btn small ghost" onClick={() => void actions.voteApprove(false)}>
+              Keep
+            </button>
+          </span>
+        ) : !waiting && v.canVote && v.myVote === null ? (
           <span className="vote-actions">
             <button className="btn small primary" onClick={() => void actions.vote(true)}>
               Yes

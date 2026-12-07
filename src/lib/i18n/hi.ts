@@ -31,6 +31,9 @@ import * as fruitSpikes from './hi.fruitSpikes';
 import * as dartsDots from './hi.dartsDots';
 import * as newGames from './hi.newGames';
 import * as gridGames from './hi.gridGames';
+import * as sikka from './hi.sikka';
+import * as goti from './hi.goti';
+import * as kanche from './hi.kanche';
 import * as chess from './hi.chess';
 import * as chessRules from './hi.chessRules';
 import * as fairplay from './hi.fairplay';
@@ -41,15 +44,21 @@ import * as offline from './hi.offline';
 import * as privateRooms from './hi.private';
 import * as splitLines from './hi.splitLines';
 import * as gifts from './hi.gifts';
+import * as history from './hi.history';
+import * as wideFix from './hi.wideFix';
+import * as account from './hi.account';
 import type { Dict, Pattern } from './types';
 
 // later files win on the same exact line
-const dicts: Dict[] = [gifts.D, privateRooms.D, offline.D, adminStats.D, adminOps.D, adminRooms.D, gridGames.D, newGames.D, chess.D, chessRules.D, common.D, fruitSpikes.D, dartsDots.D, cards.D, titles.D, home.D, lobby1.D, lobby2.D, table.D, over.D, crazy7.D, rang.D, profile.D, social.D, missions.D, shop.D, league.D, extra.D, land.D, landHome.D, landLobby.D, landPages.D, landPages2.D, landOverlays.D, landTable.D, landC7.D, landRang.D, games2.D, ludo.D, errors.D, fairplay.D, splitLines.D];
+const dicts: Dict[] = [account.D, wideFix.D, kanche.D, goti.D, sikka.D, history.D, gifts.D, privateRooms.D, offline.D, adminStats.D, adminOps.D, adminRooms.D, gridGames.D, newGames.D, chess.D, chessRules.D, common.D, fruitSpikes.D, dartsDots.D, cards.D, titles.D, home.D, lobby1.D, lobby2.D, table.D, over.D, crazy7.D, rang.D, profile.D, social.D, missions.D, shop.D, league.D, extra.D, land.D, landHome.D, landLobby.D, landPages.D, landPages2.D, landOverlays.D, landTable.D, landC7.D, landRang.D, games2.D, ludo.D, errors.D, fairplay.D, splitLines.D];
 
 export const HI_DICT = new Map<string, string>(dicts.flatMap((d) => Object.entries(d)));
 
 // specific screens first, the server's broad lines last
 export const HI_PATTERNS: Pattern[] = [
+  ...account.P,
+  ...wideFix.P,
+  ...history.P,
   ...gifts.P,
   ...adminOps.P,
   ...adminRooms.P,
@@ -67,6 +76,9 @@ export const HI_PATTERNS: Pattern[] = [
   ...fruitSpikes.P,
   ...dartsDots.P,
   ...gridGames.P,
+  ...sikka.P,
+  ...goti.P,
+  ...kanche.P,
   ...newGames.P,
   // after the chess and grid lines, whose "You are White" / "You are X" win
   ...splitLines.P,

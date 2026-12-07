@@ -23,6 +23,9 @@ export const TABLE_LOADS: Record<PluggedKind, Load> = {
   gomoku: () => import('./gomoku/GomokuTable').then((m) => m.GomokuTable),
   uttt: () => import('./uttt/UtttTable').then((m) => m.UtttTable),
   wordhunt: () => import('./wordhunt/WordHuntTable').then((m) => m.WordHuntTable),
+  sikka: () => import('./sikka/SikkaTable').then((m) => m.SikkaTable),
+  goti: () => import('./goti/GotiTable').then((m) => m.GotiTable),
+  kanche: () => import('./kanche/KancheTable').then((m) => m.KancheTable),
 };
 
 const started = new Set<PluggedKind>();

@@ -3,9 +3,10 @@ import { inviteCode } from './lib/invite';
 import { pushPileReaction } from './lib/pileReactions';
 import { request, ServerError, setRejoining, socket } from './lib/socket';
 import { speak, speakLine, voiceShiftOf } from './lib/speech';
-import { clearSession, loadSavedSession, loadTabSession, saveName, saveSession, type Session } from './lib/storage';
+import { clearSession, forgetTabSession, loadSavedSession, loadTabSession, saveName, saveSession, type Session } from './lib/storage';
 import {
   ADMIN_ROOM_TEXT,
+  KICKED_TEXT,
   type RoomKickedEvent,
   chatSetOf,
   PIN_TEXT,
@@ -152,6 +153,8 @@ export function useBluff() {
   const replacedRef = useRef(false);
   // latest view for socket handlers, which are registered once
   const viewRef = useRef<RoomView | null>(null);
+  /** a room left on the crash screen without leaving it: its views are ignored until Rejoin */
+  const parkedRef = useRef<string | null>(null);
   /** Create a room from a Home game tile: the game the new room should start in */
   const wantGame = useRef<GameKind | null>(null);
 
@@ -185,7 +188,9 @@ export function useBluff() {
             if (gen !== rejoinGen.current || !socket.connected) return;
             // the room is gone (e.g. server restarted): go back home
             if (err instanceof ServerError) {
-              const hadGame = viewRef.current !== null || restartSeen.current;
+              // the lost-game card only after a restart, or when I was playing in this room; else the server's reason
+              const v = viewRef.current;
+              const hadGame = restartSeen.current || (v?.code === s.code && v.phase !== 'lobby' && v.players.some((p) => p.id === v.meId));
               restartSeen.current = false;
               session.current = null;
               clearSession();
@@ -239,6 +244,7 @@ export function useBluff() {
       pushNote('error', reason ?? `${who} didn't let you into room ${code} this time`);
     };
     const onState = (v: RoomView) => {
+      if (parkedRef.current === v.code) return;
       sampleView(v);
       viewRef.current = v;
       setView(v);
@@ -315,14 +321,16 @@ export function useBluff() {
       sfx.nudge();
       setNudged({ from, key: ++noteSeq });
     };
-    const onKicked = ({ code, admin }: RoomKickedEvent) => {
+    const onKicked = ({ code, admin, vote, banMin, forfeit }: RoomKickedEvent) => {
       session.current = null;
       clearSession();
       viewRef.current = null;
       setView(null);
       // an admin closed the room or removed me: said plainly, and it pops up
       if (admin) pushNote('error', ADMIN_ROOM_TEXT[admin], true);
-      else pushNote('error', `You were removed from room ${code} by the host`);
+      // voted out: the room's wait time, and whether it counted as my forfeit
+      else if (vote) pushNote('error', forfeit ? `${KICKED_TEXT.vote(code, banMin ?? 10)}. ${KICKED_TEXT.forfeit}` : KICKED_TEXT.vote(code, banMin ?? 10), true);
+      else pushNote('error', KICKED_TEXT.host(code));
     };
     // one invite per friend; a newer one replaces the older
     const onInvite = (i: InviteEvent) => {
@@ -384,6 +392,7 @@ export function useBluff() {
 
   const actions = useMemo(() => {
     const enter = (res: Entered, name: string) => {
+      parkedRef.current = null;
       session.current = { code: res.code, token: res.token, name };
       saveSession(session.current);
       saveName(name);
@@ -422,6 +431,7 @@ export function useBluff() {
         run(async () => {
           const s = loadSavedSession();
           if (!s) return;
+          parkedRef.current = null;
           try {
             await request('room:rejoin', { code: s.code, token: s.token });
           } catch (err) {
@@ -439,7 +449,16 @@ export function useBluff() {
           viewRef.current = null;
           setView(null);
         }),
-      /** the error screen's Back to Home: leave if the server answers, and go home either way */
+      /** error screen: show Home without leaving the room (no forfeit); Home offers Rejoin */
+      goHome: () => {
+        const v = viewRef.current;
+        if (v) parkedRef.current = v.code;
+        session.current = null;
+        forgetTabSession();
+        viewRef.current = null;
+        setView(null);
+      },
+      /** leave if the server answers, and go home either way */
       leaveAnyway: async () => {
         await request('room:leave').catch(() => undefined);
         session.current = null;
@@ -504,6 +523,10 @@ export function useBluff() {
       voteRemove: (target: string) => run(() => request('room:voteRemove', { target })),
       /** yes or no on the remove vote running now */
       vote: (yes: boolean) => run(() => request('room:vote', { yes })),
+      /** host: remove the player everyone voted out (yes) or keep them (no) */
+      voteApprove: (yes: boolean) => run(() => request('room:voteApprove', { yes })),
+      /** host: let watchers chat and talk, or mute them (any time) */
+      setWatchTalk: (on: boolean) => run(() => request('room:watchTalk', { on })),
       setConfig: (config: GameConfig) => run(() => request('room:config', config)),
       start: () => run(() => request('room:start')),
       /** lobby: ready to start, or not yet (the host starts once everyone is ready) */

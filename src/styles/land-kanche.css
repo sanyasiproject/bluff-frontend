@@ -1,0 +1,586 @@
+/* ---------- Kanche Jhatka: a wooden tray with wells, stone pillars, glass marbles with colour-blind marks, rolls and gold locks ---------- */
+
+/* the tray drawing (also the rules sheet's small trays, in any orientation) */
+.kc-tilt {
+  position: absolute;
+  inset: 0;
+  perspective: 900px;
+}
+
+.kc-tray {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background:
+    radial-gradient(110% 80% at 30% 15%, rgba(255, 236, 200, 0.28), transparent 60%),
+    repeating-linear-gradient(93deg, rgba(90, 50, 15, 0.13) 0 3px, transparent 3px 12px, rgba(90, 50, 15, 0.07) 12px 14px, transparent 14px 25px),
+    linear-gradient(155deg, #b97a3f 0%, #92582a 60%, #774420 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 220, 170, 0.25),
+    inset 0 0 18px rgba(0, 0, 0, 0.45),
+    0 5px 0 #5c3315,
+    0 10px 0 #3e210b,
+    0 24px 40px rgba(0, 0, 0, 0.6);
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s ease-out;
+}
+
+.kc-tray.can-swipe {
+  cursor: grab;
+}
+
+.kc-tray.can-drop {
+  cursor: pointer;
+}
+
+/* the tray leans the way it will tip */
+.kc-tilt.lean-up .kc-tray { transform: rotateX(6deg); }
+.kc-tilt.lean-down .kc-tray { transform: rotateX(-6deg); }
+.kc-tilt.lean-left .kc-tray { transform: rotateY(-6deg); }
+.kc-tilt.lean-right .kc-tray { transform: rotateY(6deg); }
+
+/* a round well carved in the wood */
+.kc-well {
+  position: absolute;
+  pointer-events: none;
+}
+
+.kc-well::before {
+  content: '';
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.18) 70%, rgba(255, 220, 170, 0.12) 100%);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 225, 180, 0.25);
+}
+
+/* a stone pillar */
+.kc-well.pillar::before {
+  inset: 6%;
+  border-radius: 22%;
+  background:
+    radial-gradient(70% 60% at 35% 30%, rgba(255, 255, 255, 0.35), transparent 70%),
+    repeating-linear-gradient(35deg, rgba(0, 0, 0, 0.08) 0 2px, transparent 2px 6px),
+    linear-gradient(160deg, #a8a29a, #6d675f);
+  box-shadow: 0 3px 0 #4a453f, 0 6px 8px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+/* empty edge cells pulse on my turn */
+.kc-well.open::after,
+.kc-well.mark::after {
+  content: '';
+  position: absolute;
+  inset: 10%;
+  border: 2px dashed rgba(255, 244, 210, 0.85);
+  border-radius: 50%;
+  animation: kc-pulse 0.9s ease-in-out infinite alternate;
+}
+
+.kc-well.mark::after {
+  border-style: solid;
+  border-color: #fff;
+  animation: none;
+}
+
+@keyframes kc-pulse {
+  from { opacity: 0.35; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1.05); }
+}
+
+/* a glass marble */
+.kc-m {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.kc-glass {
+  position: absolute;
+  inset: 10%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.95) 0 9%, rgba(255, 255, 255, 0.25) 17%, transparent 32%),
+    radial-gradient(circle at 62% 72%, rgba(255, 255, 255, 0.28), transparent 38%),
+    radial-gradient(circle at 50% 50%, var(--c) 0 58%, color-mix(in srgb, var(--c) 55%, #000) 100%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.55), inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* colour-blind marks: dot, ring, stripe, star */
+.kc-sym {
+  display: block;
+  width: 34%;
+  height: 34%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+}
+
+.sym-dot .kc-sym {
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+}
+
+.sym-ring .kc-sym {
+  width: 40%;
+  height: 40%;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  border-radius: 50%;
+  background: none;
+}
+
+.sym-stripe .kc-sym {
+  width: 70%;
+  height: 16%;
+  border-radius: 99px;
+}
+
+.sym-star .kc-sym {
+  width: 44%;
+  height: 44%;
+  box-shadow: none;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+/* a marble of a player who left: matte grey */
+.kc-m.grey .kc-glass,
+.kc-mini.grey {
+  background: radial-gradient(circle at 45% 40%, #b0b0b0, #7a7a7a);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.kc-m.grey .kc-sym,
+.kc-mini.grey .kc-sym {
+  display: none;
+}
+
+/* locked: a gold outline, it never moves again */
+.kc-m.locked .kc-glass {
+  box-shadow: 0 0 0 2px #ffd54f, 0 0 8px rgba(255, 200, 60, 0.7), 0 2px 3px rgba(0, 0, 0, 0.55);
+}
+
+/* rolls replayed from the last tilt */
+.kc-m.roll {
+  animation: kc-roll 0.34s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+@keyframes kc-roll {
+  from { transform: translate(var(--dx), var(--dy)); }
+}
+
+/* the gold pulse when a group locks, after the roll */
+.kc-m.lockin .kc-glass {
+  animation: kc-lock 0.6s var(--spring) 0.34s backwards;
+}
+
+.kc-m.lockin::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #ffe082, 0 0 16px 4px rgba(255, 200, 60, 0.85);
+  opacity: 0;
+  animation: kc-glow 1.2s ease-out 0.34s;
+}
+
+@keyframes kc-lock {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+@keyframes kc-glow {
+  0%, 30% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* khatra: one tilt from locking */
+.kc-m.khatra::before {
+  content: '';
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #ff9100, 0 0 10px 2px rgba(255, 120, 0, 0.75);
+  animation: kc-pulse 0.7s ease-in-out infinite alternate;
+}
+
+/* the marble placed this turn drops in with a bounce */
+.kc-m.placed .kc-glass {
+  animation: kc-drop 0.42s var(--spring) backwards;
+}
+
+@keyframes kc-drop {
+  from { opacity: 0; transform: translateY(-60%) scale(1.3); }
+}
+
+/* the tilt preview: ghost marbles where they would stop, gold where they would lock */
+.kc-m.ghost {
+  z-index: 3;
+  opacity: 0.5;
+}
+
+.kc-m.ghost .kc-glass {
+  outline: 2px dashed rgba(255, 255, 255, 0.85);
+  outline-offset: 1px;
+}
+
+.kc-m.leaving {
+  opacity: 0.55;
+}
+
+.kc-m.will-lock {
+  opacity: 0.9;
+}
+
+.kc-m.will-lock .kc-glass {
+  box-shadow: 0 0 0 3px #ffd54f, 0 0 14px 3px rgba(255, 200, 60, 0.9);
+}
+
+/* game over: loose marbles fade, the locked groups stay bright */
+.kc-tray.over .kc-m:not(.locked) {
+  opacity: 0.22;
+  transition: opacity 0.8s ease 0.4s;
+}
+
+/* a small marble for chips, banners and the "You are" banner */
+.kc-mini {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.9) 0 10%, transparent 30%),
+    radial-gradient(circle, var(--c) 0 58%, color-mix(in srgb, var(--c) 55%, #000) 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.kc-mini .kc-sym {
+  box-shadow: none;
+}
+
+.kc-mini.sym-ring .kc-sym {
+  border-width: 1.5px;
+}
+
+/* the rules sheet: sections and the worked example's small trays */
+.kc-rules h4 {
+  margin: 12px 0 4px;
+  color: var(--text, #fff);
+  font-size: 14px;
+}
+
+.kc-rules p {
+  margin: 0 0 6px;
+}
+
+.kc-example {
+  display: grid;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-example li {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 10px;
+  align-items: center;
+}
+
+.kc-ex-tray {
+  position: relative;
+  width: 104px;
+  aspect-ratio: 1;
+}
+
+.kc-tilt.mini .kc-tray {
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px rgba(255, 220, 170, 0.25), 0 3px 0 #5c3315, 0 6px 10px rgba(0, 0, 0, 0.5);
+}
+
+.kc-tilt.mini .sym-ring .kc-sym {
+  border-width: 1px;
+}
+
+.kc-ex-dir {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  color: #3e210b;
+  font-size: 14px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- the table ---------- */
+
+.table.kc-table {
+  --pr-below: 0px;
+  --kc-m: clamp(28px, 9%, 40px);
+}
+
+/* a courtyard at dusk under a warm lamp */
+.kc-table .kc-room {
+  background:
+    radial-gradient(50% 55% at 50% 45%, rgba(255, 210, 140, 0.2), transparent 72%),
+    radial-gradient(50% 45% at 50% 30%, color-mix(in srgb, var(--turn-col, #fff) 14%, transparent), transparent 70%),
+    radial-gradient(120% 110% at 50% 55%, transparent 45%, rgba(0, 0, 0, 0.8) 100%),
+    linear-gradient(180deg, #2b1d3a 0%, #0c0812 100%);
+}
+
+.kc-stage .kc-board {
+  position: absolute;
+  inset: var(--kc-m);
+}
+
+.pt-my-turn .kc-tray {
+  box-shadow:
+    0 0 0 3px var(--turn-col),
+    0 0 24px 6px color-mix(in srgb, var(--turn-col) 40%, transparent),
+    0 5px 0 #5c3315,
+    0 24px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* "Chakkar 3/14" top left, gold in the last round */
+.kc-round {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  z-index: 5;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.kc-round.last {
+  background: linear-gradient(180deg, #ffe082, #ffb300);
+  color: #3e2600;
+  box-shadow: 0 0 14px rgba(255, 193, 7, 0.7);
+  animation: kc-in 0.4s var(--spring) backwards;
+}
+
+/* preview chips top right: LOCK +n (mine), GIFT +n Colour */
+.kc-chips {
+  position: absolute;
+  right: 0;
+  top: 2px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 46%;
+}
+
+.kc-chip {
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  animation: kc-in 0.25s var(--spring) backwards;
+}
+
+.kc-chip.good {
+  background: #ffd54f;
+  color: #3e2600;
+}
+
+.kc-chip.gift {
+  background: #d32f2f;
+  color: #fff;
+  box-shadow: inset 0 0 0 2px var(--c), 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes kc-in {
+  from { opacity: 0; transform: scale(0.6); }
+}
+
+/* tilt arrows outside the tray edges */
+.kc-arrow {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: calc(var(--kc-m) - 4px);
+  height: calc(var(--kc-m) - 4px);
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.kc-arrow.live {
+  background: rgba(255, 244, 220, 0.92);
+  color: #3e210b;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+.kc-arrow.picked {
+  background: #ffd54f;
+  color: #3e2600;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.8), 0 0 16px rgba(255, 213, 79, 0.9);
+  animation: kc-in 0.25s var(--spring) backwards;
+}
+
+.kc-arrow.at-up { left: 50%; top: 2px; translate: -50% 0; }
+.kc-arrow.at-down { left: 50%; bottom: 2px; translate: -50% 0; }
+.kc-arrow.at-left { left: 2px; top: 50%; translate: 0 -50%; }
+.kc-arrow.at-right { right: 2px; top: 50%; translate: 0 -50%; }
+
+/* a bigger tap area than the drawn circle, grown sideways and away from the tray (so edge cells stay tappable) */
+.kc-arrow::after {
+  content: '';
+  position: absolute;
+}
+.kc-arrow.at-up::after { inset: -10px -9px 0; }
+.kc-arrow.at-down::after { inset: 0 -9px -10px; }
+.kc-arrow.at-left::after { inset: -9px 0 -9px -10px; }
+.kc-arrow.at-right::after { inset: -9px -10px -9px 0; }
+
+/* Undo place, bottom left under the tray */
+.kc-undo {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 5;
+  min-height: 28px;
+  padding: 2px 10px;
+  font-size: 12px;
+}
+
+.kc-undo.on {
+  background: #ffd54f;
+  color: #3e2600;
+}
+
+/* "+3" rises from the locked group and flies to the owner's rail */
+.kc-fly {
+  position: absolute;
+  z-index: 6;
+  translate: -50% -50%;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 900;
+  text-shadow: 0 0 6px var(--c), 0 2px 3px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+  animation: kc-fly-l 1.3s ease-in forwards;
+}
+
+.kc-fly.to-r {
+  animation-name: kc-fly-r;
+}
+
+@keyframes kc-fly-l {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  20% { opacity: 1; transform: translate(0, -30px) scale(1.2); }
+  100% { opacity: 0; transform: translate(-40vw, -10px) scale(0.7); }
+}
+
+@keyframes kc-fly-r {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  20% { opacity: 1; transform: translate(0, -30px) scale(1.2); }
+  100% { opacity: 0; transform: translate(40vw, -10px) scale(0.7); }
+}
+
+/* seat rows: marbles left, lost, last tilt */
+.kc-seat-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.kc-lost {
+  color: #ff8a80;
+}
+
+.kc-dir {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 11px;
+}
+
+.kc-info {
+  display: grid;
+  gap: 8px;
+}
+
+.kc-king {
+  margin: 4px 0 10px;
+  color: #ffd54f;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+}
+
+@media (orientation: landscape) {
+  /* short phones: a thinner margin for the arrows */
+  @media (max-height: 420px) {
+    .table.kc-table {
+      --kc-m: 30px;
+    }
+
+    .kc-round,
+    .kc-chip {
+      font-size: 10px;
+    }
+  }
+
+  /* big screens: roomier arrows */
+  @media (min-height: 640px) and (min-width: 900px) {
+    .table.kc-table {
+      --kc-m: 44px;
+    }
+
+    .kc-arrow {
+      font-size: 20px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kc-tray,
+  .kc-well.open::after,
+  .kc-m.roll,
+  .kc-m.lockin .kc-glass,
+  .kc-m.lockin::after,
+  .kc-m.khatra::before,
+  .kc-m.placed .kc-glass,
+  .kc-round.last,
+  .kc-chip,
+  .kc-arrow.picked,
+  .kc-fly {
+    animation: none;
+    transition: none;
+  }
+}

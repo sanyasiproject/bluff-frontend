@@ -40,10 +40,11 @@ import { QuickChat } from './QuickChat';
 import { LessonOffer } from './tutorial/LessonOffer';
 import { TutorialPage } from './tutorial/TutorialPage';
 import { Avatar } from './Avatar';
-import { LiveMark, LiveVoiceButtons, LiveVoiceNotice } from './LiveVoice';
+import { LiveMark, LiveVoiceButtons, LiveVoiceNotice, useVoiceOn } from './LiveVoice';
 import { useOnlineFriends } from '../lib/onlineFriends';
 import { MuteMark } from './MuteButton';
 import { LockChip } from './RoomVote';
+import { liveCount, voiceSelf, watcherMuted } from '../lib/watchTalk';
 import { PresetsButton } from './RoomPresets';
 
 /** a player's division and tier, small, for lobby rows at a ranked table */
@@ -175,6 +176,8 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   const [friendsOpen, setFriendsOpen] = useState(false);
   const friendsNow = useOnlineFriends(auth.user ? auth.token : null);
   const isHost = view.hostId === view.meId;
+  // an admin can turn live voice off for the whole app
+  const voiceOn = useVoiceOn();
   // anyone can sit out and watch, or take a free seat again
   const meWatching = view.watchers.find((w) => w.id === view.meId);
   // the game's own seat limit (Ludo 4), never above the room's 5
@@ -189,7 +192,10 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
     const now = Date.now();
     const kept = now - pending.current.at < 3000 ? pending.current.patch : {};
     pending.current = { patch: { ...kept, ...patch }, at: now };
-    actions.setConfig({ ...view.config, ...pending.current.patch });
+    // refused: forget the pending taps, or the next tap re-sends the refused setting
+    void actions.setConfig({ ...view.config, ...pending.current.patch }).then((res) => {
+      if (res === null) pending.current = { patch: {}, at: 0 };
+    });
   };
   const coinsOn = auth.accountsOn === true;
   const crazy7 = view.config.game === 'crazy7';
@@ -366,12 +372,12 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
 
   const liveVoice = (
     <>
-      {/* live voice for seated players; a row of its own, since the header is full */}
-      {view.config.voice && view.players.some((p) => p.id === view.meId && p.registered) && (
+      {/* live voice for seated players (and watchers the host lets talk); a row of its own, since the header is full */}
+      {voiceOn && view.config.voice && !!voiceSelf(view)?.registered && (
         <section className="live-voice-row">
           <span className="grow">
             🎧 Live voice
-            <small>{view.players.filter((p) => p.live).length > 0 ? ` · ${view.players.filter((p) => p.live).length} in` : ' · players only'}</small>
+            <small>{liveCount(view) > 0 ? ` · ${liveCount(view)} in` : view.watchTalk === true ? '' : ' · players only'}</small>
           </span>
           <LiveVoiceButtons view={view} onToast={actions.toast} wide />
         </section>
@@ -469,7 +475,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
           level={viewing.level}
           avatar={viewing.avatar}
           memberId={viewing.id}
-          onThrow={viewing.id !== view.meId ? (i) => void actions.throwAt(viewing.id, i) : undefined}
+          onThrow={viewing.id !== view.meId && !watcherMuted(view) ? (i) => void actions.throwAt(viewing.id, i) : undefined}
           onClose={() => setViewingId(null)}
         >
           <VoteRemoveButton targetId={viewing.id} onDone={() => setViewingId(null)} />
@@ -710,7 +716,9 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
             {view.watchers.map((w) => (
               <li key={w.id} className={cx('player-row', !w.connected && 'offline')}>
                 <button type="button" className="row-open" aria-label={`${w.name}'s profile`} onClick={() => openPlayer(w.id)}>
-                  <Avatar name={w.name} avatar={w.avatar} size="sm" member={w.id} />
+                  <Avatar name={w.name} avatar={w.avatar} size="sm" member={w.id}>
+                    <LiveMark player={w} />
+                  </Avatar>
                   <span className="grow">
                     {w.name}
                     {w.id === view.meId && <span className="muted"> (you)</span>} <LevelBadge level={w.level} />

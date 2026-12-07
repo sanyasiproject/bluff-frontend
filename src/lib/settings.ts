@@ -33,10 +33,15 @@ function take(s: PublicSettings | null): void {
 export function startSettings(): void {
   if (started) return;
   started = true;
-  const load = () => void api<PublicSettings | null>('/settings').then(take, () => undefined);
+  // the socket copy is always fresh; the HTTP one may come from a 60 s cache, so it never replaces a socket copy
+  let live = false;
+  const load = () => void api<PublicSettings | null>('/settings').then((s) => !live && take(s), () => undefined);
   load();
-  socket.on(SETTINGS_EVENT, take);
-  // after a long sleep the push may have been missed
+  socket.on(SETTINGS_EVENT, (s: PublicSettings | null) => {
+    live = true;
+    take(s);
+  });
+  // servers that don't push on connect: after a long sleep the push may have been missed
   socket.on('connect', load);
 }
 

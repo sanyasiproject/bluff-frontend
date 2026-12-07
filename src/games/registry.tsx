@@ -11,9 +11,12 @@ import { DartsRules } from './darts/DartsRules';
 import { DotsRules } from './dots/DotsRules';
 import { FruitRules } from './fruit/FruitRules';
 import { GomokuRules } from './gomoku/GomokuRules';
+import { GotiRules } from './goti/GotiRules';
+import { KancheRules } from './kanche/KancheRules';
 import { LudoRules } from './ludo/LudoRules';
 import { RmcsRules } from './rmcs/RmcsRules';
 import { SeaRules } from './seabattle/SeaRules';
+import { SikkaRules } from './sikka/SikkaRules';
 import { SnakesRules } from './snakes/SnakesRules';
 import { SpikesRules } from './spikes/SpikesRules';
 import { UtttRules } from './uttt/UtttRules';
@@ -53,6 +56,9 @@ export const PLUGGED: Record<PluggedKind, PluggedEntry> = {
   gomoku: { Table: lazyTable('gomoku'), Rules: GomokuRules },
   uttt: { Table: lazyTable('uttt'), Rules: UtttRules },
   wordhunt: { Table: lazyTable('wordhunt'), Rules: WordHuntRules },
+  sikka: { Table: lazyTable('sikka'), Rules: SikkaRules },
+  goti: { Table: lazyTable('goti'), Rules: GotiRules },
+  kanche: { Table: lazyTable('kanche'), Rules: KancheRules },
 };
 
 /** App: the table of whichever registry game the room is playing */

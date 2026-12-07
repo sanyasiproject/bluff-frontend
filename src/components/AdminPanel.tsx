@@ -311,7 +311,8 @@ export function AdminPanel({ auth, onBack, onWatch }: { auth: Auth; onBack: () =
                   <Avatar name={u.displayName} avatar={u.avatar} size="sm" />
                   <span className="grow">
                     <b>{u.displayName}</b> <LevelBadge level={levelOf(u.stats)} /> {u.role === 'admin' && <span className="tag">Admin</span>}
-                    {u.blocked && <span className="tag danger-tag">Blocked</span>}
+                    {u.blocked && !u.deleted && <span className="tag danger-tag">Blocked</span>}
+                    {u.deleted && <span className="tag danger-tag">Deleted</span>}
                     <span className="muted small admin-user-sub">
                       @{u.username} · {u.stats.gamesPlayed} games · {u.lastLoginAt ? `last login ${timeAgo(u.lastLoginAt)}` : 'never logged in'}
                     </span>

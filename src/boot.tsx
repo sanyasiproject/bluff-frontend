@@ -23,7 +23,7 @@ startTurnedScroll();
 // Hindi, when chosen, is applied over the rendered page
 startI18n();
 
-// dev only: ?art=1 / ?ogCard / ?ludoPreview / ?chessPreview / ?carromPreview / ?bombPreview / ?seaPreview / ?gomokuPreview / ?ultimatePreview / ?wordhuntPreview / ?snakesPreview / ?rmcsPreview / ?homePreview / ?lobbyPreview show screens on fake data (no server); dropped from production builds
+// dev only: ?art=1 / ?ogCard / ?ludoPreview / ?chessPreview / ?carromPreview / ?bombPreview / ?seaPreview / ?gomokuPreview / ?sikkaPreview / ?ultimatePreview / ?wordhuntPreview / ?snakesPreview / ?rmcsPreview / ?homePreview / ?lobbyPreview show screens on fake data (no server); dropped from production builds
 const q = new URLSearchParams(location.search);
 const LudoPreview = !import.meta.env.DEV
   ? null
@@ -55,6 +55,8 @@ const LudoPreview = !import.meta.env.DEV
     ? lazy(() => import('./games/seabattle/preview').then((m) => ({ default: m.SeaPreview })))
     : q.has('gomokuPreview')
     ? lazy(() => import('./games/gomoku/preview').then((m) => ({ default: m.GomokuPreview })))
+    : q.has('sikkaPreview')
+    ? lazy(() => import('./games/sikka/preview').then((m) => ({ default: m.SikkaPreview })))
     : q.has('ultimatePreview')
     ? lazy(() => import('./games/uttt/preview').then((m) => ({ default: m.UtttPreview })))
     : q.has('wordhuntPreview')

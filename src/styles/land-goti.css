@@ -1,0 +1,344 @@
+/* ---------- Goti Kood: a flat wooden checkers board in a dark frame, glossy coin gotis, glowing moves, hops and a crown flip ---------- */
+
+@media (orientation: landscape) {
+  .table.gt-table {
+    --pr-below: 0px;
+    --lu-tilt: 0deg;
+  }
+
+  .gt-table .gt-room {
+    background:
+      radial-gradient(50% 45% at 50% 40%, color-mix(in srgb, var(--turn-col, #fff) 12%, transparent), transparent 70%),
+      radial-gradient(55% 50% at 50% 35%, rgba(255, 214, 150, 0.16), transparent 70%),
+      radial-gradient(120% 110% at 50% 60%, transparent 40%, rgba(0, 0, 0, 0.85) 100%),
+      linear-gradient(180deg, #2a1c12 0%, #0c0705 100%);
+  }
+
+  .gt-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  /* the board in a dark wooden frame */
+  .gt-wood {
+    position: absolute;
+    inset: 0;
+    padding: 3.2%;
+    border-radius: 12px;
+    background:
+      repeating-linear-gradient(92deg, rgba(255, 255, 255, 0.04) 0 3px, transparent 3px 9px),
+      linear-gradient(160deg, #6d4325 0%, #4a2a14 55%, #321b0b 100%);
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 220, 170, 0.18),
+      inset 0 0 18px rgba(0, 0, 0, 0.6),
+      0 22px 40px rgba(0, 0, 0, 0.7);
+  }
+
+  .gt-wood.big {
+    padding: 2.4%;
+  }
+
+  .pt-my-turn .gt-wood {
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 220, 170, 0.18),
+      inset 0 0 18px rgba(0, 0, 0, 0.6),
+      0 0 0 3px var(--turn-col),
+      0 0 26px 6px color-mix(in srgb, var(--turn-col) 40%, transparent);
+  }
+
+  .gt-board {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 3px;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    box-shadow: 0 0 0 2px #2a170a;
+  }
+
+  .gt-squares {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: repeat(var(--n), 1fr) / repeat(var(--n), 1fr);
+  }
+
+  .gt-sq {
+    position: relative;
+  }
+
+  .gt-sq.light {
+    background: linear-gradient(135deg, #f1dcb4, #e6c99a);
+  }
+
+  .gt-sq.dark {
+    background:
+      repeating-linear-gradient(100deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 7px),
+      linear-gradient(135deg, #b07a4b, #8f5c33);
+  }
+
+  /* the last move's trail and where its taken gotis stood */
+  .gt-sq.trail::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 214, 64, 0.32);
+  }
+
+  .gt-sq.gone::after {
+    content: '';
+    position: absolute;
+    inset: 26%;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 82, 82, 0.6);
+  }
+
+  /* squares I've picked and where I can land next */
+  .gt-sq.picked::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(105, 240, 174, 0.28);
+    box-shadow: inset 0 0 0 2px rgba(105, 240, 174, 0.8);
+  }
+
+  .gt-sq.to::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 30%;
+    height: 30%;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: rgba(105, 240, 174, 0.85);
+    box-shadow: 0 0 10px rgba(105, 240, 174, 0.9);
+    animation: gt-dot 0.9s ease-in-out infinite alternate;
+  }
+
+  .gt-sq.to.cap::before {
+    width: 62%;
+    height: 62%;
+    background: transparent;
+    border: 3px solid #ff9100;
+    box-shadow: 0 0 12px rgba(255, 145, 0, 0.9);
+  }
+
+  @keyframes gt-dot {
+    from { transform: scale(0.85); opacity: 0.75; }
+    to { transform: scale(1.1); opacity: 1; }
+  }
+
+  .gt-pieces {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* a goti fills one square; translate moves it by whole squares */
+  .gt-piece {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(100% / var(--n));
+    height: calc(100% / var(--n));
+    /* padding % is of the board's width: 7% of one square */
+    padding: calc(7% / var(--n));
+    box-sizing: border-box;
+  }
+
+  .gt-coin {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* movable gotis glow; ones that must capture pulse orange */
+  .gt-piece.can .gt-coin {
+    filter: drop-shadow(0 0 3px rgba(105, 240, 174, 0.95)) drop-shadow(0 0 6px rgba(105, 240, 174, 0.6));
+  }
+
+  .gt-piece.must .gt-coin {
+    animation: gt-must 0.8s ease-in-out infinite alternate;
+  }
+
+  @keyframes gt-must {
+    from { filter: drop-shadow(0 0 2px rgba(255, 145, 0, 0.8)); }
+    to { filter: drop-shadow(0 0 4px #ff9100) drop-shadow(0 0 9px rgba(255, 145, 0, 0.8)); }
+  }
+
+  .gt-piece.sel .gt-coin {
+    transform: scale(1.08) translateY(-4%);
+    filter: drop-shadow(0 0 4px #69f0ae) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+  }
+
+  /* mid-chain: the goti waits at its start, a ghost shows where it has got to */
+  .gt-piece.left-behind {
+    opacity: 0.4;
+  }
+
+  .gt-piece.ghost {
+    opacity: 0.8;
+  }
+
+  /* gotis this pick would take */
+  .gt-piece.doomed .gt-coin {
+    opacity: 0.55;
+    filter: drop-shadow(0 0 4px #ff5252);
+  }
+
+  .gt-piece.drag {
+    z-index: 5;
+  }
+
+  .gt-piece.drag .gt-coin {
+    transform: scale(1.18);
+    filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.55));
+  }
+
+  /* the move being played, hop by hop */
+  .gt-piece.moving {
+    z-index: 4;
+    transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+
+  .gt-piece.moving .gt-coin {
+    animation: gt-hop 0.23s ease-out infinite;
+  }
+
+  @keyframes gt-hop {
+    0% { transform: translateY(0) scale(1); }
+    45% { transform: translateY(-14%) scale(1.12); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  /* jumped gotis stay till the chain ends, then fade */
+  .gt-piece.hit .gt-coin {
+    opacity: 0.6;
+    filter: grayscale(0.6) drop-shadow(0 0 3px #ff5252);
+  }
+
+  .gt-piece.fade .gt-coin {
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  /* a fresh king: the crown flips in */
+  .gt-piece.crowned .gt-crown {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: gt-crown 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+
+  @keyframes gt-crown {
+    from { transform: rotateY(90deg) scale(0.3); opacity: 0; }
+    to { transform: rotateY(0) scale(1); opacity: 1; }
+  }
+
+  /* draw and resign by the board, bottom right */
+  .gt-tools {
+    position: absolute;
+    right: calc(env(safe-area-inset-right) + 10px);
+    bottom: 10px;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .gt-tools-btn {
+    background: rgba(30, 18, 10, 0.85);
+    border: 1px solid rgba(255, 220, 170, 0.35);
+  }
+
+  .gt-wait,
+  .gt-offer-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(255, 215, 64, 0.18);
+    color: #ffe082;
+    border: 1px solid rgba(255, 215, 64, 0.45);
+  }
+
+  .gt-offer-pill {
+    display: inline-block;
+    margin-top: 4px;
+  }
+
+  .gt-tools-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 260px;
+  }
+
+  .gt-tools-sheet p {
+    margin: -2px 0 4px;
+  }
+
+  /* the other player's draw offer, over the board */
+  .gt-draw-ask {
+    position: absolute;
+    left: 50%;
+    top: 18%;
+    z-index: 7;
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: rgba(28, 18, 10, 0.94);
+    border: 1px solid rgba(255, 215, 64, 0.55);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+    animation: gt-pop 0.25s ease-out both;
+  }
+
+  .gt-draw-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  @keyframes gt-pop {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* the seat chip and "You are" banner coin */
+  .gt-chip {
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    vertical-align: -0.2em;
+  }
+
+  .gt-rules-style {
+    margin: 0 0 6px;
+    font-weight: 700;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gt-sq.to::before,
+  .gt-piece.must .gt-coin,
+  .gt-piece.moving .gt-coin,
+  .gt-piece.crowned .gt-crown,
+  .gt-draw-ask {
+    animation: none;
+  }
+
+  .gt-piece.moving,
+  .gt-piece.fade .gt-coin {
+    transition: none;
+  }
+}

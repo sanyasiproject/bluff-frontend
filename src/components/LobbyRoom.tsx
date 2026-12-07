@@ -12,10 +12,12 @@ import type { Actions } from '../useBluff';
 import { AccountCorner } from './AccountCorner';
 import { Avatar } from './Avatar';
 import { LevelBadge } from './LevelBadge';
-import { LiveVoiceButtons, LiveVoiceNotice } from './LiveVoice';
+import { LiveMark, LiveVoiceButtons, LiveVoiceNotice } from './LiveVoice';
 import { SettingsDrawer, summaryBits, type LobbyTab } from './LobbySettings';
 import { Backdrop } from './Overlays';
 import { QuickChat } from './QuickChat';
+import { SeasonStrip } from './SeasonStrip';
+import { useSettings } from '../lib/settings';
 import { Seat } from './tableParts';
 import { OnTable, seatSpots, TableScene } from './TableScene';
 
@@ -72,6 +74,7 @@ const gameChip = (v: RoomView) => (
 export function LobbyRoom(props: Props) {
   const { view, actions, auth, isHost, teamGame, ranked, coinsOn, mustLogIn, onPlayer, onRemove } = props;
   const [drawer, setDrawer] = useState(false);
+  const season = useSettings()?.season;
   const [sheet, setSheet] = useState<Sheet | null>(null);
   useEffect(() => {
     if (props.friendsOpen) setSheet(null);
@@ -284,6 +287,10 @@ export function LobbyRoom(props: Props) {
       <LiveVoiceNotice />
 
       <footer className="room-dock">
+        {/* a booked or new season, above the dock on the left (the start note sits on the right) */}
+        <div className="room-season">
+          <SeasonStrip season={season} compact />
+        </div>
         {/* me, at the near side of the table */}
         <div className="room-near seat-stand">
           {near ? (
@@ -388,7 +395,9 @@ export function LobbyRoom(props: Props) {
             {view.watchers.map((w) => (
               <li key={w.id} className={cx('player-row', !w.connected && 'offline')}>
                 <button type="button" className="row-open" aria-label={`${w.name}'s profile`} onClick={() => { close(); onPlayer(w.id); }}>
-                  <Avatar name={w.name} avatar={w.avatar} size="sm" member={w.id} />
+                  <Avatar name={w.name} avatar={w.avatar} size="sm" member={w.id}>
+                    <LiveMark player={w} />
+                  </Avatar>
                   <span className="grow">
                     {w.name}
                     {w.id === view.meId && <span className="muted"> (you)</span>} <LevelBadge level={w.level} />

@@ -1,0 +1,57 @@
+import type { Dict, Pattern } from './types';
+
+// forgot password, admin reset code, name lock, delete account, blocked words, live voice switch
+export const D: Dict = {
+  'Forgot password?': 'पासवर्ड भूल गए?',
+  'Forgot password': 'पासवर्ड भूल गए',
+  'Ask the admin on WhatsApp for a 6-digit code. It works for 24 hours.': 'WhatsApp पर एडमिन से 6 अंकों का कोड माँगें। यह 24 घंटे चलता है।',
+  '6-digit code': '6 अंकों का कोड',
+  'New password': 'नया पासवर्ड',
+  'Set new password': 'नया पासवर्ड रखें',
+  'Back to log in': 'लॉग इन पर वापस',
+  "Password changed. You're logged in": 'पासवर्ड बदल गया। आप लॉग इन हैं',
+  'Wrong username or code': 'यूज़रनेम या कोड गलत है',
+  "Admins can't use reset codes": 'एडमिन रीसेट कोड इस्तेमाल नहीं कर सकते',
+  'Reset code': 'रीसेट कोड',
+  off: 'बंद',
+  'Make code': 'कोड बनाएँ',
+  'New code': 'नया कोड',
+  "Send this code on WhatsApp. It's shown only once.": 'यह कोड WhatsApp पर भेजें। यह सिर्फ़ एक बार दिखता है।',
+  Copy: 'कॉपी',
+  Copied: 'कॉपी हुआ',
+  'Reset code made': 'रीसेट कोड बन गया',
+  'Reset code turned off': 'रीसेट कोड बंद हुआ',
+  'Password reset with an admin code': 'एडमिन कोड से पासवर्ड बदला',
+  'Delete account': 'अकाउंट मिटाएँ',
+  Delete: 'मिटाएँ',
+  Deleted: 'मिटाया गया',
+  'Deleted account': 'मिटाया गया अकाउंट',
+  'Account deleted': 'अकाउंट मिटाया गया',
+  'Deleted player': 'मिटाया गया खिलाड़ी',
+  'Type the username to confirm': 'पक्का करने के लिए यूज़रनेम लिखें',
+  "You can't delete your own account": 'आप अपना ही अकाउंट नहीं मिटा सकते',
+  "Admin accounts can't be deleted. Make them a player first": 'एडमिन अकाउंट नहीं मिटते। पहले उन्हें खिलाड़ी बनाएँ',
+  'Account deleted, personal data erased': 'अकाउंट मिटाया, निजी जानकारी हटाई',
+  'Name saved': 'नाम सेव हुआ',
+  'This name has a blocked word': 'इस नाम में रोका गया शब्द है',
+  'Pick another name': 'कोई और नाम चुनें',
+  'Blocked words': 'रोके गए शब्द',
+  'Names with these words are refused, and chat shows them as ***. Hindi, English and Hinglish. Players never see this list.':
+    'इन शब्दों वाले नाम नहीं चलते, और चैट में ये *** दिखते हैं। हिंदी, अंग्रेज़ी और हिंग्लिश। खिलाड़ी यह लिस्ट कभी नहीं देखते।',
+  'One word per line, or comma separated': 'हर लाइन में एक शब्द, या कॉमा से अलग',
+  'Voice is turned off for now': 'आवाज़ अभी बंद है',
+};
+
+export const P: Pattern[] = [
+  [/^on until (.+)$/, '$1 तक चालू'],
+  [/^Reset code made, valid until (.+)$/, 'रीसेट कोड बना, $1 तक चलेगा'],
+  [/^Lock name for (\d+) days$/, 'नाम $1 दिन के लिए लॉक करें'],
+  [/^Name: (.+) → (.+) \(locked (\d+) days\)$/, 'नाम: $1 → $2 ($3 दिन के लिए लॉक)'],
+  [/^Up to (\d+) blocked words$/, 'ज़्यादा से ज़्यादा $1 रोके गए शब्द'],
+  [/^Each blocked word is (\d+) to (\d+) characters$/, 'हर रोका गया शब्द $1 से $2 अक्षर का हो'],
+  [/^Blocked words: \+(\d+) −(\d+)$/, 'रोके गए शब्द: +$1 −$2'],
+  [
+    /^This erases (.+)'s personal data for good: name, password, friends, messages and looks\. Saved games stay without the name\. Type the username to confirm\.$/,
+    'यह $1 की निजी जानकारी हमेशा के लिए मिटा देगा: नाम, पासवर्ड, दोस्त, मैसेज और लुक्स। सेव गेम बिना नाम के रहेंगे। पक्का करने के लिए यूज़रनेम लिखें।',
+  ],
+];

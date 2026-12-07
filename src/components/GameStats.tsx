@@ -99,6 +99,13 @@ export function GameStats({ stats }: { stats: LifetimeStats }) {
                 ⚫ {t.fives ?? 0} fives · 🛡️ {t.blocks ?? 0} blocks
               </span>
             )}
+            {g.kind === 'sikka' && t && (
+              <span className="gs-extra">
+                🪙 {t.lines ?? 0} lines · 🛡️ {t.blocks ?? 0} blocks
+              </span>
+            )}
+            {g.kind === 'goti' && t && <span className="gs-extra">{`🏁 ${t.captures ?? 0} captures · 👑 ${t.kings ?? 0} kings`}</span>}
+            {g.kind === 'kanche' && t && <span className="gs-extra">{`🔮 ${t.locked ?? 0} locked · 🎁 ${t.gifts ?? 0} gifts`}</span>}
             {g.kind === 'uttt' && t && (
               <span className="gs-extra">
                 ❌ {t.boardsWon ?? 0} small boards won

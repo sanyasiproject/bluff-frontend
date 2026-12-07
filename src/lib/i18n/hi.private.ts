@@ -1,6 +1,6 @@
 import type { Dict, Pattern } from './types';
 
-// Private rooms: PIN lock and prompt, presets, remove vote (app lines and the server's announcements)
+// Private rooms: PIN lock and prompt, presets, remove vote (app lines and the server's announcements), watcher talk, the 15 s reward lines
 export const D: Dict = {
   '🔒 This room needs a PIN': '🔒 इस रूम के लिए PIN चाहिए',
   'This room needs a PIN': 'इस रूम के लिए PIN चाहिए',
@@ -37,6 +37,27 @@ export const D: Dict = {
   'You voted yes': 'आपने हाँ कहा',
   'You voted no': 'आपने ना कहा',
   'Start a vote to remove': 'हटाने का वोट शुरू करें',
+  // remove vote: the host decides, the host as target
+  'Start a vote to remove the host': 'होस्ट को हटाने का वोट शुरू करें',
+  '? Everyone playing must say yes, then the host decides.': '? खेल रहे सभी को हाँ कहना होगा, फिर होस्ट फ़ैसला करेगा।',
+  '? Everyone else playing must say yes within 30 s.': '? बाकी सभी खेलने वालों को 30 सेकंड में हाँ कहना होगा।',
+  'Waiting for the host to remove': 'होस्ट के फ़ैसले का इंतज़ार, हटाना है:',
+  'Remove the host': 'होस्ट को हटाएँ:',
+  'Vote to remove you as the host': 'आपको होस्ट से हटाने का वोट',
+  Keep: 'रखें',
+  'It counts as a forfeit in this game': 'इस गेम में यह आपकी हार गिनी जाएगी',
+  "You're the host. Use Remove instead": 'आप होस्ट हैं। इसके बजाय हटाएँ दबाएँ',
+  'Only players can start a vote': 'सिर्फ़ खिलाड़ी वोट शुरू कर सकते हैं',
+  'Only players can vote': 'सिर्फ़ खिलाड़ी वोट दे सकते हैं',
+  'The host can be voted out only when 3 or more people are playing': 'होस्ट को वोट से तभी हटाया जा सकता है जब 3 या ज़्यादा लोग खेल रहे हों',
+  'No vote is waiting for you': 'कोई वोट आपके फ़ैसले का इंतज़ार नहीं कर रहा',
+  "On staked and ranked tables the host can't remove a player mid-game": 'दाँव और रैंक्ड टेबल पर होस्ट गेम के बीच किसी खिलाड़ी को नहीं हटा सकता',
+  'Only the host can remove a bot': 'बॉट को सिर्फ़ होस्ट हटा सकता है',
+  // watcher talk
+  '🗣️ Watchers can talk': '🗣️ देखने वाले बात कर सकते हैं',
+  'Watchers can talk': 'देखने वाले बात कर सकते हैं',
+  'People watching can chat, send emoji and use live voice. Change it any time': 'देखने वाले चैट, इमोजी और लाइव आवाज़ इस्तेमाल कर सकते हैं। कभी भी बदलें',
+  'The host muted watchers': 'होस्ट ने देखने वालों को म्यूट किया है',
 };
 
 export const P: Pattern[] = [
@@ -53,6 +74,29 @@ export const P: Pattern[] = [
   [/^🔒 (.+) changed the room PIN$/, '🔒 $1 ने रूम का PIN बदला'],
   [/^🔓 (.+) unlocked the room$/, '🔓 $1 ने रूम अनलॉक किया'],
   [/^⭐ (.+) applied$/, '⭐ $1 लागू हुआ'],
+  // remove vote: host approval, voted-out screen
+  [/^Everyone voted to remove (.+)\. Waiting for the host$/, 'सबने $1 को हटाने का वोट दिया। होस्ट का इंतज़ार'],
+  [/^The host kept (.+) in the room$/, 'होस्ट ने $1 को रूम में रखा'],
+  [/^👑 (.+) is the host now$/, '👑 अब $1 होस्ट हैं'],
+  [/^The room voted you out of room (\w+)\. You can come back in (\d+) minutes$/, 'रूम ने वोट करके आपको रूम $1 से हटा दिया। आप $2 मिनट बाद लौट सकते हैं'],
+  [/^The room voted you out of room (\w+)\. You can come back in (\d+) minutes\. It counts as a forfeit in this game$/, 'रूम ने वोट करके आपको रूम $1 से हटा दिया। आप $2 मिनट बाद लौट सकते हैं। इस गेम में यह आपकी हार गिनी जाएगी'],
+  // watcher talk notes
+  [/^🗣️ (.+) let watchers talk$/, '🗣️ $1 ने देखने वालों को बात करने दी'],
+  [/^🤐 (.+) muted watchers$/, '🤐 $1 ने देखने वालों को म्यूट किया'],
+  // rewards count from 15 seconds
+  [/^⏱ Under (\d+) seconds: this game doesn't count for daily rewards$/, '⏱ $1 सेकंड से कम: यह गेम रोज़ के इनाम में नहीं गिना जाएगा'],
+  [/^Finish games of (\d+) seconds or more to fill these up\. Coins and XP are added as soon as a mission is done\.$/, '$1 सेकंड या ज़्यादा के गेम पूरे करें। मिशन पूरा होते ही सिक्के और XP जुड़ जाते हैं।'],
+  [/^every game deals you a secret card\. Do it in a game of (\d+) seconds or more for$/, 'हर गेम में आपको एक सीक्रेट कार्ड मिलता है। इसे $1 सेकंड या ज़्यादा के गेम में पूरा करें, इनाम'],
+  [/^Games of (\d+) seconds or more: \+(\d+) a game, \+(\d+) a win, \+(\d+) a mission done\. The pass starts again each new season\.$/, '$1 सेकंड या ज़्यादा के गेम: हर गेम +$2, हर जीत +$3, हर पूरा मिशन +$4। हर नए सीज़न में पास फिर शुरू होता है।'],
+  [/^Only ranked Bluff tables count: logged-in players, no bots, games of (\d+) seconds or more\. Where you finish counts, and so does who you beat\. No daily limit\. Points never go below 0\.$/, 'सिर्फ़ रैंक्ड Bluff टेबल गिनी जाती हैं: लॉग इन खिलाड़ी, कोई बॉट नहीं, $1 सेकंड या ज़्यादा के गेम। आप किस नंबर पर रहे और किसे हराया, दोनों गिने जाते हैं। रोज़ की कोई सीमा नहीं। पॉइंट कभी 0 से नीचे नहीं।'],
+  [/^Play a game of (\d+) seconds or more with logged-in friends to get on the board\.$/, 'लिस्ट में आने के लिए लॉग इन दोस्तों के साथ $1 सेकंड या ज़्यादा का एक गेम खेलें।'],
+  [/^Play a game of (\d+) seconds or more to get on the board\.$/, 'लिस्ट में आने के लिए $1 सेकंड या ज़्यादा का एक गेम खेलें।'],
+  [/^Finished games of (\d+) seconds or more with 2\+ logged-in players count \(not players removed by the host\)\. Points are just for bragging rights, never coins\. A new week starts every Monday\.$/, '$1 सेकंड या ज़्यादा के पूरे गेम, 2+ लॉग इन खिलाड़ियों के साथ, गिने जाते हैं (होस्ट के हटाए खिलाड़ी नहीं)। पॉइंट सिर्फ़ शान के लिए हैं, सिक्के नहीं। हर सोमवार नया हफ़्ता।'],
+  [/^Every finished game counts, win or lose\. Missions and secret cards need games of (\d+) seconds or more\. Wrong Bluff calls, stopped games and guest games give no XP\.$/, 'हर पूरा गेम गिना जाता है, जीतें या हारें। मिशन और सीक्रेट कार्ड के लिए $1 सेकंड या ज़्यादा के गेम चाहिए। ग़लत Bluff कॉल, रुके गेम और मेहमान गेम से XP नहीं मिलता।'],
+  [/^🤍 No games together yet\. Finish one of (\d+) seconds or more\.$/, '🤍 अभी तक साथ में कोई गेम नहीं। $1 सेकंड या ज़्यादा का एक गेम पूरा करें।'],
+  [/^Games of (\d+) seconds or more count, win or lose · starts again at midnight$/, '$1 सेकंड या ज़्यादा के गेम गिने जाते हैं, जीतें या हारें · आधी रात को फिर शुरू'],
+  [/^Games of (\d+) seconds or more · one at a time$/, '$1 सेकंड या ज़्यादा के गेम · एक बार में एक'],
+  [/^(\d+) seconds$/, '$1 सेकंड'],
   [/^⭐ Presets · (.+)$/, '⭐ प्रीसेट · $1'],
   [/^Up to (\d+) presets per game: delete one first$/, 'हर खेल के लिए $1 प्रीसेट तक: पहले एक हटाएँ'],
 ];

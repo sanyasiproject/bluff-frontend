@@ -3,6 +3,7 @@ import { errorText } from '../lib/api';
 import { askPermission, autoPush } from '../lib/push';
 import { cx } from '../lib/cards';
 import type { Auth } from '../useAuth';
+import { ForgotPassword } from './ForgotPassword';
 import { Backdrop } from './Overlays';
 
 export type AccountMode = 'login' | 'register';
@@ -15,6 +16,8 @@ export function AccountSheet({ initial, auth, onClose }: { initial: AccountMode;
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // forgot password: the admin's code form in place of Log in
+  const [forgot, setForgot] = useState(false);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -32,6 +35,14 @@ export function AccountSheet({ initial, auth, onClose }: { initial: AccountMode;
       setBusy(false);
     }
   };
+
+  if (forgot) {
+    return (
+      <Backdrop onClose={onClose} panel="lh-account">
+        <ForgotPassword auth={auth} initialUser={username} onBack={() => setForgot(false)} onDone={onClose} />
+      </Backdrop>
+    );
+  }
 
   return (
     <Backdrop onClose={onClose} panel="lh-account">
@@ -90,6 +101,11 @@ export function AccountSheet({ initial, auth, onClose }: { initial: AccountMode;
         <button className="btn primary block" disabled={busy || !username.trim() || !password}>
           {busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account'}
         </button>
+        {mode === 'login' && (
+          <button type="button" className="link-btn forgot-link" onClick={() => setForgot(true)}>
+            Forgot password?
+          </button>
+        )}
       </form>
       <p className="muted small center-text">Your wins, stats and coins are saved to your account. Guests can still play without one.</p>
     </Backdrop>

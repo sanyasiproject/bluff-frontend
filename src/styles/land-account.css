@@ -1,0 +1,51 @@
+/* forgot password (account sheet) and the admin account tools: reset code, delete account */
+.forgot-link {
+  justify-self: center;
+  align-self: center;
+}
+
+.reset-code-box {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px dashed var(--gold);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+.reset-code-big {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+
+.delete-account {
+  border: 1px solid rgba(230, 80, 80, 0.55);
+}
+
+.delete-account .input {
+  width: 100%;
+}
+
+.name-lock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.ao-blocked {
+  min-height: 110px;
+  resize: vertical;
+}
+
+@media (orientation: landscape) {
+  .sheet.lh-account form.stack > :is(.link-btn, .section-title, p) {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}

@@ -91,6 +91,7 @@ export function localActions(h: LocalHandlers): Actions {
     endGame: async () => (h.changePlayers(), true),
     leave: async () => (h.exit(), true),
     leaveAnyway: async () => (h.exit(), true),
+    goHome: () => h.exit(),
     ludoLook: async () => undefined,
     nudge: async () => ({ ok: false, error: 'Offline' }),
     playsOf: async () => null,

@@ -1,5 +1,5 @@
 // Admin Switches tab: the editable copy of the remote switches and the patch it saves
-import { GAME_CATALOG, gameInfo, type AppBanner, type AppSettings, type BannerKind, type GameConfig, type GameKind, type GameSwitch, type SettingsPatch } from '../types';
+import { BLOCKED_WORD_LEN, BLOCKED_WORDS_MAX, GAME_CATALOG, gameInfo, type AppBanner, type AppSettings, type BannerKind, type GameConfig, type GameKind, type GameSwitch, type SettingsPatch } from '../types';
 
 /** banner end: keep the saved one, never (0), or hours from the save */
 export type Expiry = 'keep' | number;
@@ -9,6 +9,8 @@ export interface Draft {
   banner: { on: boolean; text: string; textHi: string; kind: BannerKind; expiry: Expiry; until?: number };
   maintenance: { on: boolean; text: string; textHi: string };
   chat: AppSettings['chat'];
+  /** blocked words as typed: one per line or comma separated */
+  blockedWords: string;
 }
 
 /** the chat switches in the order shown, with their names for the save list */
@@ -16,7 +18,25 @@ export const CHAT_SWITCHES: [keyof AppSettings['chat'], string][] = [
   ['room', 'Room chat'],
   ['quick', 'Quick chat'],
   ['dm', 'Private messages'],
+  ['voice', 'Live voice'],
 ];
+
+/** the blocked words list from the box: trimmed, lower case, no empties or duplicates (the server checks again) */
+export function parseBlocked(text: string): string[] {
+  const out: string[] = [];
+  for (const w of text.split(/[\n,]/)) {
+    const word = w.trim().toLowerCase();
+    if (word && !out.includes(word)) out.push(word);
+  }
+  return out;
+}
+
+/** a problem with the typed list, or null when it can be saved */
+export function blockedProblem(words: string[]): string | null {
+  if (words.length > BLOCKED_WORDS_MAX) return `Up to ${BLOCKED_WORDS_MAX} blocked words`;
+  if (words.some((w) => [...w].length < 2 || [...w].length > BLOCKED_WORD_LEN)) return `Each blocked word is 2 to ${BLOCKED_WORD_LEN} characters`;
+  return null;
+}
 
 export const EXPIRY_HOURS: [number, string][] = [
   [0, 'Never'],
@@ -40,7 +60,8 @@ export function draftOf(s: AppSettings): Draft {
     banner: { on: !!b, text: b?.text ?? '', textHi: b?.textHi ?? '', kind: b?.kind ?? 'info', expiry: b?.until ? 'keep' : 0, until: b?.until },
     maintenance: { on: !!s.maintenance?.on, text: s.maintenance?.text ?? '', textHi: s.maintenance?.textHi ?? '' },
     // older servers have no chat switches: all on
-    chat: { room: s.chat?.room !== false, quick: s.chat?.quick !== false, dm: s.chat?.dm !== false },
+    chat: { room: s.chat?.room !== false, quick: s.chat?.quick !== false, dm: s.chat?.dm !== false, voice: s.chat?.voice !== false },
+    blockedWords: (s.blockedWords ?? []).join('\n'),
   };
 }
 
@@ -112,9 +133,21 @@ export function diff(saved: AppSettings, draft: Draft, now = Date.now()): { patc
   const chat: NonNullable<SettingsPatch['chat']> = {};
   for (const [k, name] of CHAT_SWITCHES) {
     if (draft.chat[k] === base.chat[k]) continue;
-    chat[k] = draft.chat[k];
-    lines.push(`${name} ${onOff(draft.chat[k])}`);
+    // voice is optional in AppChat: missing means on
+    const on = draft.chat[k] !== false;
+    chat[k] = on;
+    lines.push(`${name} ${onOff(on)}`);
   }
   if (Object.keys(chat).length > 0) patch.chat = chat;
+
+  // the whole list is sent, only when a word was added or removed
+  const had = parseBlocked(base.blockedWords);
+  const list = parseBlocked(draft.blockedWords);
+  const added = list.filter((w) => !had.includes(w)).length;
+  const removed = had.filter((w) => !list.includes(w)).length;
+  if (added > 0 || removed > 0) {
+    patch.blockedWords = list;
+    lines.push(`Blocked words: +${added} −${removed}`);
+  }
   return { patch, lines };
 }

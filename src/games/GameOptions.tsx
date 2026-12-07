@@ -1,6 +1,6 @@
 // Lobby settings for registry games, drawn from the game's catalog options
 import { BotLevelPicker, Choice, SettingRow, StakePicker, type LobbyTab } from '../components/LobbySettings';
-import { gameInfo, gameOpt, type GameConfig, type GameOptionSpec, type RoomView } from '../types';
+import { botStakeCap, gameInfo, gameOpt, type GameConfig, type GameOptionSpec, type RoomView } from '../types';
 import { ChessSettingsLazy } from './chess/lazy';
 import { PLUGGED } from './registry';
 
@@ -39,11 +39,16 @@ export function PluggedSettings({ view, land, show, coinsOn, set }: Props) {
   const c = view.config;
   const info = gameInfo(c.game);
   const bots = view.players.filter((p) => p.bot);
-  const pick = (id: string, value: Val) => set({ opts: { ...(c.opts ?? {}), [id]: value } });
+  // a weaker bot (chess level) brings the stake down to what it allows
+  const capped = (next: GameConfig): Partial<GameConfig> => (bots.length > 0 && next.stake > botStakeCap(next) ? { stake: botStakeCap(next) } : {});
+  const pick = (id: string, value: Val) => {
+    const opts = { ...(c.opts ?? {}), [id]: value };
+    set({ opts, ...capped({ ...c, opts }) });
+  };
   return (
     <section className="panel">
       {!land && <h2 className="section-title">Game settings</h2>}
-      {bots.length > 0 && show('stakes') && c.game !== 'chess' && <BotLevelPicker value={c.botLevel ?? 'expert'} onPick={(level) => set({ botLevel: level })} />}
+      {bots.length > 0 && show('stakes') && c.game !== 'chess' && <BotLevelPicker value={c.botLevel ?? 'expert'} onPick={(level) => set({ botLevel: level, ...capped({ ...c, botLevel: level }) })} />}
       {coinsOn && show('stakes') && (
         <StakePicker stake={c.stake} players={view.players.length} config={c} bots={bots.length > 0} isHost onPick={(n) => set({ stake: n })} />
       )}

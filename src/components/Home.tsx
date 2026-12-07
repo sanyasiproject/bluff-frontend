@@ -21,6 +21,8 @@ import { LangToggle } from './LangToggle';
 import { Backdrop } from './Overlays';
 import { PlayPanel } from './PlayPanel';
 import { OfflineEntry } from '../offline/OfflineEntry';
+import { BannerSpotlight } from './BannerSpotlight';
+import { SeasonStrip } from './SeasonStrip';
 import { SERVER_URL } from '../lib/socket';
 import { LessonChooser } from './tutorial/LessonOffer';
 import { TutorialPage } from './tutorial/TutorialPage';
@@ -159,6 +161,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
           <BaithakWordmark size={26} className="nt-brand-word" showVariant />
         </div>
         {banner ? <OpsBanner banner={banner} /> : <HomeNotice auth={auth} />}
+        <BannerSpotlight banner={banner} />
         <div className="home-corner">
           <LangToggle />
           {/* the green count beside my profile: how many friends are online */}
@@ -194,7 +197,11 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
           <GameHub onPick={openGame} />
           {serverStatus && <div className="home-sub">{serverStatus}</div>}
           {/* pass-and-play on this phone; big when the server can't be reached */}
-          {onOffline && <OfflineEntry big={(!online && slow) || netDown} onOpen={onOffline} />}
+          <div className="nt-side-row">
+            {onOffline && <OfflineEntry big={(!online && slow) || netDown} onOpen={onOffline} />}
+            {/* a booked or new season, bright beside the offline button */}
+            <SeasonStrip season={settings?.season} compact />
+          </div>
           {/* wide screens: who's online now */}
           <OnlineList auth={auth} onOpen={() => setFriends(true)} />
         </div>

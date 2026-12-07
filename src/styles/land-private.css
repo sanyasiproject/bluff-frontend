@@ -147,6 +147,32 @@
   gap: 6px;
 }
 
+/* everyone said yes: the host's answer is awaited */
+.vote-banner.awaiting {
+  border-color: rgba(120, 200, 255, 0.6);
+}
+
+.vote-banner.awaiting .vote-bar i {
+  background: linear-gradient(90deg, #78c8ff, #ffc531);
+}
+
+/* watcher talk: the host's switch row and the muted note in the chat tray */
+.watch-talk-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.watch-talk-row .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.watch-muted-note {
+  margin: 6px 0;
+  text-align: center;
+}
+
 @keyframes vote-in {
   from {
     opacity: 0;

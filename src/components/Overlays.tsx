@@ -9,7 +9,7 @@ import { nextGameReward, titleOf } from '../lib/progress';
 import { LevelBadge } from './LevelBadge';
 import {
   BET_STEPS,
-  MIN_REWARD_GAME_SEC,
+  MIN_REWARD_GAME_LABEL,
   backsClaim,
   missionOf,
   RANKS,
@@ -590,7 +590,7 @@ function XpLine({ result, startLevel }: { result: CoinResult; startLevel: number
 function DailyProgress({ result }: { result: CoinResult }) {
   const games = result.gamesToday ?? 0;
   if (!result.counted) {
-    return <p className="daily-line">⏱ Under {MIN_REWARD_GAME_SEC / 60} minute: this game doesn't count for daily rewards</p>;
+    return <p className="daily-line">{`⏱ Under ${MIN_REWARD_GAME_LABEL}: this game doesn't count for daily rewards`}</p>;
   }
   const next = nextGameReward(games);
   return (

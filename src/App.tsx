@@ -168,7 +168,7 @@ export default function App() {
 
   return (
     <RoomCtx.Provider value={roomCtx}>
-      <ErrorBoundary key={screenKey} where={screenKey} onHome={view ? () => void actions.leaveAnyway() : () => (setAdminOpen(false), setOffline(false))}>
+      <ErrorBoundary key={screenKey} where={screenKey} onHome={view ? actions.goHome : () => (setAdminOpen(false), setOffline(false))}>
         <Suspense fallback={null}>{screen}</Suspense>
       </ErrorBoundary>
       {/* shop win bursts and entry flashes, for both games and the lobby */}

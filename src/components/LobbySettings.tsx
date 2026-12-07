@@ -6,7 +6,8 @@ import { cx } from '../lib/cards';
 import { formatCoins, compactCoins, stakeLabel } from '../lib/coins';
 import { PluggedHelp, PluggedSettings, pluggedSummary } from '../games/GameOptions';
 import { VoiceSettings } from './VoiceSettings';
-import { gameDefaults, gameIsNew, gameListed, useSettings } from '../lib/settings';
+import { chatOn, gameDefaults, gameIsNew, gameListed, useSettings } from '../lib/settings';
+import { WatchTalkRow } from './WatchTalk';
 import {
   BOT_LEVEL_NAMES,
   GAME_CATALOG,
@@ -15,6 +16,7 @@ import {
   BOT_LEVELS,
   BOT_STAKE_CAPS,
   botStakeCap,
+  stakeLevelOf,
   CRAZY7_MAX_PICKS,
   RANG_MAX_PICKS,
   SHIELD_MAX_CARDS,
@@ -34,6 +36,9 @@ const GAME_DESC: Partial<Record<GameKind, string>> = {
   crazy7: 'Match suit or number; a 7 makes the next player pick 2',
   rang: 'Match colour or number; Skip, Reverse, +2 and wilds',
   gomoku: 'Take turns placing stones; five in a row wins',
+  sikka: 'Drop coins in turns; line them up to win',
+  goti: 'Jump over gotis to take them; crown your kings',
+  kanche: 'Drop a marble, tilt the tray; lock groups of your colour',
   uttt: 'Nine tic-tac-toe boards; your move picks their board',
   wordhunt: 'Same letters for all; trace words, unique ones score double',
 };
@@ -125,7 +130,7 @@ export function StakePicker({ stake, players, config, bots, isHost, onPick }: { 
   const pot = stake * Math.max(players, 2);
   const cap = botStakeCap(config);
   // Crazy 7 bots always play their best; Bluff's are named by their level
-  const who = config.game === 'crazy7' || config.game === 'rang' ? 'Bots' : `${BOT_LEVEL_NAMES[config.botLevel ?? 'expert']} bots`;
+  const who = config.game === 'crazy7' || config.game === 'rang' ? 'Bots' : `${BOT_LEVEL_NAMES[stakeLevelOf(config)]} bots`;
   return (
     <>
       <p className="label">🪙 Coins at stake (per player)</p>
@@ -540,14 +545,16 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
         </section>
       )}
 
-      {/* older servers have no voice notes */}
-      {isHost && view.config.voice !== undefined && show('extras') && (
+      {/* older servers have no voice notes; hidden while an admin has live voice off */}
+      {isHost && view.config.voice !== undefined && chatOn(settings, 'voice') && show('extras') && (
         <section className="panel">
           <SettingRow title="🎧 Live voice" desc="Logged-in players in the game can talk and hear each other. Never recorded">
             <Choice value={view.config.voice} options={[[false, 'Off'], [true, 'On']]} onPick={(on) => set({ voice: on })} />
           </SettingRow>
         </section>
       )}
+      {/* host only: may watchers chat and talk (not a game setting, so it changes any time) */}
+      {isHost && show('extras') && <WatchTalkRow />}
 
       {!rang && show('help') && (
         <button className="link-btn tut-link" onClick={() => setLesson(view.config.game)}>

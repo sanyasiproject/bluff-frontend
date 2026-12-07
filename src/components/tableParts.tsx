@@ -1,5 +1,5 @@
 // Table pieces shared by every card table and the lobby / shop (kept out of the Bluff table so it can load lazily)
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useOfflinePlay } from '../offline/context';
 import { api } from '../lib/api';
 import { cx, placeLabel, rankPlural } from '../lib/cards';
@@ -15,7 +15,9 @@ import { MuteButton, MuteMark } from './MuteButton';
 import { Backdrop } from './Overlays';
 import { GiftRow, ThrowRow } from './PlayerActions';
 import { SeatRank } from './Ranked';
-import { VoteRemoveButton } from './RoomVote';
+import { RoomCtx, VoteRemoveButton } from './RoomVote';
+import { watcherMuted } from '../lib/watchTalk';
+import { WatchTalkMenuButton } from './WatchTalk';
 import { SazaTag } from './Saza';
 import { StreakMark, TurnCountdown } from './TurnTimer';
 import { VoiceSettings } from './VoiceSettings';
@@ -124,6 +126,8 @@ export function SeatSheet({ player, auth, onThrow, onClose }: { player: PublicPl
   const [friend, setFriend] = useState(false);
   // offline on one phone: no throws or muting
   const offline = useOfflinePlay();
+  // a watcher the host muted can't throw emoji
+  const muted = watcherMuted(useContext(RoomCtx)?.view);
   useEffect(() => {
     if (!auth.user || !player.username) return;
     api<FriendsResponse>('/friends', { token: auth.token })
@@ -136,7 +140,7 @@ export function SeatSheet({ player, auth, onThrow, onClose }: { player: PublicPl
         {player.bot && '🤖 '}
         {player.name} <LevelBadge level={player.level} />
       </h3>
-      {!offline && (
+      {!offline && !muted && (
         <ThrowRow
           onThrow={(i) => {
             onThrow(i);
@@ -199,6 +203,7 @@ export function GameMenu({
           {sound ? '🔊 Sound on · tap to mute' : '🔇 Sound off · tap to turn on'}
         </button>
         <VoiceSettings compact />
+        <WatchTalkMenuButton />
         {onPeople && (
           <button className="btn block" onClick={onPeople}>
             👥 People in this room

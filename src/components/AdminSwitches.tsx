@@ -3,12 +3,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
 import { timeAgo } from '../lib/dates';
-import { BANNER_MAX, GAME_CATALOG, gameInfo, gameOpt, type AdminSettingsResponse, type GameConfig, type GameKind, type GameSwitch } from '../types';
+import { BANNER_MAX, BLOCKED_WORDS_MAX, GAME_CATALOG, gameInfo, gameOpt, type AdminSettingsResponse, type GameConfig, type GameKind, type GameSwitch } from '../types';
 import type { Auth } from '../useAuth';
-import { CHAT_SWITCHES, diff, draftOf, EXPIRY_HOURS, type Draft, type Expiry } from './adminSwitchDraft';
+import { blockedProblem, CHAT_SWITCHES, diff, draftOf, EXPIRY_HOURS, parseBlocked, type Draft, type Expiry } from './adminSwitchDraft';
 import { ConfirmBox } from './ConfirmBox';
 import { Choice } from './LobbySettings';
 import '../styles/land-admin-ops.css';
+import '../styles/land-account.css';
 
 type Val = string | number | boolean;
 
@@ -100,6 +101,8 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
 
   const changes = useMemo(() => (resp && draft ? diff(resp.settings, draft) : null), [resp, draft]);
   const dirty = !!changes && changes.lines.length > 0;
+  const blocked = useMemo(() => parseBlocked(draft?.blockedWords ?? ''), [draft?.blockedWords]);
+  const blockedError = blockedProblem(blocked);
 
   const save = async () => {
     if (!changes || !dirty) return;
@@ -142,7 +145,7 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
         <button className="btn ghost" disabled={!dirty || busy} onClick={() => setDraft(base)}>
           Undo
         </button>
-        <button className="btn primary" disabled={!dirty || busy} onClick={() => setAsking(true)}>
+        <button className="btn primary" disabled={!dirty || busy || !!blockedError} onClick={() => setAsking(true)}>
           {busy ? 'Saving…' : 'Save'}
         </button>
       </div>
@@ -186,10 +189,29 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
             <p className="muted small">Off: nobody can send that kind of message. Old messages can still be read and deleted.</p>
             {CHAT_SWITCHES.map(([k, name]) => (
               <div key={k} className="setting-head">
-                <p className="grow">{name}</p>
-                <Choice<boolean> value={draft.chat[k]} options={[[true, 'On'], [false, 'Off']]} onPick={(on) => setDraft({ ...draft, chat: { ...draft.chat, [k]: on } })} />
+                <p className="grow">{k === 'voice' ? `🎧 ${name}` : name}</p>
+                <Choice<boolean> value={draft.chat[k] !== false} options={[[true, 'On'], [false, 'Off']]} onPick={(on) => setDraft({ ...draft, chat: { ...draft.chat, [k]: on } })} />
               </div>
             ))}
+          </section>
+
+          <section className="panel ao-box">
+            <h3 className="ao-h">🚫 Blocked words</h3>
+            <p className="muted small">Names with these words are refused, and chat shows them as ***. Hindi, English and Hinglish. Players never see this list.</p>
+            <textarea
+              className="input ao-text ao-blocked"
+              rows={5}
+              aria-label="Blocked words"
+              placeholder="One word per line, or comma separated"
+              spellCheck={false}
+              autoCapitalize="none"
+              value={draft.blockedWords}
+              onChange={(e) => setDraft({ ...draft, blockedWords: e.target.value })}
+            />
+            <p className="muted small" data-no-translate>
+              {blocked.length}/{BLOCKED_WORDS_MAX}
+            </p>
+            {blockedError && <p className="form-error">{blockedError}</p>}
           </section>
 
           {resp.audit.length > 0 && (

@@ -28,6 +28,9 @@ const PIECES: Partial<Record<GameKind, string[]>> = {
   bomb: ['💣', '❤️', '💥', '💣'],
   seabattle: ['🚢', '🌊', '🎯', '⚓'],
   gomoku: ['⚫', '⚪', '🔴', '🔵'],
+  sikka: ['🪙', '🔴', '🔵', '🪙'],
+  goti: ['⚪', '⚫', '👑', '🏁'],
+  kanche: ['🔮', '🟣', '🟢', '🔮'],
   uttt: ['❌', '⭕', '❌', '⭕'],
   wordhunt: ['🔤', '📝', '🔠', '⏱️'],
 };
