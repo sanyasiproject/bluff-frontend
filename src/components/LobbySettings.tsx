@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
 import { useBack } from '../lib/back';
@@ -192,6 +192,8 @@ interface BodyProps {
 export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: BodyProps) {
   // remote switches: hidden or switched-off games stay out of the picker (the room's own game stays)
   const settings = useSettings();
+  /** the host's game list folds away to the game picked; the arrow opens every game */
+  const [gamesOpen, setGamesOpen] = useState(false);
   const land = tab !== null;
   const show = (t: LobbyTab) => tab === null || tab === t;
   // the game's own settings panel has rows on every tab but Help
@@ -269,13 +271,18 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
 
       {isHost && show('game') && (
         <section className="panel">
-          {!land && <h2 className="section-title">Game</h2>}
+          <button type="button" className="fold-head" aria-expanded={gamesOpen} onClick={() => setGamesOpen((open) => !open)}>
+            <h2 className="section-title">Game</h2>
+            <span className={cx('fold-btn', gamesOpen && 'open')}>
+              {gamesOpen ? 'Hide' : 'All games'} <i aria-hidden>▾</i>
+            </span>
+          </button>
           <div className="seg game-seg">
-            {/* every game in the catalog; one too big for the seated players can't be picked */}
-            {GAME_CATALOG.filter((g) => g.kind === view.config.game || gameListed(settings, g.kind)).map((g) => (
+            {/* every game in the catalog (folded: only the game picked); one too big for the seated players can't be picked */}
+            {GAME_CATALOG.filter((g) => g.kind === view.config.game || (g.kind === 'bluff' && isBluff) || (gamesOpen && gameListed(settings, g.kind))).map((g) => (
               <Option
                 key={g.kind}
-                on={view.config.game === g.kind}
+                on={view.config.game === g.kind || (g.kind === 'bluff' && isBluff)}
                 disabled={view.players.length > Math.min(5, g.maxPlayers)}
                 title={`${g.emoji} ${g.name}${gameIsNew(settings, g) ? ' 🆕' : ''}`}
                 art={
@@ -287,9 +294,12 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
                 desc={view.players.length > Math.min(5, g.maxPlayers) ? `Up to ${g.maxPlayers} players: move someone to watching first` : (GAME_DESC[g.kind] ?? g.tagline)}
                 // ranked kept on from before can't come back while bots sit at the table
                 // a switch to another game takes the admin's option defaults for it
+                // folded: the picked tile opens the list; picking a game folds it again
                 onClick={() => {
+                  if (!gamesOpen) return setGamesOpen(true);
                   const defaults = g.kind !== view.config.game ? gameDefaults(settings, g.kind) : undefined;
-                  set({ game: g.kind, ...(defaults && { opts: { ...view.config.opts, ...defaults } }), ...(g.kind === 'bluff' && bots.length > 0 && view.config.ranked ? { ranked: false } : {}) });
+                  if (g.kind !== view.config.game) set({ game: g.kind, ...(defaults && { opts: { ...view.config.opts, ...defaults } }), ...(g.kind === 'bluff' && bots.length > 0 && view.config.ranked ? { ranked: false } : {}) });
+                  setGamesOpen(false);
                 }}
               />
             ))}
