@@ -5,6 +5,7 @@ import '../../styles/land-ludo-dice.css';
 import '../../styles/land-ludo-hud.css';
 import '../../styles/land-ludo-over.css';
 import { Backdrop } from '../../components/Overlays';
+import { FoldLabel, useFolds } from '../../components/FoldLabel';
 import { cx } from '../../lib/cards';
 import { Dice } from './Dice';
 import { Pawn } from './Gotis';
@@ -22,14 +23,16 @@ function noteOf(kind: LudoLookKind, host?: boolean): string {
 /** the three rows of swatches; a locked look says its level */
 export function LudoLookRows({ level, host }: { level: number; host?: boolean }) {
   const looks = useLudoLooks(level);
+  const folds = useFolds();
   return (
     <div className="lu-looks">
       {(Object.keys(LUDO_LOOK_LISTS) as LudoLookKind[]).map((kind) => (
         <div key={kind} className="lu-look-group">
-          <p className="label">{TITLES[kind]}</p>
+          <FoldLabel label={TITLES[kind]} open={folds.isOpen(kind)} count={LUDO_LOOK_LISTS[kind].length} onToggle={() => folds.toggle(kind)} />
           {kind !== 'dice' && <p className={cx('muted small lu-look-note', kind === 'board' && host === false && 'warn')}>{noteOf(kind, host)}</p>}
           <div className="lu-look-row" role="radiogroup" aria-label={TITLES[kind]}>
-            {LUDO_LOOK_LISTS[kind].map((l) => {
+            {/* folded: only the look in use */}
+            {LUDO_LOOK_LISTS[kind].filter((l) => folds.isOpen(kind) || looks[kind] === l.id).map((l) => {
               const locked = l.level > level;
               const on = looks[kind] === l.id;
               return (
