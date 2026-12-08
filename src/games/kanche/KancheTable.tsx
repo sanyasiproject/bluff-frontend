@@ -5,6 +5,8 @@ import '../../styles/land-ludo-over.css';
 import '../../styles/land-party.css';
 import '../../styles/land-party-rails.css';
 import '../../styles/land-kanche.css';
+import '../../styles/land-kanche-table.css';
+import '../../styles/land-kanche-over.css';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTurnEndsAt } from '../../components/TurnTimer';
 import { cx } from '../../lib/cards';
@@ -18,9 +20,9 @@ import { useOverReady, usePartyBase, useSeatOrder } from '../turnkit/base';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat, railOf } from '../turnkit/RailSeat';
-import { Flyers, GiftChips, MiniMarble, RoundPill, SeatRows, TiltArrows, type Flyer } from './KancheParts';
+import { Flyers, GiftChips, KancheRecap, MiniMarble, RoundMeter, SeatRows, TiltHandles, type Flyer } from './KancheParts';
 import { KancheTray, type TrayRoll } from './KancheTray';
-import { lockedOf, previewTilt } from './lib';
+import { DIR_ARROW, droppedAt, giftsOf, kancheColourName, lockedOf, previewTilt } from './lib';
 import { kancheSfx } from './sounds';
 
 const KEY_DIR: Record<string, KancheDir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
@@ -72,6 +74,9 @@ function KancheInner({ view, actions, bubbles, auth, notes = [], kv }: TableProp
   const shown = canTilt ? (lean ?? pick) : null;
   const ghost = useMemo(() => (kv.preview && shown ? previewTilt(cells, locked, kv.size, shown, kv.lockSize, kv.grow) : null), [kv.preview, shown, cells, locked, kv.size, kv.lockSize, kv.grow]);
   const lastRound = kv.round >= kv.supply;
+  const gifts = giftsOf(ghost, mine);
+  const ownLock = ghost ? (ghost.byColour[mine] ?? 0) : 0;
+  const lastDrop = useMemo(() => (kv.last ? droppedAt(kv.last.placed, kv.last.moves) : null), [kv.last?.seq]);
 
   // a new turn: forget the picked arrow and the re-pick
   useEffect(() => {
@@ -87,7 +92,7 @@ function KancheInner({ view, actions, bubbles, auth, notes = [], kv }: TableProp
     const last = kv.last;
     if (!last || last.seq === lastSeq.current) return;
     lastSeq.current = last.seq;
-    setRoll({ seq: last.seq, moves: last.moves, locked: last.locked });
+    setRoll({ seq: last.seq, moves: last.moves, locked: last.locked, dir: last.dir });
     kancheSfx.roll(last.moves.length);
     if (!last.locked.length) return;
     const tilter = colourOf(last.playerId);
@@ -108,8 +113,8 @@ function KancheInner({ view, actions, bubbles, auth, notes = [], kv }: TableProp
       const y = (at.reduce((a, i) => a + Math.floor(i / kv.size), 0) / at.length + 0.5) * (100 / kv.size);
       return { key: `${last.seq}-${c}`, n: at.length, colour: Number(c), x, y, side: railOf(cornerOf(owner)) };
     });
-    tm.later(() => setFlyers(fly), 420);
-    tm.later(() => setFlyers([]), 1800);
+    tm.later(() => setFlyers(fly), 620);
+    tm.later(() => setFlyers([]), 2000);
   }, [kv.last?.seq]);
 
   // the last round starts: once
@@ -163,7 +168,7 @@ function KancheInner({ view, actions, bubbles, auth, notes = [], kv }: TableProp
       } else if ((e.key === 'Enter' || e.key === ' ') && pick) {
         e.preventDefault();
         tilt(pick);
-      }
+      } else if (e.key === 'Escape' && pick) setPick(null);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -174,7 +179,11 @@ function KancheInner({ view, actions, bubbles, auth, notes = [], kv }: TableProp
     if (!myTurn) status = `${name(kv.turnId)}'s turn`;
     else if (repick) status = 'Tap another edge cell';
     else if (needPlace) status = 'Drop a kancha on an edge';
-    else status = pick ? 'Tap the ✓ arrow to tilt' : 'Swipe to tilt the tray';
+    else if (shown && gifts.length) status = `🎁 Gift: ${kancheColourName(gifts[0][0])} +${gifts[0][1]}`;
+    else if (shown && ownLock) status = `🔒 You lock +${ownLock}`;
+    else if (lean) status = `Let go to tilt ${DIR_ARROW[lean]}`;
+    else if (pick) status = `Tap ✓ Tilt ${DIR_ARROW[pick]} to roll`;
+    else status = 'Swipe the tray or tap an arrow';
   }
   const myScore = kv.score[view.meId] ?? 0;
   const infoMine = me && (
@@ -189,16 +198,18 @@ function KancheInner({ view, actions, bubbles, auth, notes = [], kv }: TableProp
   const tips = ['Drop on an edge, then tilt: every loose marble rolls', `${kv.lockSize} of one colour touching side by side lock for good`, 'Your tilt can lock other colours too: a gift for them', 'Orange glow (khatra): one tilt from locking'];
   const winner = kv.winner;
   const placeOf = (id: string) => kv.places?.[id] ?? (id === winner ? 1 : 2);
-  const overLine = (id: string) => `${kv.score[id] ?? 0} locked · ${kv.selfLocked[id] ?? 0} self · ${kv.gifted[id] ?? 0} gifted`;
+  const overLine = (id: string) => `${kv.score[id] ?? 0} locked`;
   const king = winner ?? order.find((id) => kv.places?.[id] === 1) ?? null;
+  const ranking = [...order].sort((a, b) => placeOf(a) - placeOf(b));
+  const warn = shown && gifts.length ? 'kc-warn-gift' : shown && ownLock ? 'kc-warn-lock' : '';
   return (
-    <main className={cx('table lu-table pt-table pr-wide kc-table', myTurn && 'pt-my-turn', lastRound && 'kc-last')} style={{ ['--turn-col' as string]: kv.turnId ? colorOf(kv.turnId) : '#fff' } as CSSProperties}>
+    <main className={cx('table lu-table pt-table pr-wide kc-table', myTurn && 'pt-my-turn', lastRound && 'kc-last', myTurn && warn, needPlace && 'kc-placing')} style={{ ['--turn-col' as string]: kv.turnId ? colorOf(kv.turnId) : '#fff' } as CSSProperties}>
       <div className="lu-room kc-room" aria-hidden />
       <div className="lu-stage pt-stage">
         <div className="lu-plane pt-plane kc-stage">
-          <RoundPill round={kv.round} supply={kv.supply} />
+          <RoundMeter round={kv.round} supply={kv.supply} />
           {ghost && <GiftChips byColour={ghost.byColour} mine={mine} />}
-          {me && playing && <TiltArrows pick={canTilt ? pick : null} live={canTilt} onTap={tapArrow} />}
+          {me && playing && <TiltHandles pick={canTilt ? (lean ?? pick) : null} live={canTilt} gift={gifts.length > 0} onTap={tapArrow} />}
           <div className="kc-board">
             <KancheTray
               size={kv.size}
@@ -215,12 +226,14 @@ function KancheInner({ view, actions, bubbles, auth, notes = [], kv }: TableProp
               onTapCell={place}
               onLean={setLean}
               onSwipe={tilt}
+              mine={mine}
+              lastDrop={lastDrop}
             />
             <Flyers items={flyers} />
           </div>
           {myTurn && kv.placed !== null && !busy && (
-            <button className={cx('btn small kc-undo', repick && 'on')} onClick={() => setRepick(!repick)}>
-              {repick ? 'Keep it here' : '↩ Undo place'}
+            <button className={cx('btn small kc-undo', repick && 'on')} aria-label={repick ? undefined : 'Undo place'} onClick={() => setRepick(!repick)}>
+              {repick ? 'Keep it here' : '↩ Undo'}
             </button>
           )}
         </div>
@@ -274,7 +287,7 @@ function KancheInner({ view, actions, bubbles, auth, notes = [], kv }: TableProp
         over={
           overReady && (
             <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={overLine} onNext={() => base.setOverSeen(true)}>
-              {king && !view.stopped && <p className="kc-king">{`👑 Kancha King: ${name(king)}`}</p>}
+              <KancheRecap kv={kv} ranking={ranking} name={name} king={view.stopped ? null : king} />
             </PartyOver>
           )
         }

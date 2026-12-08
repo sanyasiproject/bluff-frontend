@@ -1,16 +1,43 @@
-/* ---------- Sikka Line: a wooden coin stand with round holes, coins that fall and bounce, the winning line glows ---------- */
+/* ---------- Sikka Line table: a lamp-lit courtyard, the coin stand on a low table, wooden seat cards, the recap ---------- */
 
 .table.sk-table {
   --pr-below: 0px;
 }
 
-/* an evening courtyard: warm lamp light on dark planks */
+/* an evening courtyard: warm lamp light on the back wall, dark corners */
 .sk-table .sk-room {
   background:
-    radial-gradient(50% 60% at 50% 45%, rgba(255, 205, 120, 0.2), transparent 72%),
-    radial-gradient(120% 110% at 50% 55%, transparent 45%, rgba(0, 0, 0, 0.8) 100%),
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 38px),
-    linear-gradient(180deg, #3b2614 0%, #140c06 100%);
+    radial-gradient(40% 56% at 50% 40%, rgba(255, 190, 105, 0.3), transparent 72%),
+    radial-gradient(120% 100% at 50% 42%, transparent 48%, rgba(0, 0, 0, 0.78) 100%),
+    linear-gradient(180deg, #402614 0%, #2b170b 62%, #1b0e05 100%);
+}
+
+/* a carved jaali screen on the wall, fading out from the lamp */
+.sk-table .sk-room::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 10px, rgba(255, 205, 140, 0.08) 10.5px 12px, transparent 12.5px) 0 0 / 30px 30px,
+    radial-gradient(circle at 0 0, transparent 0 10px, rgba(255, 205, 140, 0.06) 10.5px 12px, transparent 12.5px) 0 0 / 30px 30px;
+  -webkit-mask-image: radial-gradient(62% 72% at 50% 38%, #000 15%, transparent 78%);
+  mask-image: radial-gradient(62% 72% at 50% 38%, #000 15%, transparent 78%);
+}
+
+/* the low wooden table the stand sits on */
+.sk-table .sk-room::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 15%;
+  background:
+    linear-gradient(180deg, rgba(255, 205, 150, 0.3) 0 1.5px, transparent 2px),
+    radial-gradient(45% 130% at 50% 0%, rgba(255, 180, 100, 0.2), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0 2px, transparent 2px 90px),
+    linear-gradient(180deg, #55301a 0%, #2a160a 100%);
+  box-shadow: 0 -10px 26px rgba(0, 0, 0, 0.35);
 }
 
 .sk-stand {
@@ -22,9 +49,9 @@
 .sk-stand::before {
   content: '';
   position: absolute;
-  inset: 4% -3% 0;
+  inset: 2% -4% 6%;
   border-radius: 24px;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--turn-col) 45%, transparent), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--turn-col) 42%, transparent), transparent);
   opacity: 0;
   transition: opacity 0.35s ease;
   pointer-events: none;
@@ -34,194 +61,56 @@
   opacity: 1;
 }
 
-.sk-svg {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  touch-action: none;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  outline: none;
+/* seat cards in dark sheesham wood, lit in the player's coin colour */
+.sk-table .pr-seat.sk-seat {
+  background:
+    radial-gradient(90% 70% at 15% 0%, color-mix(in srgb, var(--pc) 28%, transparent), transparent 70%),
+    linear-gradient(160deg, #3c2414 0%, #1d0f06 100%);
 }
 
-.sk-svg.live {
-  cursor: pointer;
+.sk-seat .pr-label {
+  display: inline-flex;
 }
 
-.sk-svg:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
-  outline-offset: 4px;
-  border-radius: 12px;
+/* how close to a line: one coin per step of the line, lit up to the longest line */
+.sk-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
 
-.sk-back {
-  fill: #2a1608;
+.sk-pips i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
-.sk-foot {
-  fill: #4a2810;
+.sk-pips i.on {
+  background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--pc) 32% 68%, #000 160%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
 }
 
-/* the front plate sits over the coins and throws a little shadow on them */
-.sk-face {
-  filter: drop-shadow(0 0.05px 0.05px rgba(0, 0, 0, 0.55));
-  pointer-events: none;
+.sk-pips.near i.on {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 0 6px var(--pc);
 }
 
-.sk-rims circle {
-  fill: none;
-  stroke: rgba(50, 22, 4, 0.55);
-  stroke-width: 0.05;
-}
-
-.sk-post,
-.sk-foot,
-.sk-back,
-.sk-rims {
-  pointer-events: none;
-}
-
-.sk-coin-rim {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.35);
-  stroke-width: 0.035;
-}
-
-/* a fresh coin falls from above the column and bounces twice */
-.sk-coin.fresh {
-  animation: sk-fall var(--fall-ms, 600ms) linear both;
-}
-
-@keyframes sk-fall {
-  0% {
-    transform: translateY(var(--fall));
-    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.6);
-  }
-  62% {
-    transform: translateY(0);
-    animation-timing-function: cubic-bezier(0, 0.4, 0.4, 1);
-  }
-  76% {
-    transform: translateY(-0.2px);
-    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
-  }
-  88% {
-    transform: translateY(0);
-    animation-timing-function: cubic-bezier(0, 0.4, 0.4, 1);
-  }
-  94% {
-    transform: translateY(-0.05px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-
-/* columns: a faint arrow over each open one, a dim cover on full ones */
-.sk-col-hit {
-  fill: transparent;
-}
-
-.sk-svg.live .sk-col.on:not(.full) .sk-col-hit {
-  fill: rgba(255, 240, 200, 0.07);
-}
-
-.sk-arrow {
-  fill: none;
-  stroke: rgba(255, 236, 200, 0.5);
-  stroke-width: 0.07;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
-.sk-svg:not(.live) .sk-arrow {
-  opacity: 0.2;
-}
-
-.sk-col.on .sk-arrow {
-  stroke: #fff;
-  animation: sk-bob 0.6s ease-in-out infinite alternate;
-}
-
-.sk-col-dim {
-  fill: rgba(0, 0, 0, 0.3);
-  pointer-events: none;
-}
-
-/* the ghost coin above the picked column */
-.sk-ghost {
-  opacity: 0.75;
-  pointer-events: none;
-  animation: sk-bob 0.6s ease-in-out infinite alternate;
-}
-
-@keyframes sk-bob {
-  from { transform: translateY(-0.05px); }
-  to { transform: translateY(0.05px); }
-}
-
-/* the last coin gets a white ring */
-.sk-last {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 0.06;
-  filter: drop-shadow(0 0 0.05px #000);
-  pointer-events: none;
-}
-
-/* the winning coins glow once the coin has landed, and a strike draws through them */
-.sk-win {
-  fill: none;
-  stroke: #ffe082;
-  stroke-width: 0.08;
-  filter: drop-shadow(0 0 0.12px #ffd54f) drop-shadow(0 0 0.25px #ff9800);
-  pointer-events: none;
-  animation:
-    sk-win-in 0.3s ease-out 0.7s backwards,
-    sk-glow 0.9s ease-in-out 1s infinite alternate;
-}
-
-@keyframes sk-win-in {
-  from { opacity: 0; }
-}
-
-@keyframes sk-glow {
-  to { opacity: 0.55; }
-}
-
-.sk-strike {
-  fill: none;
-  stroke: #fff8d0;
-  stroke-width: 0.13;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  filter: drop-shadow(0 0 0.12px #ffd54f) drop-shadow(0 0 0.3px #ff9800);
-  animation: sk-strike 0.55s ease-out 0.8s backwards;
-  pointer-events: none;
-}
-
-@keyframes sk-strike {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
-}
-
-/* a coin for the colour chip */
+/* a minted coin for the colour chip */
 .sk-chip-coin {
   display: inline-block;
   flex: none;
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff 0 8%, var(--c) 22% 70%, #000 130%);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.5);
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 46%, rgba(255, 255, 255, 0.4) 48% 54%, transparent 56%),
+    radial-gradient(circle at 35% 30%, #fff 0 8%, var(--c) 24% 70%, #000 135%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 .sk-partner {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   opacity: 0.85;
 }
@@ -232,11 +121,54 @@
   justify-items: start;
 }
 
+/* the recap beside the podium: the final stand and how the line was made */
+.sk-recap {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sk-recap .sk-mini {
+  width: auto;
+  max-width: 100%;
+  height: clamp(90px, 30dvh, 170px);
+}
+
+.sk-recap ul {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.sk-recap li b {
+  color: var(--gold, #ffd54f);
+}
+
+/* the podium box in the stand's wood and brass when it holds the Sikka recap */
+main.table.sk-table .backdrop .modal.pt-over:has(.sk-recap) {
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgba(255, 196, 110, 0.22), transparent 70%),
+    linear-gradient(170deg, #40261a 0%, #1e1007 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(217, 168, 69, 0.55),
+    0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.sk-recap .sk-mini {
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+}
+
 /* phones sideways: the stand keeps its own shape, as big as the space between the rails allows */
 @media (orientation: landscape) {
   .table.pr-wide.sk-table {
     --sk-aw: calc(100vw - 2 * var(--rail-w) - 2 * var(--pr-safe) - 4 * var(--pr-gap));
-    --sk-ah: calc(100dvh - var(--pr-top) - var(--pr-below) - 10px);
+    --sk-ah: calc(100dvh - var(--pr-top) - var(--pr-below) - 8px);
     --sk-h: min(var(--sk-ah), calc(var(--sk-aw) / var(--sk-ratio, 1)));
   }
 
@@ -248,14 +180,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sk-coin.fresh,
-  .sk-col.on .sk-arrow,
-  .sk-ghost,
-  .sk-win,
-  .sk-strike {
-    animation: none;
-  }
-
   .sk-stand::before {
     transition: none;
   }

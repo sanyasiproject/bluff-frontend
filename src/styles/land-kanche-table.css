@@ -1,0 +1,420 @@
+/* ---------- Kanche Jhatka table (wide): a mud courtyard under a lamp, a chalk ring round the tray, tilt handles with a Tilt button, round beads, recap and rules pictures ---------- */
+
+.table.kc-table {
+  --pr-below: 0px;
+  --kc-m: 38px;
+}
+
+/* a courtyard at dusk: packed earth, a warm lamp over the tray, dark corners */
+.kc-table .kc-room {
+  background:
+    radial-gradient(46% 62% at 50% 54%, rgba(255, 188, 110, 0.3), transparent 72%),
+    radial-gradient(42% 36% at 50% 30%, color-mix(in srgb, var(--turn-col, #fff) 10%, transparent), transparent 70%),
+    radial-gradient(130% 110% at 50% 55%, transparent 42%, rgba(8, 3, 0, 0.85) 100%),
+    radial-gradient(circle at 18% 72%, rgba(255, 220, 170, 0.05) 0 1px, transparent 2px) 0 0 / 23px 19px,
+    radial-gradient(circle at 70% 30%, rgba(0, 0, 0, 0.18) 0 1px, transparent 2px) 0 0 / 17px 13px,
+    linear-gradient(180deg, #4a2c1a 0%, #33190c 50%, #1d0d05 100%);
+}
+
+/* the chalk ring kids draw round the game, and the lamp's pool of light on the ground */
+.kc-stage::before {
+  content: '';
+  position: absolute;
+  inset: -13%;
+  border: 3px dashed rgba(255, 244, 224, 0.2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 200, 130, 0.14), transparent 80%);
+  pointer-events: none;
+}
+
+.kc-stage .kc-board {
+  position: absolute;
+  inset: var(--kc-m);
+}
+
+/* my turn: the tray glows in my colour */
+.pt-my-turn .kc-tray {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 214, 170, 0.35),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45),
+    0 0 0 3px color-mix(in srgb, var(--turn-col) 85%, #fff),
+    0 0 26px 6px color-mix(in srgb, var(--turn-col) 45%, transparent),
+    0 6px 0 #2a1206,
+    0 22px 34px rgba(0, 0, 0, 0.65);
+}
+
+/* the gift warning: the status pill turns red, a lock of my own turns it gold */
+.table.kc-table.kc-warn-gift .topbar .lu-status {
+  background: linear-gradient(180deg, #e53935, #a31515);
+  box-shadow: 0 0 0 2px #ffcdd2, 0 4px 14px rgba(200, 20, 20, 0.6);
+  color: #fff;
+  animation: kc-shake 0.45s ease-in-out;
+}
+
+.table.kc-table.kc-warn-lock .topbar .lu-status {
+  background: linear-gradient(180deg, #ffe082, #ffb300);
+  box-shadow: 0 0 0 2px #fff3c4, 0 4px 14px rgba(255, 180, 0, 0.5);
+  color: #3e2600;
+}
+
+@keyframes kc-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+/* "Chakkar 3/14" and a bead per round, top left above the tray; gold in the last round */
+.kc-round {
+  position: absolute;
+  left: 0;
+  top: calc(var(--kc-m) / 2);
+  z-index: 5;
+  display: grid;
+  gap: 3px;
+  min-width: 104px;
+  max-width: 40%;
+  padding: 3px 10px 5px;
+  border-radius: 10px;
+  background: rgba(24, 10, 3, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(255, 214, 150, 0.28), 0 3px 8px rgba(0, 0, 0, 0.45);
+  color: #fff4e0;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  translate: 0 -50%;
+}
+
+.kc-pips {
+  display: flex;
+  gap: 2px;
+}
+
+.kc-pips i {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.kc-pips i.done {
+  background: #c98b4c;
+}
+
+.kc-pips i.now {
+  background: #ffd54f;
+  box-shadow: 0 0 5px rgba(255, 213, 79, 0.9);
+}
+
+.kc-round.last {
+  background: linear-gradient(180deg, #ffe082, #ffb300);
+  box-shadow: 0 0 14px rgba(255, 193, 7, 0.7);
+  color: #3e2600;
+  animation: kc-in 0.4s var(--spring) backwards;
+}
+
+.kc-round.last .kc-pips i {
+  background: rgba(90, 50, 0, 0.35);
+}
+
+.kc-round.last .kc-pips i.now {
+  background: #fff;
+}
+
+/* preview chips top right: LOCK +n (mine), GIFT +n (someone else's) */
+.kc-chips {
+  position: absolute;
+  right: 0;
+  top: calc(var(--kc-m) / 2);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 38%;
+  translate: 0 -50%;
+}
+
+.kc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  animation: kc-in 0.25s var(--spring) backwards;
+}
+
+.kc-chip.good {
+  background: #ffd54f;
+  color: #3e2600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.kc-chip.gift {
+  background: linear-gradient(180deg, #ef5350, #c62828);
+  color: #fff;
+  box-shadow: 0 0 0 2px #ffcdd2, 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes kc-in {
+  from { opacity: 0; transform: scale(0.6); }
+}
+
+/* ---------- tilt handles on the tray's sides: brass discs; the picked one becomes the Tilt button ---------- */
+.kc-arrow,
+.kc-go {
+  position: absolute;
+  z-index: 6;
+  border: 0;
+  translate: -50% -50%;
+}
+
+.kc-arrow.at-up, .kc-go.at-up { left: 50%; top: calc(var(--kc-m) / 2); }
+.kc-arrow.at-down, .kc-go.at-down { left: 50%; top: calc(100% - var(--kc-m) / 2); }
+.kc-arrow.at-left, .kc-go.at-left { left: calc(var(--kc-m) / 2); top: 50%; }
+.kc-arrow.at-right, .kc-go.at-right { left: calc(100% - var(--kc-m) / 2); top: 50%; }
+
+.kc-arrow {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 240, 215, 0.12);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 230, 190, 0.22);
+  color: rgba(255, 240, 215, 0.45);
+  font-size: 17px;
+  line-height: 1;
+}
+
+/* a bigger tap area than the drawn disc, grown sideways and away from the tray */
+.kc-arrow::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.kc-arrow.at-up::after { inset: -8px -12px -2px; }
+.kc-arrow.at-down::after { inset: -2px -12px -8px; }
+.kc-arrow.at-left::after { inset: -12px -2px -12px -8px; }
+.kc-arrow.at-right::after { inset: -12px -8px -12px -2px; }
+
+.kc-arrow.live {
+  background: radial-gradient(circle at 40% 30%, #fffaf0, #f3d9a6 60%, #c9a061);
+  box-shadow: 0 0 0 2px #8a5a1e, 0 3px 0 #5c3a10, 0 6px 12px rgba(0, 0, 0, 0.5);
+  color: #4a2a08;
+  font-weight: 900;
+}
+
+/* my tilt step and nothing picked yet: the handles breathe so they get noticed */
+.kc-arrow.live:not(.other)::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--turn-col, #fff) 70%, #fff);
+  animation: kc-breathe 1.2s ease-in-out infinite;
+}
+
+@keyframes kc-breathe {
+  0%, 100% { opacity: 0; transform: scale(0.85); }
+  50% { opacity: 0.9; transform: scale(1.08); }
+}
+
+.kc-arrow.other {
+  opacity: 0.8;
+}
+
+/* the Tilt button: green, red when the tilt gifts points */
+.kc-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 100px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #5fd97a, #22a347 55%, #157a33);
+  box-shadow: 0 0 0 2px #e8ffe9, 0 4px 0 #0d5a23, 0 8px 16px rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+  animation: kc-go-in 0.28s var(--spring) backwards;
+}
+
+.kc-go.at-left,
+.kc-go.at-right {
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  width: 48px;
+  height: 92px;
+  padding: 0;
+  border-radius: 24px;
+  font-size: 13px;
+}
+
+.kc-go.gift {
+  background: linear-gradient(180deg, #ff6b6b, #d32f2f 55%, #9a1b1b);
+  box-shadow: 0 0 0 2px #ffe0e0, 0 4px 0 #6d1010, 0 8px 16px rgba(0, 0, 0, 0.55);
+}
+
+.kc-go-tick {
+  font-size: 17px;
+}
+
+.kc-go-dir {
+  font-style: normal;
+  font-size: 15px;
+}
+
+/* a ring that keeps pulsing out of the Tilt button */
+.kc-go::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px rgba(130, 255, 160, 0.8);
+  animation: kc-go-pulse 1.1s ease-out infinite;
+  pointer-events: none;
+}
+
+.kc-go.gift::before {
+  box-shadow: 0 0 0 3px rgba(255, 120, 120, 0.85);
+}
+
+@keyframes kc-go-pulse {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.25); }
+}
+
+@keyframes kc-go-in {
+  from { opacity: 0; transform: scale(0.5); }
+}
+
+/* Undo place: bottom left, in the band under the tray */
+.kc-undo {
+  position: absolute;
+  left: 0;
+  top: calc(100% - var(--kc-m) / 2);
+  z-index: 6;
+  min-height: 34px;
+  padding: 2px 12px;
+  font-size: 12px;
+  translate: 0 -50%;
+}
+
+.kc-undo.on {
+  background: #ffd54f;
+  color: #3e2600;
+}
+
+/* "+3" rises from the locked group and flies to the owner's rail */
+.kc-fly {
+  position: absolute;
+  z-index: 7;
+  translate: -50% -50%;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff3c4, #ffd54f);
+  box-shadow: 0 0 0 2px var(--c), 0 3px 10px rgba(0, 0, 0, 0.5);
+  color: #3e2600;
+  font-size: 20px;
+  font-weight: 900;
+  pointer-events: none;
+  animation: kc-fly-l 1.3s ease-in forwards;
+}
+
+.kc-fly.to-r {
+  animation-name: kc-fly-r;
+}
+
+@keyframes kc-fly-l {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  20% { opacity: 1; transform: translate(0, -30px) scale(1.2); }
+  100% { opacity: 0; transform: translate(-40vw, -10px) scale(0.7); }
+}
+
+@keyframes kc-fly-r {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  20% { opacity: 1; transform: translate(0, -30px) scale(1.2); }
+  100% { opacity: 0; transform: translate(40vw, -10px) scale(0.7); }
+}
+
+/* seat rows: marbles left, lost, last tilt */
+.kc-seat-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.kc-lost {
+  color: #ff8a80;
+}
+
+.kc-dir {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 12px;
+}
+
+.kc-info {
+  display: grid;
+  gap: 8px;
+}
+
+@media (orientation: landscape) {
+  /* short phones: a thinner band for the handles */
+  @media (max-height: 420px) {
+    .table.kc-table {
+      --kc-m: 36px;
+    }
+  }
+
+  /* big screens: roomier handles */
+  @media (min-height: 640px) and (min-width: 900px) {
+    .table.kc-table {
+      --kc-m: 50px;
+    }
+
+    .kc-arrow {
+      width: 44px;
+      height: 44px;
+      font-size: 21px;
+    }
+
+    .kc-round,
+    .kc-chip {
+      font-size: 14px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kc-round.last,
+  .kc-chip,
+  .kc-arrow.live::before,
+  .kc-go,
+  .kc-go::before,
+  .kc-fly,
+  .table.kc-table.kc-warn-gift .topbar .lu-status {
+    animation: none;
+  }
+}

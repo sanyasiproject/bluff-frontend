@@ -62,7 +62,7 @@
 
   /* the search box: its whole hint fits on a phone */
   .lp2-fr-side .input {
-    padding: 0 10px;
+    padding: 0 16px;
     font-size: clamp(14px, calc(var(--u) * 2.4), 18px);
   }
 

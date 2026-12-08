@@ -1,0 +1,802 @@
+/* ---------- Bingo: a lamp-lit velvet table, a paper ticket with dabber ink and highlighter lines, the caller's stand beside it ---------- */
+
+.bg-table {
+  --bg-ink: #2a1236;
+  --bg-paper: #fdf6e6;
+  --bg-paper-2: #f3e4c6;
+  --bg-rule: #d7bfa0;
+  --bg-mag: #d3176b;
+  --bg-mag-dk: #8e0c48;
+  --bg-dab: 226, 36, 111;
+  --bg-gold: #ffc83d;
+}
+
+@media (orientation: landscape) {
+  .table.pr-wide.bg-table {
+    --pr-below: 0px;
+    --pr-gap: 10px;
+    --rail-w: clamp(128px, 19vw, 236px);
+    --bg-aw: calc(100vw - 2 * var(--rail-w) - 2 * var(--pr-safe) - 4 * var(--pr-gap));
+    --bg-ah: calc(100dvh - var(--pr-top) - var(--pr-below) - 10px);
+    --bg-side: clamp(104px, 16vw, 176px);
+    --bg-w: min(calc(var(--bg-ah) / 1.16), calc(var(--bg-aw) - var(--bg-side) - 14px));
+  }
+
+  /* a bingo night: burgundy velvet under a warm lamp, fairy lights out of focus at the edges */
+  .table.bg-table .bg-room {
+    background:
+      radial-gradient(30% 58% at 45% 55%, rgba(255, 208, 140, 0.3), transparent 72%),
+      radial-gradient(9% 16% at 6% 88%, rgba(255, 196, 90, 0.22), transparent 70%),
+      radial-gradient(7% 13% at 95% 80%, rgba(255, 92, 160, 0.2), transparent 70%),
+      radial-gradient(6% 11% at 88% 12%, rgba(80, 220, 200, 0.16), transparent 70%),
+      radial-gradient(8% 14% at 12% 16%, rgba(255, 120, 190, 0.16), transparent 70%),
+      radial-gradient(120% 110% at 50% 55%, transparent 42%, rgba(10, 0, 6, 0.85) 100%),
+      repeating-linear-gradient(112deg, rgba(255, 255, 255, 0.02) 0 2px, transparent 2px 7px),
+      linear-gradient(180deg, #521230 0%, #300818 55%, #180310 100%);
+  }
+
+  .pr-wide.bg-table .lu-stage.pt-stage {
+    width: var(--bg-aw);
+    height: var(--bg-ah);
+    top: calc(var(--pr-top) + 4px);
+    translate: -50% 0;
+  }
+
+  .bg-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  /* the "You are Red" banner: Bingo has no seat colours */
+  .bg-table .cm-youare {
+    display: none;
+  }
+
+  /* seat cards: avatar and name on top, the five letters in a full-width row under them */
+  .bg-seat .seat {
+    grid-template-rows: auto auto;
+    gap: 0 8px;
+  }
+
+  .bg-seat .seat > .avatar {
+    grid-row: 1;
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+  }
+
+  .bg-seat .seat-name {
+    font-size: 13px;
+  }
+
+  .bg-seat .pr-stat {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-top: 6px;
+    gap: 0 6px;
+    align-items: center;
+  }
+
+  .bg-seat.is-play .pr-num {
+    width: 100%;
+    font-size: 13px;
+    text-shadow: none;
+  }
+
+  .bg-seat.is-setup .pr-num {
+    font-size: 18px;
+  }
+
+  .bg-seat-word {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    width: 100%;
+  }
+
+  .bg-seat-word i {
+    display: grid;
+    place-items: center;
+    height: clamp(20px, 15cqi, 26px);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.42);
+    font-size: clamp(12px, 9.5cqi, 15px);
+    font-style: normal;
+    font-weight: 900;
+  }
+
+  .bg-seat-word i.on {
+    background: linear-gradient(180deg, #ffe9a6, #ffc83d 55%, #e89a0c);
+    box-shadow:
+      inset 0 -2px 0 rgba(120, 60, 0, 0.35),
+      0 0 10px rgba(255, 196, 60, 0.55);
+    color: #3a2000;
+    animation: bg-pop 0.45s var(--spring, cubic-bezier(0.34, 1.56, 0.64, 1)) backwards;
+  }
+
+  .bg-seat.is-ready .pr-num {
+    color: #69f0ae;
+  }
+
+  /* one line from BINGO: a pink warning glow */
+  .bg-seat.close::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 21px;
+    box-shadow: 0 0 0 2px #ff4f9a, 0 0 18px rgba(255, 79, 154, 0.7);
+    pointer-events: none;
+    animation: bg-warn 0.9s ease-in-out infinite alternate;
+  }
+
+  .bg-seat.won {
+    box-shadow:
+      inset 0 0 0 2.5px var(--bg-gold),
+      0 0 26px rgba(255, 200, 61, 0.6),
+      0 10px 22px rgba(4, 2, 16, 0.55);
+  }
+
+  /* 5 to 8 seats: slimmer cards */
+  .bg-many .pr-rail {
+    gap: 4px;
+  }
+
+  .bg-many .pr-seat {
+    padding: 5px 8px 5px;
+  }
+
+  .bg-many .bg-seat .seat > .avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+
+  .bg-many .bg-seat .pr-stat {
+    margin-top: 3px;
+  }
+
+  .bg-many .bg-seat-word i {
+    height: 18px;
+  }
+}
+
+@keyframes bg-warn {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+/* ---------- the ticket (also used small in the game over strip and the rules) ---------- */
+
+.bg-board {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--bg-w, 100%);
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* cream paper with a faint weave, a thick edge and a soft shadow on the cloth */
+.bg-ticket {
+  position: relative;
+  padding: 2.4cqw 2.4cqw 2.8cqw;
+  border-radius: 3.2cqw;
+  background:
+    radial-gradient(120% 70% at 25% 0%, rgba(255, 255, 255, 0.6), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(120, 80, 40, 0.035) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(120, 80, 40, 0.025) 0 1px, transparent 1px 5px),
+    linear-gradient(170deg, var(--bg-paper, #fdf6e6), var(--bg-paper-2, #f3e4c6));
+  box-shadow:
+    0 0.7cqw 0 #dcc49d,
+    0 1.4cqw 0 #b4935f,
+    0 5cqw 9cqw rgba(0, 0, 0, 0.55);
+}
+
+/* the printed header: magenta band with the five letters, a perforation under it */
+.bg-letters {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin-bottom: 2.4cqw;
+  padding: 1.3cqw 1.2cqw;
+  border-radius: 2.2cqw 2.2cqw 1cqw 1cqw;
+  background:
+    radial-gradient(80% 120% at 50% -20%, rgba(255, 255, 255, 0.28), transparent 60%),
+    linear-gradient(180deg, #e5307f, var(--bg-mag, #d3176b) 55%, #ad0f58);
+  box-shadow: inset 0 -0.6cqw 0 rgba(0, 0, 0, 0.18);
+}
+
+.bg-letters::after {
+  content: '';
+  position: absolute;
+  left: 0.6cqw;
+  right: 0.6cqw;
+  bottom: -1.5cqw;
+  height: 0;
+  border-bottom: 0.5cqw dashed rgba(150, 100, 55, 0.4);
+}
+
+.bg-letter {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  height: 10.5cqw;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 8cqw;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0.4cqw 0 rgba(90, 0, 40, 0.45);
+}
+
+/* a lit letter: a gold foil seal stamped behind it */
+.bg-letter::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 11cqw;
+  height: 11cqw;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, #fffbe0 0 10%, transparent 30%),
+    radial-gradient(circle at 50% 50%, #ffd955, #f0a300 70%, #c77800);
+  box-shadow:
+    0 0 0 0.5cqw rgba(255, 250, 220, 0.85),
+    0 0 3.5cqw rgba(255, 210, 80, 0.9);
+  opacity: 0;
+  transform: scale(0.3);
+}
+
+.bg-letter.on {
+  color: #4a1800;
+  text-shadow: 0 0.3cqw 0 rgba(255, 240, 180, 0.6);
+  animation: bg-pop 0.5s var(--spring, cubic-bezier(0.34, 1.56, 0.64, 1)) backwards;
+}
+
+.bg-letter.on::before {
+  opacity: 1;
+  transform: scale(1);
+  animation: bg-seal 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+/* the numbers: printed rules between paper cells */
+.bg-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 0.6cqw;
+  aspect-ratio: 1;
+  padding: 0.6cqw;
+  border-radius: 1.8cqw;
+  background: var(--bg-rule, #d7bfa0);
+  box-shadow: 0 0 0 0.45cqw rgba(160, 112, 62, 0.3);
+}
+
+.bg-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 1cqw;
+  background: linear-gradient(170deg, #fffbf1, #fbf1dc);
+  color: var(--bg-ink, #2a1236);
+  font: inherit;
+  font-size: 8.8cqw;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.15s ease;
+}
+
+.bg-cell:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.bg-num {
+  position: relative;
+  z-index: 1;
+}
+
+/* setup: empty cells wait for a number */
+.bg-cell.empty {
+  background: linear-gradient(170deg, #f7ead0, #f1e0c0);
+}
+
+.bg-board.arranging .bg-cell.empty.tap::after {
+  content: '+';
+  color: rgba(160, 100, 60, 0.45);
+  font-size: 0.75em;
+}
+
+.bg-board.arranging .bg-num {
+  animation: bg-pop 0.3s var(--spring, cubic-bezier(0.34, 1.56, 0.64, 1)) backwards;
+}
+
+.bg-ghost {
+  position: absolute;
+  color: rgba(42, 18, 54, 0.3);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+@media (hover: hover) {
+  .bg-cell.empty.tap:hover .bg-ghost {
+    opacity: 1;
+  }
+
+  .bg-cell.empty.tap:hover::after {
+    opacity: 0;
+  }
+
+  .bg-board.my-turn .bg-cell.tap:hover {
+    background: #fff;
+  }
+}
+
+.bg-cell.tap {
+  cursor: pointer;
+}
+
+.bg-cell.tap:active {
+  transform: scale(0.9);
+}
+
+/* dabber ink on a called number: a translucent blot, the number still reads through */
+.bg-cell.hit {
+  color: #3c0a24;
+}
+
+.bg-stamp {
+  position: absolute;
+  inset: 6%;
+  z-index: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(var(--bg-dab, 226, 36, 111), 0.34) 0 52%, rgba(var(--bg-dab, 226, 36, 111), 0.5) 65%, rgba(var(--bg-dab, 226, 36, 111), 0.2) 69%, transparent 71%),
+    radial-gradient(circle at 57% 43%, rgba(var(--bg-dab, 226, 36, 111), 0.16) 0 60%, transparent 62%);
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+
+.bg-cell.fresh .bg-stamp {
+  animation: bg-stamp 0.42s cubic-bezier(0.3, 1.4, 0.6, 1) 0.5s backwards;
+}
+
+/* a splash ring as the fresh one lands */
+.bg-cell.fresh::after {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.8cqw rgba(var(--bg-dab, 226, 36, 111), 0.55);
+  opacity: 0;
+  pointer-events: none;
+  animation: bg-ripple 0.7s ease-out 0.55s;
+}
+
+/* my call: a gold glow round the ticket, the numbers I can call ripple in a slow wave */
+.bg-ticket::after {
+  content: '';
+  position: absolute;
+  inset: -1.4cqw;
+  border-radius: 4.4cqw;
+  box-shadow:
+    0 0 0 0.9cqw var(--bg-gold, #ffc83d),
+    0 0 7cqw rgba(255, 200, 61, 0.75);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.bg-board.my-turn .bg-ticket::after {
+  opacity: 1;
+  animation: bg-halo 1s ease-in-out infinite alternate;
+}
+
+.bg-board.my-turn .bg-cell.tap {
+  background: linear-gradient(170deg, #fffdf6, #fff6e2);
+  box-shadow: inset 0 0 0 0.5cqw rgba(211, 23, 107, 0.35);
+  animation: bg-wave 1.8s ease-in-out infinite;
+  animation-delay: calc(var(--k) * 0.09s);
+}
+
+/* a finished line: a highlighter stroke through it, numbers still readable */
+.bg-strike {
+  position: absolute;
+  z-index: 3;
+  height: 8.5cqw;
+  margin-top: -4.25cqw;
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.bg-strike > i {
+  display: block;
+  height: 100%;
+  border-radius: 4.5cqw 3cqw 4.5cqw 3cqw;
+  background: linear-gradient(180deg, rgba(255, 222, 40, 0.5), rgba(255, 200, 0, 0.62) 50%, rgba(255, 222, 40, 0.5));
+  mix-blend-mode: multiply;
+  transform-origin: 0 50%;
+  animation: bg-draw 0.55s cubic-bezier(0.6, 0, 0.3, 1) 0.75s backwards;
+}
+
+.bg-board.glow .bg-strike > i {
+  background: linear-gradient(180deg, rgba(255, 190, 0, 0.62), rgba(255, 160, 0, 0.75) 50%, rgba(255, 190, 0, 0.62));
+  animation:
+    bg-draw 0.55s cubic-bezier(0.6, 0, 0.3, 1) 0.4s backwards,
+    bg-shine 0.9s ease-in-out 1s infinite alternate;
+}
+
+.bg-board.glow .bg-ticket {
+  box-shadow:
+    0 0 0 0.9cqw var(--bg-gold, #ffc83d),
+    0 0 8cqw rgba(255, 200, 61, 0.7),
+    0 1.4cqw 0 #b4935f,
+    0 5cqw 9cqw rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- the caller's stand beside the ticket ---------- */
+
+.bg-side {
+  position: relative;
+  display: flex;
+  flex: 0 0 var(--bg-side, 140px);
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: var(--bg-side, 140px);
+  max-height: 100%;
+  padding: 9px 7px;
+  border-radius: 18px;
+  background:
+    radial-gradient(90% 50% at 50% 0%, rgba(255, 200, 120, 0.16), transparent 70%),
+    linear-gradient(170deg, rgba(74, 20, 58, 0.94), rgba(30, 6, 26, 0.96));
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 200, 61, 0.38),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.3),
+    0 12px 24px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  text-align: center;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.bg-side::-webkit-scrollbar {
+  display: none;
+}
+
+/* my call or my arranging: a gold rim that breathes */
+.bg-side::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 2.5px var(--bg-gold, #ffc83d),
+    0 0 22px rgba(255, 200, 61, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bg-side.mine::after {
+  opacity: 1;
+  animation: bg-halo 1s ease-in-out infinite alternate;
+}
+
+.bg-side-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.bg-side-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.bg-side-title.big {
+  color: var(--bg-gold, #ffc83d);
+  font-size: 18px;
+  font-weight: 900;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+  animation: bg-pop 0.4s var(--spring, cubic-bezier(0.34, 1.56, 0.64, 1)) backwards;
+}
+
+.bg-side-hint {
+  color: #ffe7a3;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.bg-ring {
+  --rc: #ff6fa8;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: conic-gradient(var(--rc) calc(var(--p) * 360deg), rgba(255, 255, 255, 0.12) 0);
+}
+
+.bg-ring.mine {
+  --rc: var(--bg-gold, #ffc83d);
+}
+
+.bg-ring b {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  background: #2a0820;
+  font-size: 16px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-ring.low {
+  --rc: #ff5252;
+}
+
+.bg-ring.low.mine {
+  animation: bg-beat 0.5s ease-in-out infinite alternate;
+}
+
+.bg-next,
+.bg-last {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.bg-next small,
+.bg-last small,
+.bg-count,
+.bg-wait,
+.bg-by {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.bg-by {
+  max-width: 100%;
+  overflow: hidden;
+  color: #fff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bg-wait {
+  color: #ffd9e8;
+}
+
+.bg-ball-slot {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+  border: 0;
+}
+
+.bg-done-tick {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #7ef2b0, #1fae63);
+  color: #04301a;
+  font-size: 26px;
+  animation: bg-pop 0.4s var(--spring, cubic-bezier(0.34, 1.56, 0.64, 1)) backwards;
+}
+
+/* a bingo ball: glossy coloured shell, a white label with the number */
+.bg-ballx {
+  --d: 40px;
+  position: relative;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.8) 0 6%, rgba(255, 255, 255, 0) 20%),
+    radial-gradient(circle at 50% 58%, transparent 50%, rgba(0, 0, 0, 0.32) 100%),
+    var(--bh, #e2246f);
+  box-shadow:
+    inset 0 -0.08em 0.2em rgba(0, 0, 0, 0.3),
+    0 calc(var(--d) * 0.08) calc(var(--d) * 0.2) rgba(0, 0, 0, 0.45);
+}
+
+.bg-ballx b {
+  display: grid;
+  place-items: center;
+  width: 62%;
+  height: 62%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 32%, #fff 0 45%, #efe8dc);
+  box-shadow:
+    inset 0 -1px 2px rgba(0, 0, 0, 0.18),
+    0 0 0 1px rgba(0, 0, 0, 0.12);
+  color: #1d1030;
+  font-size: calc(var(--d) * 0.33);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-ballx.sm {
+  --d: 26px;
+}
+
+.bg-ballx.sm b {
+  width: 76%;
+  height: 76%;
+  font-size: 12px;
+}
+
+.bg-ballx.lg {
+  --d: 56px;
+}
+
+.bg-ballx.pop {
+  animation: bg-pop 0.4s var(--spring, cubic-bezier(0.34, 1.56, 0.64, 1)) backwards;
+}
+
+.bg-ballx.roll {
+  animation: bg-roll 0.55s cubic-bezier(0.3, 1.3, 0.6, 1) 0.6s backwards;
+}
+
+/* recent calls: a short row of small balls, older ones fading */
+.bg-recent {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.bg-recent-ball {
+  display: grid;
+  opacity: calc(1 - var(--i) * 0.1);
+}
+
+/* a thin bar for how much of the 25 is done */
+.bg-tally {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 100%;
+  margin-top: auto;
+}
+
+.bg-tally-bar {
+  display: block;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.bg-tally-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #ff6fa8, #ffc83d);
+  transform-origin: 0 50%;
+  transition: transform 0.5s ease;
+}
+
+.bg-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.bg-btn {
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.bg-btn.full {
+  animation: bg-beat 0.8s ease-in-out infinite alternate;
+}
+
+/* short phones: fewer recent balls, a smaller next ball */
+@media (max-height: 400px) {
+  .bg-recent-ball:nth-child(n + 4) {
+    display: none;
+  }
+
+  .bg-ballx.lg {
+    --d: 50px;
+  }
+
+  .bg-side .bg-ready-count {
+    display: none;
+  }
+}
+
+@keyframes bg-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes bg-seal {
+  0% { transform: scale(2.2) rotate(-40deg); opacity: 0; }
+  60% { transform: scale(0.9) rotate(6deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes bg-stamp {
+  0% { transform: rotate(-12deg) scale(1.9); opacity: 0; }
+  60% { transform: rotate(-12deg) scale(0.9); opacity: 1; }
+  100% { transform: rotate(-12deg) scale(1); }
+}
+
+@keyframes bg-ripple {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+@keyframes bg-draw {
+  from { transform: scaleX(0); }
+}
+
+@keyframes bg-shine {
+  to { opacity: 0.6; }
+}
+
+@keyframes bg-halo {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+@keyframes bg-wave {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.95); }
+}
+
+@keyframes bg-roll {
+  from { transform: translateY(-26px) rotate(-200deg) scale(0.6); opacity: 0; }
+}
+
+@keyframes bg-beat {
+  to { transform: scale(1.07); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-table *,
+  .bg-table *::before,
+  .bg-table *::after,
+  .bg-board *,
+  .bg-board *::before,
+  .bg-board *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

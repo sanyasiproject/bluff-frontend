@@ -1,0 +1,232 @@
+/* ---------- Tapu around the board: the two-step track on the mover's card, seat rows, the end recap, the rules pictures ---------- */
+
+/* the goti on colour chips */
+.tp-goti.chip {
+  position: relative;
+  inset: auto;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  animation: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1.5px 0 color-mix(in srgb, var(--pc) 45%, #000);
+}
+
+/* 👣 Step › 🌊 Sink */
+.tp-track {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.tp-track b {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.tp-track i {
+  font-style: normal;
+  font-size: 12px;
+}
+
+.tp-track b.on {
+  background: var(--pc);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 0 12px color-mix(in srgb, var(--pc) 70%, transparent);
+  color: #0d1c26;
+}
+
+.tp-track.mine b.on {
+  animation: tp-nudge 1.2s ease-in-out infinite;
+}
+
+.tp-track b.done {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+@keyframes tp-nudge {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+.tp-row {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.tp-row.warn {
+  color: #ffb4a8;
+}
+
+/* nearly trapped: the card's number turns red */
+.pr-seat.tp-danger .pr-num {
+  color: #ff8a80;
+}
+
+.tp-info {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+/* the end recap: the island as it ended beside the game in numbers */
+.tp-recap {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 12px;
+  align-items: center;
+  margin: 2px 0 10px;
+  padding: 8px;
+  border-radius: 16px;
+  background: rgba(10, 50, 70, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(140, 230, 255, 0.2);
+}
+
+.tp-recap-map {
+  width: 92px;
+}
+
+.tp-recap-stats {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tp-recap-stats li {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  padding: 4px 2px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.tp-recap-stats b {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.tp-recap-stats small {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.tp-recap-line {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
+/* rules sheet: four little islands, one per rule */
+.tp-rules-pics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+
+.tp-rule-pic {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  text-align: center;
+}
+
+.tp-rule-pic > div {
+  width: 84px;
+}
+
+.tp-rule-pic figcaption {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.tp-rule-pic figcaption small {
+  display: block;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.tp-rules-sec h4 {
+  margin: 12px 0 4px;
+}
+
+.tp-rules-sec p {
+  margin: 2px 0;
+}
+
+/* mini islands sit still */
+.tp-sea.mini *,
+.tp-sea.mini *::before,
+.tp-sea.mini *::after {
+  animation: none !important;
+}
+
+.tp-sea.mini .tp-badge {
+  min-width: 14px;
+  height: 14px;
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.tp-sea.mini .tp-pips i {
+  width: 5px;
+  height: 5px;
+}
+
+.tp-sea.mini .tp-cell.step::after {
+  box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 1.5px #69f0ae;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-table .tp-room::before,
+  .tp-deep,
+  .tp-shoal::after,
+  .tp-cell.step::after,
+  .tp-foot,
+  .tp-sea.mode-sink::after,
+  .tp-goti,
+  .tp-piece.active .tp-goti,
+  .tp-halo,
+  .tp-badge,
+  .tp-trail-line,
+  .tp-ghost.last::after,
+  .tp-rays,
+  .tp-crown,
+  .tp-track b {
+    animation: none !important;
+  }
+
+  .tp-sinkfx,
+  .tp-gone,
+  .tp-sea.won::after {
+    display: none;
+  }
+
+  .tp-piece,
+  .tp-stage::before,
+  .tp-land {
+    transition: none;
+  }
+}

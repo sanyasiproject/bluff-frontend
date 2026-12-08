@@ -39,6 +39,11 @@ const GAME_DESC: Partial<Record<GameKind, string>> = {
   sikka: 'Drop coins in turns; line them up to win',
   goti: 'Jump over gotis to take them; crown your kings',
   kanche: 'Drop a marble, tilt the tray; lock groups of your colour',
+  bingo: 'Arrange 1 to 25, call numbers; 5 lines is BINGO',
+  nava: 'Place and slide gotis; three in a line takes one',
+  rasta: 'Step or build a wall; first across wins',
+  ank: 'Same six numbers for all; get closest to the target',
+  tapu: 'Step, then sink a tile; last one who can move wins',
   uttt: 'Nine tic-tac-toe boards; your move picks their board',
   wordhunt: 'Same letters for all; trace words, unique ones score double',
 };

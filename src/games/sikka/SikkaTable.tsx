@@ -12,7 +12,7 @@ import { confettiAt } from '../../lib/motion';
 import { sfx } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
 import { useTimeouts } from '../../lib/useTimeouts';
-import { PARTY_COLORS, type SikkaView } from '../../types';
+import { PARTY_COLORS, sikkaDropRow, type SikkaView } from '../../types';
 import type { TableProps } from '../registry';
 import { useOverReady, usePartyBase, useSeatOrder } from '../turnkit/base';
 import { colorName } from '../turnkit/ColorMark';
@@ -20,7 +20,8 @@ import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
 import { wasBlock, winningCols } from './lib';
-import { SikkaBoard, sikkaRatio } from './SikkaBoard';
+import { SikkaBoard, sikkaFallMs, sikkaRatio } from './SikkaBoard';
+import { SikkaRecap } from './SikkaRecap';
 import { sikkaSfx } from './sounds';
 
 export function SikkaTable(props: TableProps) {
@@ -59,7 +60,7 @@ function SikkaInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps
     const last = sv.last;
     if (!last || last.seq === lastSeq.current) return;
     lastSeq.current = last.seq;
-    const fallMs = 260 + 140 * Math.sqrt(last.row + 1);
+    const fallMs = sikkaFallMs(last.row);
     sikkaSfx.fall(last.row + 1);
     tm.later(() => sikkaSfx.land(), fallMs * 0.6);
     const mine = last.playerId === view.meId || partnerOf(view.meId) === last.playerId;
@@ -67,7 +68,8 @@ function SikkaInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps
       const iWon = sv.winners.includes(view.meId);
       tm.later(() => sikkaSfx.win(), fallMs);
       tm.later(() => confettiAt(boardRef.current?.querySelector('.sk-coin.fresh') ?? boardRef.current, { count: 60, spread: 1 }), fallMs + 300);
-      show({ text: iWon ? `You line up ${sv.win.length}!` : `${together(sv.winners)} line up ${sv.win.length}!`, tone: iWon ? 'gold' : 'info' }, fallMs + 200);
+      const them = sv.winners.length > 1 ? `${together(sv.winners)} line up` : `${together(sv.winners)} lines up`;
+      show({ text: iWon ? `You line up ${sv.win.length}!` : `${them} ${sv.win.length}!`, tone: iWon ? 'gold' : 'info' }, fallMs + 200);
       navigator.vibrate?.([30, 40, 30]);
       return;
     }
@@ -107,8 +109,15 @@ function SikkaInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps
   };
 
   const myPartner = me ? partnerOf(view.meId) : null;
+  // on my turn: the holes where a rival lines up next drop, ringed orange
+  const threats = myTurn
+    ? [...new Set(sv.colors)]
+        .filter((c) => c !== colorIdx(view.meId))
+        .flatMap((c) => winningCols(sv.cells, sv.cols, sv.rows, sv.line, c))
+        .map((c) => sikkaDropRow(sv.cells, sv.cols, sv.rows, c) * sv.cols + c)
+    : [];
   let status = '';
-  if (playing && sv.turnId) status = myTurn ? 'Your turn: drop a coin' : sv.turnId === myPartner ? `${name(sv.turnId)}'s turn (your team)` : `${name(sv.turnId)}'s turn`;
+  if (playing && sv.turnId) status = myTurn ? (threats.length ? 'Your turn: block the orange ring' : 'Your turn: drop a coin') : sv.turnId === myPartner ? `${name(sv.turnId)}'s turn (your team)` : `${name(sv.turnId)}'s turn`;
   const infoMine = me && (
     <div className="sk-info">
       <p className="tinfo-counts">
@@ -124,6 +133,14 @@ function SikkaInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps
   const placeOf = (id: string) => sv.places[id] ?? (winners.includes(id) ? 1 : 2);
   const ratio = sikkaRatio(sv.cols, sv.rows);
   const mineIdx = colorIdx(view.meId);
+  // the longest line as lit coins out of the line length
+  const pips = (id: string) => (
+    <span className={cx('sk-pips', best(id) >= sv.line - 1 && 'near')} role="img" aria-label={`Longest line ${best(id)} of ${sv.line}`}>
+      {Array.from({ length: sv.line }, (_, k) => (
+        <i key={k} className={k < best(id) ? 'on' : undefined} />
+      ))}
+    </span>
+  );
   const coinIcon = (id: string) => <i className="sk-chip-coin" style={{ ['--c' as string]: colorOf(id) } as CSSProperties} />;
 
   return (
@@ -144,6 +161,7 @@ function SikkaInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps
               win={sv.win}
               live={myTurn && !busy}
               myColor={mineIdx}
+              threats={[...new Set(threats)]}
               onDrop={(c) => void drop(c)}
               onFull={onFull}
             />
@@ -170,7 +188,8 @@ function SikkaInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps
                 onTap={pl && pl.id !== view.meId ? () => base.setTarget(pl.id) : undefined}
                 big={best(id)}
                 bigKey={best(id)}
-                label="longest line"
+                label={pips(id)}
+                skin="sk-seat"
                 turnText="Thinking"
                 chip
                 icon={coinIcon(id)}
@@ -205,7 +224,9 @@ function SikkaInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps
               colorOf={colorOf}
               line={(id) => (sv.draw ? 'draw' : winners.includes(id) && sv.win ? `${sv.win.length} in a row` : `longest line ${best(id)}`)}
               onNext={() => base.setOverSeen(true)}
-            />
+            >
+              <SikkaRecap sv={sv} names={together} />
+            </PartyOver>
           )
         }
       />

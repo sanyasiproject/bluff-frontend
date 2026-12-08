@@ -1,8 +1,9 @@
-// Kanche Jhatka table pieces: the round header, tilt arrows, gift chips, flying points and the seat rows
+// Kanche Jhatka table pieces: the round meter, tilt handles with their Tilt button, gift chips, flying points, the seat rows and the game-over recap
 import type { CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
 import { KANCHE_DIRS, KANCHE_GREY, type KancheDir, type KancheView } from '../../types';
-import { DIR_ARROW, kancheColourName, kancheHex, KANCHE_SYMBOLS } from './lib';
+import { KancheTray } from './KancheTray';
+import { DIR_ARROW, kancheColourName, kancheHex, KANCHE_SYMBOLS, lockedOf } from './lib';
 
 /** a small marble with its colour-blind mark, for chips and banners */
 export function MiniMarble({ colour }: { colour: number }) {
@@ -13,32 +14,49 @@ export function MiniMarble({ colour }: { colour: number }) {
   );
 }
 
-/** "Chakkar 3/14", gold "Aakhri Chakkar" in the last round */
-export function RoundPill({ round, supply }: { round: number; supply: number }) {
+/** "Chakkar 3/14" with a bead per round, gold "Aakhri Chakkar" in the last round */
+export function RoundMeter({ round, supply }: { round: number; supply: number }) {
   const last = round >= supply;
   return (
-    <span key={last ? 'last' : 'round'} className={cx('kc-round', last && 'last')} role="status">
-      {last ? 'Aakhri Chakkar' : `Chakkar ${round}/${supply}`}
-    </span>
+    <div key={last ? 'last' : 'round'} className={cx('kc-round', last && 'last')} role="status">
+      <span>{last ? 'Aakhri Chakkar' : `Chakkar ${round}/${supply}`}</span>
+      <i className="kc-pips" aria-hidden>
+        {Array.from({ length: supply }, (_, k) => (
+          <i key={k} className={cx(k < round - 1 && 'done', k === round - 1 && 'now')} />
+        ))}
+      </i>
+    </div>
   );
 }
 
 const ARROW_NAME: Record<KancheDir, string> = { up: 'Tilt up', down: 'Tilt down', left: 'Tilt left', right: 'Tilt right' };
 
-/** the 4 tilt buttons outside the tray edges: tap picks (preview), tap again tilts */
-export function TiltArrows({ pick, live, onTap }: { pick: KancheDir | null; live: boolean; onTap: (dir: KancheDir) => void }) {
+/** the 4 tilt handles on the tray's sides: a tap shows the tilt, and that handle turns into a big Tilt button (red when it gifts) */
+export function TiltHandles({ pick, live, gift, onTap }: { pick: KancheDir | null; live: boolean; gift: boolean; onTap: (dir: KancheDir) => void }) {
   return (
     <>
-      {KANCHE_DIRS.map((d) => (
-        <button key={d} className={cx('kc-arrow', `at-${d}`, pick === d && 'picked', live && 'live')} disabled={!live} aria-label={pick === d ? `${ARROW_NAME[d]} now` : ARROW_NAME[d]} onClick={() => onTap(d)}>
-          {pick === d ? '✓' : DIR_ARROW[d]}
-        </button>
-      ))}
+      {KANCHE_DIRS.map((d) =>
+        pick === d ? (
+          <button key={d} className={cx('kc-go', `at-${d}`, gift && 'gift')} aria-label={`${ARROW_NAME[d]} now`} onClick={() => onTap(d)}>
+            <b className="kc-go-tick" aria-hidden>
+              {gift ? '🎁' : '✓'}
+            </b>
+            <span>Tilt</span>
+            <i className="kc-go-dir" aria-hidden>
+              {DIR_ARROW[d]}
+            </i>
+          </button>
+        ) : (
+          <button key={d} className={cx('kc-arrow', `at-${d}`, live && 'live', live && pick && 'other')} disabled={!live} aria-label={ARROW_NAME[d]} onClick={() => onTap(d)}>
+            {DIR_ARROW[d]}
+          </button>
+        ),
+      )}
     </>
   );
 }
 
-/** red chips: this tilt would lock someone else's marbles */
+/** chips over the tray's top right: LOCK +n (mine), GIFT +n Colour (someone else's) */
 export function GiftChips({ byColour, mine }: { byColour: Record<number, number>; mine: number }) {
   const gifts = Object.entries(byColour)
     .map(([c, n]) => [Number(c), n] as const)
@@ -47,9 +65,10 @@ export function GiftChips({ byColour, mine }: { byColour: Record<number, number>
   if (!gifts.length && !own) return null;
   return (
     <div className="kc-chips" role="status">
-      {own > 0 && <span className="kc-chip good">{`LOCK +${own}`}</span>}
+      {own > 0 && <span className="kc-chip good">{`🔒 LOCK +${own}`}</span>}
       {gifts.map(([c, n]) => (
-        <span key={c} className="kc-chip gift" style={{ ['--c' as string]: kancheHex(c) } as CSSProperties}>
+        <span key={c} className="kc-chip gift">
+          <MiniMarble colour={c} />
           {`GIFT +${n} ${kancheColourName(c)}`}
         </span>
       ))}
@@ -94,5 +113,51 @@ export function SeatRows({ kv, id }: { kv: KancheView; id: string }) {
         </span>
       )}
     </span>
+  );
+}
+
+/** game over: the Kancha King, the final tray (locked groups bright) and each player's self / gifted / biggest group */
+export function KancheRecap({ kv, ranking, name, king }: { kv: KancheView; ranking: string[]; name: (id: string) => string; king: string | null }) {
+  const colour = (id: string) => (kv.gone.includes(id) ? KANCHE_GREY : Math.max(0, kv.seats.indexOf(id)));
+  return (
+    <div className="kc-recap">
+      {king && (
+        <p className="kc-king">
+          <MiniMarble colour={colour(king)} />
+          <span>{`👑 Kancha King: ${name(king)}`}</span>
+        </p>
+      )}
+      <div className="kc-recap-body">
+        <div className="kc-recap-tray">
+          <KancheTray
+            mini
+            size={kv.size}
+            cells={kv.cells}
+            locked={lockedOf(kv.size * kv.size, kv.locked)}
+            khatra={new Set()}
+            placed={null}
+            edges={new Set()}
+            roll={null}
+            ghost={null}
+            lean={null}
+            over
+            canSwipe={false}
+            onTapCell={() => undefined}
+            onLean={() => undefined}
+            onSwipe={() => undefined}
+          />
+        </div>
+        <ul className="kc-recap-rows">
+          {ranking.map((id) => (
+            <li key={id}>
+              <MiniMarble colour={colour(id)} />
+              <b data-no-translate>{name(id)}</b>
+              <strong>{`🔒 ${kv.score[id] ?? 0}`}</strong>
+              <small>{`${kv.selfLocked[id] ?? 0} self · ${kv.gifted[id] ?? 0} gifted · biggest ${kv.biggest[id] ?? 0}`}</small>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }

@@ -1,0 +1,144 @@
+/* ---------- Navakankari around the board: rosewood seat cards with gotis-in-hand trays and taken piles, Resign, the quiet-moves chip ---------- */
+
+@media (orientation: landscape) {
+  /* seat cards in dark rosewood with a brass edge, lit in the seat's colour */
+  .nv-table .pr-seat.nv-seat {
+    background:
+      radial-gradient(90% 70% at 15% 0%, color-mix(in srgb, var(--pc) 22%, transparent), transparent 70%),
+      repeating-linear-gradient(92deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 8px),
+      linear-gradient(160deg, #3b1a10 0%, #1f0c07 100%);
+    box-shadow:
+      inset 0 0 0 1.5px rgba(217, 174, 85, 0.55),
+      inset 0 -3px 0 rgba(217, 174, 85, 0.3),
+      0 10px 22px rgba(0, 0, 0, 0.6);
+  }
+
+  .nv-table .pr-seat.nv-seat.turn {
+    box-shadow:
+      inset 0 0 0 2.5px var(--nv-gold),
+      0 0 0 3px rgba(255, 213, 79, 0.3),
+      0 0 26px 6px rgba(255, 196, 80, 0.4),
+      0 10px 22px rgba(0, 0, 0, 0.6);
+  }
+
+  .nv-table .pr-seat.nv-seat .pr-label {
+    color: #e8c98a;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  .nv-taking .pr-seat.nv-seat.turn .pr-pill {
+    background: linear-gradient(180deg, #ff8a80, #e53935);
+    color: #fff;
+  }
+
+  .nv-seat-extra {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  .nv-hand-row,
+  .nv-took {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px 6px;
+  }
+
+  .nv-hand-row small,
+  .nv-took small {
+    font-size: 12px;
+    opacity: 0.9;
+  }
+
+  /* the carved tray: 9 slots, gotis still to place sit in them */
+  .nv-tray {
+    display: grid;
+    grid-template-columns: repeat(5, 15px);
+    gap: 2px;
+    padding: 3px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #1a0904, #3a1a0c);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 214, 150, 0.2);
+  }
+
+  .nv-slot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #0d0402 0 50%, #2d1408 100%);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+  }
+
+  .nv-slot.full {
+    background: none;
+    box-shadow: none;
+  }
+
+  /* the rival gotis I took, in a little overlapping pile */
+  .nv-taken-row {
+    display: flex;
+    padding-left: 4px;
+  }
+
+  .nv-taken-coin {
+    width: 14px;
+    height: 14px;
+    margin-left: -4px;
+  }
+
+  .nv-fly-pill {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: rgba(64, 196, 255, 0.18);
+    color: #b3e5fc;
+    border: 1px solid rgba(64, 196, 255, 0.55);
+  }
+
+  /* Resign by the board, bottom right, in brass and rosewood */
+  .nv-tools {
+    position: absolute;
+    right: calc(env(safe-area-inset-right) + 10px);
+    bottom: max(10px, env(safe-area-inset-bottom));
+    z-index: 6;
+  }
+
+  .nv-tools-btn {
+    min-height: 40px;
+    padding: 0 14px;
+    background: linear-gradient(180deg, #3b1a10, #1f0c07);
+    border: 1px solid rgba(217, 174, 85, 0.55);
+    color: #ffe9c4;
+  }
+
+  /* the quiet-moves count when a draw is near, top left under the bar */
+  .nv-quiet {
+    position: absolute;
+    left: calc(var(--pr-safe, 8px) + 4px);
+    top: calc(var(--pr-top, 48px) + 6px);
+    z-index: 5;
+    display: grid;
+    margin: 0;
+    padding: 5px 12px;
+    border-radius: 12px;
+    background: rgba(40, 18, 6, 0.9);
+    border: 1px solid rgba(255, 183, 77, 0.7);
+    color: #ffcc80;
+    line-height: 1.15;
+    pointer-events: none;
+  }
+
+  .nv-quiet b {
+    font-size: 14px;
+  }
+
+  .nv-quiet small {
+    font-size: 12px;
+    opacity: 0.9;
+  }
+}

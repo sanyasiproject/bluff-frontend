@@ -106,6 +106,11 @@ export function GameStats({ stats }: { stats: LifetimeStats }) {
             )}
             {g.kind === 'goti' && t && <span className="gs-extra">{`🏁 ${t.captures ?? 0} captures · 👑 ${t.kings ?? 0} kings`}</span>}
             {g.kind === 'kanche' && t && <span className="gs-extra">{`🔮 ${t.locked ?? 0} locked · 🎁 ${t.gifts ?? 0} gifts`}</span>}
+            {g.kind === 'bingo' && t && <span className="gs-extra">{`➖ ${t.lines ?? 0} lines · 📣 ${t.calls ?? 0} calls`}</span>}
+            {g.kind === 'nava' && t && <span className="gs-extra">{`⭕ ${t.mills ?? 0} lines of three · 🎯 ${t.taken ?? 0} gotis taken`}</span>}
+            {g.kind === 'rasta' && t && <span className="gs-extra">{`🧱 ${t.walls ?? 0} walls · 🦘 ${t.jumps ?? 0} jumps`}</span>}
+            {g.kind === 'ank' && t && <span className="gs-extra">{`🎯 ${t.exacts ?? 0} exact · ⭐ ${t.bestScore ?? 0} best score`}</span>}
+            {g.kind === 'tapu' && t && <span className="gs-extra">{`🌊 ${t.tiles ?? 0} tiles sunk · 🪤 ${t.trapped ?? 0} trapped`}</span>}
             {g.kind === 'uttt' && t && (
               <span className="gs-extra">
                 ❌ {t.boardsWon ?? 0} small boards won

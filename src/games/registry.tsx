@@ -21,6 +21,11 @@ import { SnakesRules } from './snakes/SnakesRules';
 import { SpikesRules } from './spikes/SpikesRules';
 import { UtttRules } from './uttt/UtttRules';
 import { WordHuntRules } from './wordhunt/WordHuntRules';
+import { BingoRules } from './bingo/BingoRules';
+import { NavaRules } from './nava/NavaRules';
+import { RastaRules } from './rasta/RastaRules';
+import { AnkRules } from './ank/AnkRules';
+import { TapuRules } from './tapu/TapuRules';
 import { LOADED, loadTable } from './tableLoaders';
 
 export interface TableProps {
@@ -59,6 +64,11 @@ export const PLUGGED: Record<PluggedKind, PluggedEntry> = {
   sikka: { Table: lazyTable('sikka'), Rules: SikkaRules },
   goti: { Table: lazyTable('goti'), Rules: GotiRules },
   kanche: { Table: lazyTable('kanche'), Rules: KancheRules },
+  bingo: { Table: lazyTable('bingo'), Rules: BingoRules },
+  nava: { Table: lazyTable('nava'), Rules: NavaRules },
+  rasta: { Table: lazyTable('rasta'), Rules: RastaRules },
+  ank: { Table: lazyTable('ank'), Rules: AnkRules },
+  tapu: { Table: lazyTable('tapu'), Rules: TapuRules },
 };
 
 /** App: the table of whichever registry game the room is playing */

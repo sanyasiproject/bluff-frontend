@@ -1,0 +1,278 @@
+/* ---------- Bingo moments: the called ball over the ticket, the BINGO! stamp, the game over cards ---------- */
+
+/* both sit over the ticket's centre (the stand takes the right side of the stage) */
+.bg-flash,
+.bg-burst {
+  position: absolute;
+  left: calc(50% - (var(--bg-side, 0px) + 14px) / 2);
+  top: 50%;
+  z-index: 8;
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+.bg-flash {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  animation: bg-flash 1.35s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/* a dark pool behind the ball so it reads on the paper */
+.bg-flash::before {
+  content: '';
+  position: absolute;
+  inset: -45% -60%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(30, 4, 22, 0.62), transparent);
+}
+
+.bg-flash .bg-ballx {
+  --d: calc(var(--bg-w, 260px) * 0.4);
+  animation: bg-spin-in 0.5s cubic-bezier(0.25, 1.3, 0.5, 1) both;
+}
+
+.bg-flash-who {
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: rgba(20, 4, 16, 0.85);
+  box-shadow: 0 0 0 1.5px rgba(255, 200, 61, 0.5);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.bg-flash.mine .bg-flash-who {
+  background: linear-gradient(180deg, #ffd75e, #ffab1a);
+  color: #3a2400;
+}
+
+@keyframes bg-flash {
+  0% { transform: scale(0.3); opacity: 0; }
+  16% { transform: scale(1.06); opacity: 1; }
+  26% { transform: scale(1); }
+  68% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.4) translateY(18%); opacity: 0; }
+}
+
+@keyframes bg-spin-in {
+  from { transform: rotate(-220deg); }
+}
+
+/* BINGO! a rubber stamp slammed onto the ticket with rays turning behind */
+.bg-burst {
+  display: grid;
+  place-items: center;
+  width: var(--bg-w, 260px);
+  aspect-ratio: 1;
+}
+
+.bg-rays {
+  position: absolute;
+  inset: -25%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 214, 90, 0.4) 0 7deg, transparent 7deg 18deg);
+  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent 100%);
+  mask: radial-gradient(closest-side, #000 30%, transparent 100%);
+  animation:
+    bg-fade-in 0.4s ease-out both,
+    bg-spin 9s linear infinite;
+}
+
+.bg-burst-stamp {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 0.12em 0.32em 0.16em;
+  border-radius: 0.22em;
+  background: linear-gradient(180deg, #ef3b88, #b40f58);
+  box-shadow:
+    0 0 0 0.05em #fff4e0,
+    0 0 0 0.1em #c8125f,
+    0 0.12em 0.3em rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: calc(var(--bg-w, 260px) * 0.19);
+  rotate: -8deg;
+  animation: bg-slam 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.bg-burst-stamp b {
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0.06em 0 rgba(80, 0, 30, 0.55);
+}
+
+.bg-burst-stamp small {
+  font-size: max(13px, 0.22em);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.bg-burst.win .bg-burst-stamp {
+  background: linear-gradient(180deg, #ffe58a, #ffc21f 55%, #e89400);
+  box-shadow:
+    0 0 0 0.05em #fffbe8,
+    0 0 0 0.1em #e89400,
+    0 0 0.5em rgba(255, 200, 61, 0.8),
+    0 0.12em 0.3em rgba(0, 0, 0, 0.55);
+  color: #4a1a00;
+}
+
+.bg-burst.win .bg-burst-stamp b {
+  text-shadow: 0 0.05em 0 rgba(255, 255, 255, 0.6);
+}
+
+@keyframes bg-slam {
+  0% { transform: scale(2.6); opacity: 0; }
+  55% { transform: scale(0.92); opacity: 1; }
+  75% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+@keyframes bg-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bg-fade-in {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-flash {
+    display: none;
+  }
+}
+
+/* ---------- game over: a burgundy lacquer box, gold podium steps, everyone's tickets dealt out ---------- */
+
+main.bg-table .backdrop .modal.pt-over {
+  background:
+    radial-gradient(70% 60% at 30% 0%, rgba(255, 200, 120, 0.16), transparent 70%),
+    linear-gradient(170deg, #4a1230, #24061a);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 200, 61, 0.4),
+    0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.bg-table .modal.pt-over .lu-step-block {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lu-col) 88%, #fff), var(--lu-col) 40%, color-mix(in srgb, var(--lu-col) 70%, #000));
+}
+
+.bg-reveal-wrap {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  text-align: left;
+}
+
+.bg-reveal-title {
+  margin: 0;
+  color: #ffd9a0;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.bg-reveal {
+  display: flex;
+  gap: 10px;
+  max-width: 100%;
+  padding: 4px 2px 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  -webkit-mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+  mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+}
+
+.bg-reveal-card {
+  display: grid;
+  flex: 0 0 calc((100% - 10px) / 2.15);
+  gap: 5px;
+  min-width: 126px;
+  margin: 0;
+  padding: 6px 6px 8px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  scroll-snap-align: start;
+  animation: bg-deal 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+  animation-delay: calc(0.35s + var(--i) * 0.14s);
+}
+
+.bg-reveal-card.won {
+  background: linear-gradient(180deg, rgba(255, 200, 61, 0.22), rgba(0, 0, 0, 0.2));
+  box-shadow: inset 0 0 0 2px var(--bg-gold, #ffc83d);
+}
+
+.bg-reveal-card figcaption {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.bg-reveal-card figcaption b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bg-reveal-card.mine figcaption b {
+  color: var(--bg-gold, #ffc83d);
+}
+
+.bg-reveal-medal {
+  font-size: 14px;
+}
+
+.bg-reveal-card figcaption small {
+  flex: 0 0 auto;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.bg-reveal-card.won figcaption small {
+  color: var(--bg-gold, #ffc83d);
+}
+
+/* the small tickets: bigger numbers so they stay readable, lines drawn as they are dealt */
+.bg-board.small {
+  width: 100%;
+}
+
+.bg-board.small .bg-cell {
+  font-size: 9.6cqw;
+}
+
+.bg-board.small .bg-ticket {
+  box-shadow:
+    0 0.7cqw 0 #dcc49d,
+    0 1.4cqw 0 #b4935f;
+}
+
+.bg-board.small.glow .bg-ticket {
+  box-shadow: 0 0 0 1.2cqw var(--bg-gold, #ffc83d);
+}
+
+.bg-board.small.glow .bg-strike > i {
+  animation: bg-draw 0.55s cubic-bezier(0.6, 0, 0.3, 1) 0.9s backwards;
+}
+
+.bg-board.small .bg-strike > i {
+  animation-delay: 0.9s;
+}
+
+@keyframes bg-deal {
+  from { transform: translateY(24px) rotate(-6deg) scale(0.8); opacity: 0; }
+}

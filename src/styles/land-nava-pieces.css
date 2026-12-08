@@ -1,0 +1,286 @@
+/* ---------- Navakankari board items: lines of three, marks, targets, gotis, the phase medallion ---------- */
+
+@media (orientation: landscape) {
+  /* standing lines of three: a soft band in the owner's tone */
+  .nv-mill {
+    opacity: 0.3;
+  }
+
+  .nv-mill.s0 {
+    fill: #fff6dc;
+  }
+
+  .nv-mill.s1 {
+    fill: #1f0f07;
+  }
+
+  /* a line just made: a gold bar that sweeps along it */
+  .nv-millbar {
+    fill: var(--nv-gold);
+    opacity: 0.85;
+    filter: drop-shadow(0 0 0.12px #fff3b0) drop-shadow(0 0 0.25px rgba(255, 190, 40, 0.9));
+    transform-box: fill-box;
+  }
+
+  .nv-millbar.flat {
+    transform-origin: 0 50%;
+  }
+
+  .nv-millbar.up {
+    transform-origin: 50% 0;
+  }
+
+  /* the last slide's path and a picked goti's ways */
+  .nv-trail {
+    stroke: rgba(255, 215, 94, 0.9);
+    stroke-width: 0.07;
+    stroke-dasharray: 0.12 0.12;
+    stroke-linecap: round;
+  }
+
+  .nv-path {
+    stroke: var(--nv-go);
+    stroke-width: 0.06;
+    stroke-dasharray: 0.1 0.1;
+    stroke-linecap: round;
+    opacity: 0.95;
+  }
+
+  /* marks in a hole: where the last goti came from, where one was taken */
+  .nv-mark {
+    position: absolute;
+    width: 8%;
+    height: 8%;
+    translate: -50% -50%;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .nv-mark.from {
+    border: 2px dashed rgba(255, 215, 94, 0.9);
+  }
+
+  .nv-mark.gone::before,
+  .nv-mark.gone::after {
+    content: '';
+    position: absolute;
+    left: 10%;
+    top: 44%;
+    width: 80%;
+    height: 12%;
+    border-radius: 3px;
+    background: var(--nv-red);
+    box-shadow: 0 0 6px rgba(255, 60, 60, 0.8);
+    rotate: 45deg;
+  }
+
+  .nv-mark.gone::after {
+    rotate: -45deg;
+  }
+
+  /* where I can place or move: a glowing ring the size of a tap */
+  .nv-to {
+    position: absolute;
+    width: 10.5%;
+    height: 10.5%;
+    translate: -50% -50%;
+    border-radius: 50%;
+    border: 2.5px solid var(--nv-go);
+    background: radial-gradient(circle, rgba(105, 240, 174, 0.38) 0 30%, rgba(105, 240, 174, 0.1) 60%, transparent 72%);
+    box-shadow: 0 0 10px rgba(105, 240, 174, 0.7), inset 0 0 6px rgba(105, 240, 174, 0.5);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .nv-to.fly {
+    border-color: var(--nv-sky);
+    background: radial-gradient(circle, rgba(128, 216, 255, 0.4) 0 30%, rgba(128, 216, 255, 0.1) 60%, transparent 72%);
+    box-shadow: 0 0 10px rgba(128, 216, 255, 0.8), inset 0 0 6px rgba(128, 216, 255, 0.5);
+  }
+
+  /* a goti: 80% of a grid step, centred on its point; transform is free for motion */
+  .nv-piece {
+    position: absolute;
+    width: calc(100% / 7 * 0.8);
+    height: calc(100% / 7 * 0.8);
+    translate: -50% -50%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* one ring under each goti tells its state; the later rule wins */
+  .nv-piece::before {
+    content: '';
+    position: absolute;
+    inset: -11%;
+    border-radius: 50%;
+    border: 2.5px solid transparent;
+    opacity: 0;
+  }
+
+  .nv-piece.last::before {
+    border-color: rgba(255, 215, 94, 0.85);
+    border-width: 2px;
+    opacity: 1;
+  }
+
+  .nv-piece.lit::before {
+    border-color: var(--nv-gold);
+    border-width: 3px;
+    box-shadow: 0 0 12px rgba(255, 213, 79, 0.9);
+    opacity: 1;
+  }
+
+  .nv-piece.can::before {
+    border-color: var(--nv-go);
+    box-shadow: 0 0 10px rgba(105, 240, 174, 0.75);
+    opacity: 1;
+  }
+
+  .nv-piece.can.dim::before {
+    opacity: 0.45;
+    box-shadow: none;
+  }
+
+  .nv-piece.sel {
+    z-index: 4;
+  }
+
+  .nv-piece.sel::before {
+    border-color: #fff;
+    border-width: 3px;
+    box-shadow: 0 0 14px rgba(105, 240, 174, 0.95);
+    opacity: 1;
+  }
+
+  .nv-piece.sel .nv-coin {
+    transform: scale(1.14) translateY(-6%);
+    filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.55));
+  }
+
+  /* the take: everyone sees which gotis are at risk; the taker's wobble with a cross-hair */
+  .nv-piece.risk::before {
+    border: 2.5px dashed var(--nv-red);
+    opacity: 0.95;
+  }
+
+  .nv-piece.doomed {
+    z-index: 3;
+  }
+
+  .nv-piece.doomed::before {
+    inset: -16%;
+    border: 3px solid var(--nv-red);
+    background: radial-gradient(circle, transparent 55%, rgba(255, 60, 60, 0.35) 70%, transparent 72%);
+    box-shadow: 0 0 14px rgba(255, 60, 60, 0.95);
+    opacity: 1;
+  }
+
+  .nv-piece.doomed::after {
+    content: '';
+    position: absolute;
+    inset: -24%;
+    background:
+      linear-gradient(var(--nv-red), var(--nv-red)) 50% 0 / 2px 22% no-repeat,
+      linear-gradient(var(--nv-red), var(--nv-red)) 50% 100% / 2px 22% no-repeat,
+      linear-gradient(var(--nv-red), var(--nv-red)) 0 50% / 22% 2px no-repeat,
+      linear-gradient(var(--nv-red), var(--nv-red)) 100% 50% / 22% 2px no-repeat;
+  }
+
+  /* gotis a take can't touch (in a line): a small shield */
+  .nv-piece.shield::after {
+    content: '🛡️';
+    position: absolute;
+    right: -18%;
+    top: -22%;
+    font-size: 13px;
+    line-height: 1;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+  }
+
+  .nv-piece.drag {
+    z-index: 6;
+  }
+
+  .nv-piece.drag .nv-coin {
+    transform: scale(1.2);
+    filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.55));
+  }
+
+  /* the end: the loser's gotis fade */
+  .nv-piece.lose {
+    opacity: 0.45;
+  }
+
+  /* the phase medallion in the board's heart */
+  .nv-medal {
+    --mc: var(--nv-gold);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 1px;
+    width: 15.6%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 32%, #4a2412, #241006 70%);
+    box-shadow:
+      0 0 0 2px #2a1207,
+      0 0 0 3.5px color-mix(in srgb, var(--mc) 85%, #6b4a14),
+      0 0 14px 2px color-mix(in srgb, var(--mc) 45%, transparent),
+      inset 0 2px 4px rgba(0, 0, 0, 0.6);
+    color: var(--mc);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .nv-medal svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .nv-medal svg .fill {
+    fill: currentColor;
+    stroke: none;
+    opacity: 0.85;
+  }
+
+  .nv-medal b {
+    max-width: 100%;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .nv-medal-n {
+    position: absolute;
+    right: -14%;
+    top: -14%;
+    min-width: 20px;
+    padding: 2px 4px;
+    border-radius: 999px;
+    background: var(--nv-red);
+    color: #fff;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .nv-medal.m-slide { --mc: var(--nv-go); }
+  .nv-medal.m-fly { --mc: var(--nv-sky); }
+  .nv-medal.m-take { --mc: #ff6b6b; }
+  .nv-medal.m-draw { --mc: #e0e0e0; }
+}

@@ -1,343 +1,654 @@
-/* ---------- Goti Kood: a flat wooden checkers board in a dark frame, glossy coin gotis, glowing moves, hops and a crown flip ---------- */
+/* ---------- Goti Kood: a lamp-lit wooden table, a carrom-style framed board, deep coin gotis, hop arrows, trays and a win wave ---------- */
 
-@media (orientation: landscape) {
-  .table.gt-table {
-    --pr-below: 0px;
-    --lu-tilt: 0deg;
-  }
+.table.gt-table {
+  --pr-below: 0px;
+  --lu-tilt: 0deg;
+  --gt-go: #69f0ae;
+  --gt-cap: #ffab40;
+  --gt-red: #ff5252;
+}
 
-  .gt-table .gt-room {
-    background:
-      radial-gradient(50% 45% at 50% 40%, color-mix(in srgb, var(--turn-col, #fff) 12%, transparent), transparent 70%),
-      radial-gradient(55% 50% at 50% 35%, rgba(255, 214, 150, 0.16), transparent 70%),
-      radial-gradient(120% 110% at 50% 60%, transparent 40%, rgba(0, 0, 0, 0.85) 100%),
-      linear-gradient(180deg, #2a1c12 0%, #0c0705 100%);
-  }
+/* the room: a dark walnut table under a warm lamp, tinted by whose turn it is */
+.gt-table .gt-room {
+  background:
+    radial-gradient(42% 52% at 50% 52%, color-mix(in srgb, var(--turn-col, #fff) 13%, transparent), transparent 72%),
+    radial-gradient(48% 62% at 50% 48%, rgba(255, 196, 120, 0.22), transparent 70%),
+    radial-gradient(130% 120% at 50% 55%, transparent 38%, rgba(0, 0, 0, 0.88) 100%),
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(91deg, rgba(255, 230, 190, 0.035) 0 2px, transparent 2px 11px, rgba(0, 0, 0, 0.05) 11px 13px, transparent 13px 23px),
+    linear-gradient(180deg, #3a2414 0%, #24150b 55%, #120a05 100%);
+}
 
-  .gt-defs {
-    position: absolute;
-    width: 0;
-    height: 0;
-    overflow: hidden;
-  }
+.gt-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
 
-  /* the board in a dark wooden frame */
-  .gt-wood {
-    position: absolute;
-    inset: 0;
-    padding: 3.2%;
-    border-radius: 12px;
-    background:
-      repeating-linear-gradient(92deg, rgba(255, 255, 255, 0.04) 0 3px, transparent 3px 9px),
-      linear-gradient(160deg, #6d4325 0%, #4a2a14 55%, #321b0b 100%);
-    box-shadow:
-      inset 0 0 0 2px rgba(255, 220, 170, 0.18),
-      inset 0 0 18px rgba(0, 0, 0, 0.6),
-      0 22px 40px rgba(0, 0, 0, 0.7);
-  }
+/* the board in a thick lacquered frame with a brass inlay and corner studs */
+.gt-wood {
+  position: absolute;
+  inset: 0;
+  padding: 4.4%;
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 80% at 30% 0%, rgba(255, 220, 170, 0.22), transparent 55%),
+    repeating-linear-gradient(93deg, rgba(255, 255, 255, 0.045) 0 2px, transparent 2px 7px, rgba(0, 0, 0, 0.06) 7px 8px, transparent 8px 15px),
+    linear-gradient(160deg, #7a4826 0%, #4f2a12 50%, #2e170a 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 226, 180, 0.35),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 4px 0 #1a0c04,
+    0 26px 44px rgba(0, 0, 0, 0.75);
+}
 
-  .gt-wood.big {
-    padding: 2.4%;
-  }
+.gt-wood.big {
+  padding: 3.2%;
+}
 
-  .pt-my-turn .gt-wood {
-    box-shadow:
-      inset 0 0 0 2px rgba(255, 220, 170, 0.18),
-      inset 0 0 18px rgba(0, 0, 0, 0.6),
-      0 0 0 3px var(--turn-col),
-      0 0 26px 6px color-mix(in srgb, var(--turn-col) 40%, transparent);
-  }
+/* brass inlay line round the playing field */
+.gt-wood::before {
+  content: '';
+  position: absolute;
+  inset: calc(4.4% - 7px);
+  border-radius: 6px;
+  border: 2px solid rgba(232, 184, 96, 0.55);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
 
-  .gt-board {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    border-radius: 3px;
-    overflow: hidden;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-    box-shadow: 0 0 0 2px #2a170a;
-  }
+.gt-wood.big::before {
+  inset: calc(3.2% - 6px);
+}
 
-  .gt-squares {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    grid-template: repeat(var(--n), 1fr) / repeat(var(--n), 1fr);
-  }
+/* four brass studs in the frame's corners */
+.gt-wood::after {
+  content: '';
+  position: absolute;
+  inset: 1.4%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 0 0, #ffe9a8 0 2px, #c8922e 3px 5px, rgba(0, 0, 0, 0.5) 6px, transparent 7px) top left / 14px 14px no-repeat,
+    radial-gradient(circle at 100% 0, #ffe9a8 0 2px, #c8922e 3px 5px, rgba(0, 0, 0, 0.5) 6px, transparent 7px) top right / 14px 14px no-repeat,
+    radial-gradient(circle at 0 100%, #ffe9a8 0 2px, #c8922e 3px 5px, rgba(0, 0, 0, 0.5) 6px, transparent 7px) bottom left / 14px 14px no-repeat,
+    radial-gradient(circle at 100% 100%, #ffe9a8 0 2px, #c8922e 3px 5px, rgba(0, 0, 0, 0.5) 6px, transparent 7px) bottom right / 14px 14px no-repeat;
+}
 
-  .gt-sq {
-    position: relative;
-  }
+.pt-my-turn .gt-wood {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 226, 180, 0.35),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 4px 0 #1a0c04,
+    0 0 0 3px color-mix(in srgb, var(--turn-col) 85%, #fff),
+    0 0 30px 8px color-mix(in srgb, var(--turn-col) 40%, transparent),
+    0 26px 44px rgba(0, 0, 0, 0.75);
+}
 
-  .gt-sq.light {
-    background: linear-gradient(135deg, #f1dcb4, #e6c99a);
-  }
+.gt-board {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 0 0 2px #1c0d04, 0 0 0 3px rgba(255, 220, 160, 0.25);
+}
 
-  .gt-sq.dark {
-    background:
-      repeating-linear-gradient(100deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 7px),
-      linear-gradient(135deg, #b07a4b, #8f5c33);
-  }
+/* light squares are bare maple; dark squares a walnut stain with its own grain */
+.gt-squares {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(var(--n), 1fr) / repeat(var(--n), 1fr);
+  background:
+    repeating-linear-gradient(88deg, rgba(160, 110, 50, 0.07) 0 1px, transparent 1px 6px, rgba(160, 110, 50, 0.05) 6px 8px, transparent 8px 17px),
+    linear-gradient(160deg, #f8ead0 0%, #efd9b0 60%, #e6cb9b 100%);
+}
 
-  /* the last move's trail and where its taken gotis stood */
-  .gt-sq.trail::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(255, 214, 64, 0.32);
-  }
+/* the board's edge sinks into the frame */
+.gt-squares::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 14px rgba(40, 18, 4, 0.55), inset 0 3px 6px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
 
-  .gt-sq.gone::after {
-    content: '';
-    position: absolute;
-    inset: 26%;
-    border-radius: 50%;
-    border: 2px dashed rgba(255, 82, 82, 0.6);
-  }
+.gt-sq {
+  position: relative;
+}
 
-  /* squares I've picked and where I can land next */
-  .gt-sq.picked::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(105, 240, 174, 0.28);
-    box-shadow: inset 0 0 0 2px rgba(105, 240, 174, 0.8);
-  }
+.gt-sq.dark {
+  background:
+    repeating-linear-gradient(97deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 5px, rgba(255, 220, 170, 0.06) 5px 6px, transparent 6px 11px),
+    linear-gradient(140deg, #ad6c40 0%, #925630 55%, #7c4626 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 170, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+}
 
-  .gt-sq.to::before {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 30%;
-    height: 30%;
-    translate: -50% -50%;
-    border-radius: 50%;
-    background: rgba(105, 240, 174, 0.85);
-    box-shadow: 0 0 10px rgba(105, 240, 174, 0.9);
-    animation: gt-dot 0.9s ease-in-out infinite alternate;
-  }
+/* the last move: a warm tint on its squares, a brighter one where it landed */
+.gt-sq.trail::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 213, 79, 0.24);
+}
 
-  .gt-sq.to.cap::before {
-    width: 62%;
-    height: 62%;
-    background: transparent;
-    border: 3px solid #ff9100;
-    box-shadow: 0 0 12px rgba(255, 145, 0, 0.9);
-  }
+.gt-sq.trail-to::after {
+  background: rgba(255, 213, 79, 0.42);
+  box-shadow: inset 0 0 0 2px rgba(255, 224, 130, 0.75);
+}
 
-  @keyframes gt-dot {
-    from { transform: scale(0.85); opacity: 0.75; }
-    to { transform: scale(1.1); opacity: 1; }
-  }
+/* where a taken goti stood: a faint red cross */
+.gt-sq.gone::before {
+  content: '';
+  position: absolute;
+  inset: 30%;
+  background:
+    linear-gradient(45deg, transparent 44%, rgba(255, 82, 82, 0.55) 44% 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, rgba(255, 82, 82, 0.55) 44% 56%, transparent 56%);
+}
 
-  .gt-pieces {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
+/* squares I've picked and where I can land next */
+.gt-sq.picked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(105, 240, 174, 0.22);
+  box-shadow: inset 0 0 0 2px rgba(105, 240, 174, 0.85);
+}
 
-  /* a goti fills one square; translate moves it by whole squares */
-  .gt-piece {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: calc(100% / var(--n));
-    height: calc(100% / var(--n));
-    /* padding % is of the board's width: 7% of one square */
-    padding: calc(7% / var(--n));
-    box-sizing: border-box;
-  }
+.gt-sq.to::before {
+  content: '';
+  position: absolute;
+  inset: 34%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #d7ffe9, var(--gt-go) 60%, #1f9d5b);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25), 0 0 12px rgba(105, 240, 174, 0.95);
+  animation: gt-dot 0.9s ease-in-out infinite alternate;
+}
 
-  .gt-coin {
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
+.gt-sq.to.cap::before {
+  inset: 16%;
+  background: radial-gradient(circle, rgba(255, 171, 64, 0.35) 0 30%, transparent 32%);
+  border: 3px solid var(--gt-cap);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 0 14px rgba(255, 145, 0, 0.9), inset 0 0 8px rgba(255, 145, 0, 0.6);
+}
 
-  /* movable gotis glow; ones that must capture pulse orange */
-  .gt-piece.can .gt-coin {
-    filter: drop-shadow(0 0 3px rgba(105, 240, 174, 0.95)) drop-shadow(0 0 6px rgba(105, 240, 174, 0.6));
-  }
+@keyframes gt-dot {
+  from { transform: scale(0.82); opacity: 0.8; }
+  to { transform: scale(1.08); opacity: 1; }
+}
 
-  .gt-piece.must .gt-coin {
-    animation: gt-must 0.8s ease-in-out infinite alternate;
-  }
+.gt-pieces {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 
-  @keyframes gt-must {
-    from { filter: drop-shadow(0 0 2px rgba(255, 145, 0, 0.8)); }
-    to { filter: drop-shadow(0 0 4px #ff9100) drop-shadow(0 0 9px rgba(255, 145, 0, 0.8)); }
-  }
+/* a goti fills one square; translate moves it by whole squares */
+.gt-piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% / var(--n));
+  height: calc(100% / var(--n));
+  /* padding % is of the board's width: 6% of one square */
+  padding: calc(6% / var(--n));
+  box-sizing: border-box;
+}
 
-  .gt-piece.sel .gt-coin {
-    transform: scale(1.08) translateY(-4%);
-    filter: drop-shadow(0 0 4px #69f0ae) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
-  }
+.gt-coin {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: transform 0.18s cubic-bezier(0.3, 0.7, 0.4, 1.3);
+}
 
-  /* mid-chain: the goti waits at its start, a ghost shows where it has got to */
-  .gt-piece.left-behind {
-    opacity: 0.4;
-  }
+/* movable gotis: a breathing mint halo on the square and a small lift; forced captures glow orange */
+.gt-piece.can::before,
+.gt-piece.sel::before {
+  content: '';
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  border: 2px solid var(--gt-go);
+  box-shadow: 0 0 10px 1px rgba(105, 240, 174, 0.75), inset 0 0 8px rgba(105, 240, 174, 0.5);
+  animation: gt-halo 1.3s ease-in-out infinite alternate;
+}
 
-  .gt-piece.ghost {
-    opacity: 0.8;
-  }
+.gt-piece.can .gt-coin {
+  transform: translateY(-4%);
+}
 
-  /* gotis this pick would take */
-  .gt-piece.doomed .gt-coin {
-    opacity: 0.55;
-    filter: drop-shadow(0 0 4px #ff5252);
-  }
+.gt-piece.must::before {
+  border: 3px solid var(--gt-cap);
+  box-shadow: 0 0 14px 2px rgba(255, 145, 0, 0.85), inset 0 0 10px rgba(255, 145, 0, 0.6);
+  animation-duration: 0.7s;
+}
 
-  .gt-piece.drag {
-    z-index: 5;
-  }
+.gt-piece.sel::before {
+  border: 3px solid #fff;
+  box-shadow: 0 0 16px 3px rgba(255, 255, 255, 0.7), 0 0 0 5px rgba(105, 240, 174, 0.45);
+  animation: none;
+}
 
-  .gt-piece.drag .gt-coin {
-    transform: scale(1.18);
-    filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.55));
-  }
+.gt-piece.sel .gt-coin {
+  transform: translateY(-9%) scale(1.1);
+}
 
-  /* the move being played, hop by hop */
-  .gt-piece.moving {
-    z-index: 4;
-    transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.4, 1);
-  }
+@keyframes gt-halo {
+  from { opacity: 0.55; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1.04); }
+}
 
-  .gt-piece.moving .gt-coin {
-    animation: gt-hop 0.23s ease-out infinite;
-  }
+/* mid-chain: the goti waits at its start, a ghost shows where it has got to */
+.gt-piece.left-behind {
+  opacity: 0.35;
+}
 
-  @keyframes gt-hop {
-    0% { transform: translateY(0) scale(1); }
-    45% { transform: translateY(-14%) scale(1.12); }
-    100% { transform: translateY(0) scale(1); }
-  }
+.gt-piece.ghost {
+  opacity: 0.85;
+}
 
-  /* jumped gotis stay till the chain ends, then fade */
-  .gt-piece.hit .gt-coin {
-    opacity: 0.6;
-    filter: grayscale(0.6) drop-shadow(0 0 3px #ff5252);
-  }
+/* rival gotis a pick (or a forced capture) would take: a red target */
+.gt-piece.prey::after,
+.gt-piece.doomed::after {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  border: 2px dashed var(--gt-red);
+  box-shadow: 0 0 10px rgba(255, 82, 82, 0.8);
+  animation: gt-spin 4s linear infinite;
+}
 
-  .gt-piece.fade .gt-coin {
-    opacity: 0;
-    transform: scale(0.6);
-    transition: opacity 0.3s, transform 0.3s;
-  }
+.gt-piece.doomed .gt-coin {
+  opacity: 0.5;
+}
 
-  /* a fresh king: the crown flips in */
-  .gt-piece.crowned .gt-crown {
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    animation: gt-crown 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both;
-  }
+.gt-piece.doomed::after {
+  border-style: solid;
+  background:
+    linear-gradient(45deg, transparent 45%, var(--gt-red) 45% 55%, transparent 55%),
+    linear-gradient(-45deg, transparent 45%, var(--gt-red) 45% 55%, transparent 55%);
+  animation: none;
+}
 
-  @keyframes gt-crown {
-    from { transform: rotateY(90deg) scale(0.3); opacity: 0; }
-    to { transform: rotateY(0) scale(1); opacity: 1; }
-  }
+@keyframes gt-spin {
+  to { transform: rotate(360deg); }
+}
 
-  /* draw and resign by the board, bottom right */
-  .gt-tools {
-    position: absolute;
-    right: calc(env(safe-area-inset-right) + 10px);
-    bottom: 10px;
-    z-index: 6;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
-  }
+.gt-piece.drag {
+  z-index: 5;
+}
 
-  .gt-tools-btn {
-    background: rgba(30, 18, 10, 0.85);
-    border: 1px solid rgba(255, 220, 170, 0.35);
-  }
+.gt-piece.drag .gt-coin {
+  transform: translateY(-10%) scale(1.2);
+}
 
-  .gt-wait,
-  .gt-offer-pill {
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    background: rgba(255, 215, 64, 0.18);
-    color: #ffe082;
-    border: 1px solid rgba(255, 215, 64, 0.45);
-  }
+/* the move being played, hop by hop */
+.gt-piece.moving {
+  z-index: 4;
+  transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
 
-  .gt-offer-pill {
-    display: inline-block;
-    margin-top: 4px;
-  }
+.gt-coin.hop {
+  animation: gt-hop 0.23s ease-out both;
+}
 
-  .gt-tools-sheet {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-width: 260px;
-  }
+@keyframes gt-hop {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-16%) scale(1.16); }
+  100% { transform: translateY(0) scale(1); }
+}
 
-  .gt-tools-sheet p {
-    margin: -2px 0 4px;
-  }
+/* jumped gotis stay till the chain ends, then pop away */
+.gt-piece.hit .gt-coin {
+  opacity: 0.55;
+}
 
-  /* the other player's draw offer, over the board */
-  .gt-draw-ask {
-    position: absolute;
-    left: 50%;
-    top: 18%;
-    z-index: 7;
-    translate: -50% 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    border-radius: 14px;
-    background: rgba(28, 18, 10, 0.94);
-    border: 1px solid rgba(255, 215, 64, 0.55);
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
-    animation: gt-pop 0.25s ease-out both;
-  }
+.gt-piece.fade .gt-coin {
+  opacity: 0;
+  transform: scale(0.4) rotate(40deg);
+  transition: opacity 0.3s, transform 0.3s;
+}
 
-  .gt-draw-btns {
-    display: flex;
-    gap: 8px;
-  }
+/* a fresh king: the crown flips in with a sparkle */
+.gt-piece.crowned .gt-crown {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  animation: gt-crown 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
 
-  @keyframes gt-pop {
-    from { opacity: 0; transform: scale(0.85); }
-    to { opacity: 1; transform: scale(1); }
-  }
+.gt-piece.crowned::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 130, 0.9), rgba(255, 193, 7, 0.35) 40%, transparent 68%);
+  animation: gt-burst 0.9s ease-out both;
+}
 
-  /* the seat chip and "You are" banner coin */
-  .gt-chip {
-    display: inline-block;
-    width: 1.15em;
-    height: 1.15em;
-    vertical-align: -0.2em;
-  }
+@keyframes gt-crown {
+  from { transform: translateY(-60%) scale(0.2); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
 
-  .gt-rules-style {
-    margin: 0 0 6px;
-    font-weight: 700;
-  }
+@keyframes gt-burst {
+  from { transform: scale(0.3); opacity: 1; }
+  to { transform: scale(1.4); opacity: 0; }
+}
+
+/* game over: the winner's gotis hop in a wave, the loser's dim */
+.gt-piece.cheer .gt-coin {
+  animation: gt-cheer 0.6s calc(var(--k) * 70ms + 200ms) ease-in-out 3 both;
+}
+
+.gt-piece.lost {
+  opacity: 0.45;
+  transition: opacity 0.8s;
+}
+
+@keyframes gt-cheer {
+  0%, 100% { transform: none; }
+  40% { transform: translateY(-22%) scale(1.12); }
+}
+
+/* hop arrows over the board */
+.gt-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  animation: gt-fade-in 0.25s ease-out both;
+}
+
+.gt-arrow path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.gt-arrow .under {
+  stroke: rgba(20, 8, 0, 0.5);
+  stroke-width: 0.17;
+}
+
+.gt-arrow .over {
+  stroke-width: 0.085;
+}
+
+.gt-arrow.go .over { stroke: var(--gt-go); }
+.gt-arrow.cap .over { stroke: var(--gt-cap); stroke-width: 0.1; }
+
+.gt-arrow.last .under {
+  stroke: rgba(20, 8, 0, 0.35);
+  stroke-width: 0.13;
+}
+
+.gt-arrow.last .over {
+  stroke: #ffe082;
+  stroke-width: 0.065;
+  stroke-dasharray: 0.13 0.09;
+  opacity: 0.9;
+}
+
+/* step numbers on a chain's landings */
+.gt-step circle {
+  stroke: rgba(20, 8, 0, 0.6);
+  stroke-width: 0.025;
+}
+
+.gt-step.go circle { fill: var(--gt-go); }
+.gt-step.cap circle { fill: var(--gt-cap); }
+.gt-step.last circle { fill: #ffe082; }
+
+.gt-step text {
+  font-size: 0.22px;
+  font-weight: 900;
+  text-anchor: middle;
+  fill: #2a1606;
+}
+
+@keyframes gt-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* the board's own win moment: a gold rim for a win, a soft one for a draw */
+.gt-over .gt-wood {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 226, 180, 0.35),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45),
+    0 4px 0 #1a0c04,
+    0 0 0 3px #ffd54f,
+    0 0 36px 10px rgba(255, 200, 60, 0.45),
+    0 26px 44px rgba(0, 0, 0, 0.75);
+}
+
+/* draw and resign by the board, bottom right */
+.gt-tools {
+  position: absolute;
+  right: calc(var(--pr-safe, 8px) + 4px);
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.gt-tools-btn {
+  min-height: 40px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(70, 42, 22, 0.95), rgba(36, 20, 10, 0.95));
+  border: 1px solid rgba(255, 220, 170, 0.4);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
+  color: #ffe9c4;
+}
+
+.gt-wait,
+.gt-offer-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 215, 64, 0.18);
+  color: #ffe082;
+  border: 1px solid rgba(255, 215, 64, 0.45);
+}
+
+.gt-offer-pill {
+  display: inline-block;
+  margin-top: 4px;
+}
+
+.gt-tools-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 260px;
+}
+
+.gt-tools-sheet p {
+  margin: -2px 0 4px;
+}
+
+/* the other player's draw offer, over the board */
+.gt-draw-ask {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  z-index: 7;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(28, 18, 10, 0.94);
+  border: 1px solid rgba(255, 215, 64, 0.55);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+  animation: gt-pop 0.25s ease-out both;
+}
+
+.gt-draw-btns {
+  display: flex;
+  gap: 8px;
+}
+
+@keyframes gt-pop {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* the seat chip and "You are" banner coin */
+.gt-chip {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.22em;
+}
+
+/* the gotis a player has taken: small coins in a slotted wooden tray */
+.gt-tray {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  margin-top: 4px;
+  padding: 2px 8px 2px 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.45), rgba(40, 22, 10, 0.55));
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.gt-tray.empty small {
+  padding-left: 4px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.gt-tray-coins {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.gt-tray-coin {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-left: -7px;
+  animation: gt-drop 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.gt-tray-coin:first-child {
+  margin-left: 0;
+}
+
+.gt-tray-n {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffe082;
+}
+
+@keyframes gt-drop {
+  from { transform: translateY(-60%) scale(1.4); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* end recap beside the podium: how it went, then a row per side with its tray */
+.gt-recap {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 2px 0 4px;
+  text-align: left;
+}
+
+.gt-recap-line {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+.gt-recap-sides {
+  display: grid;
+  gap: 6px;
+}
+
+.gt-recap-side {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 8px;
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.gt-recap-side.won {
+  box-shadow: inset 0 0 0 2px #ffd54f, 0 0 14px rgba(255, 200, 60, 0.35);
+}
+
+.gt-recap-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.gt-recap-side .gt-tray {
+  min-width: 0;
+  margin: 0;
+}
+
+.gt-recap-side small {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.gt-rules-style {
+  margin: 0 0 6px;
+  font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .gt-sq.to::before,
-  .gt-piece.must .gt-coin,
-  .gt-piece.moving .gt-coin,
+  .gt-piece::before,
+  .gt-piece::after,
+  .gt-coin.hop,
   .gt-piece.crowned .gt-crown,
+  .gt-piece.cheer .gt-coin,
+  .gt-arrows,
+  .gt-tray-coin,
   .gt-draw-ask {
     animation: none;
   }
 
+  .gt-piece.crowned::after {
+    display: none;
+  }
+
   .gt-piece.moving,
+  .gt-coin,
+  .gt-piece.lost,
   .gt-piece.fade .gt-coin {
     transition: none;
   }

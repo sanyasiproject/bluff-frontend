@@ -2,6 +2,15 @@ import type { Dict, Pattern } from './types';
 
 // Sikka Line: catalog, lobby options, table, rules, announcer, profile
 export const D: Dict = {
+  // polish: table prompt, rules pictures, recap
+  'Your turn: block the orange ring': 'आपकी बारी: नारंगी घेरे वाली जगह रोको',
+  'Pick a column: the coin drops to the lowest free hole': 'कॉलम चुनो: सिक्का सबसे नीचे के खाली छेद में गिरता है',
+  "Block a rival's line before it's made": 'विरोधी की लाइन बनने से पहले रोको',
+  'Jodi: partners share a colour, turns go A, B, A, B': 'जोड़ी: साथियों का एक रंग, बारी A, B, A, B',
+  'The final board': 'आख़िरी बोर्ड',
+  'Tap a column to drop. Press and slide to pick, lift to drop.': 'सिक्का गिराने के लिए कॉलम टैप करो। दबाकर खिसकाओ तो कॉलम चुनो, उंगली उठाओ तो सिक्का गिरेगा।',
+  '🤝 The board filled up: a draw': '🤝 बोर्ड भर गया: बराबरी',
+  '🏆 Longest line:': '🏆 सबसे लंबी लाइन:',
   'Sikka Line': 'सिक्का लाइन',
   'Drop coins, line them up before anyone else': 'सिक्के गिराओ, सबसे पहले लाइन बनाओ',
   'Drop coins in turns; line them up to win': 'बारी-बारी सिक्के गिराओ; लाइन बनाओ और जीतो',
@@ -41,6 +50,11 @@ export const D: Dict = {
 };
 
 export const P: Pattern[] = [
+  // polish: seat pips, single winner, rules picture, recap
+  [/^Longest line (\d+) of (\d+)$/, 'सबसे लंबी लाइन $2 में से $1'],
+  [/^(.+) lines up (\d+)!$/, '$1 की $2 की लाइन बन गई!'],
+  [/^Line up (\d+) across, down or diagonally$/, 'आड़ी, खड़ी या तिरछी $1 की लाइन बनाओ'],
+  [/^lined up (\d+) (across|down|diagonally)$/, (m) => `${{ across: 'आड़ी', down: 'खड़ी', diagonally: 'तिरछी' }[m[2] as 'across']} ${m[1]} की लाइन बनाई`],
   [/^You line up (\d+)!$/, 'आपकी $1 की लाइन बन गई!'],
   // before the plain "line up": "Ravi can line up 4!" is a warning, not a win
   [/^(.+) can line up (\d+)!$/, '$1 अगली चाल में $2 की लाइन बना सकते हैं!'],

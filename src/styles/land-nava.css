@@ -1,0 +1,159 @@
+/* ---------- Navakankari: a lamp-lit rug, a rosewood frame with brass corners, a teak board with brass inlay and cups, ivory and ebony gotis ---------- */
+
+@media (orientation: landscape) {
+  .table.nv-table {
+    --pr-below: 0px;
+    --lu-tilt: 0deg;
+    --nv-gold: #ffd54f;
+    --nv-go: #69f0ae;
+    --nv-sky: #80d8ff;
+    --nv-red: #ff5252;
+  }
+
+  /* a maroon woven rug under a warm lamp, tinted by whoever's turn it is */
+  .table.nv-table .lu-room.nv-room {
+    background:
+      radial-gradient(40% 62% at 50% 56%, rgba(255, 190, 110, 0.3), transparent 72%),
+      radial-gradient(50% 45% at 50% 42%, color-mix(in srgb, var(--turn-col, #fff) 10%, transparent), transparent 70%),
+      radial-gradient(130% 120% at 50% 55%, transparent 36%, rgba(0, 0, 0, 0.88) 100%),
+      repeating-linear-gradient(45deg, rgba(255, 196, 120, 0.055) 0 1.5px, transparent 1.5px 17px),
+      repeating-linear-gradient(-45deg, rgba(255, 196, 120, 0.055) 0 1.5px, transparent 1.5px 17px),
+      linear-gradient(180deg, #4d1719 0%, #2d0c0f 58%, #160507 100%);
+  }
+
+  /* a woven rug under the board, with a brass-thread border and fringes */
+  .nv-rug {
+    position: absolute;
+    inset: -4% -22%;
+    border-radius: 4px;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 60% at 50% 50%, rgba(255, 200, 130, 0.14), transparent 75%),
+      repeating-linear-gradient(45deg, rgba(255, 214, 150, 0.07) 0 2px, transparent 2px 12px),
+      repeating-linear-gradient(-45deg, rgba(255, 214, 150, 0.07) 0 2px, transparent 2px 12px),
+      linear-gradient(180deg, #6b1f22, #4a1215);
+    box-shadow:
+      inset 0 0 0 5px #3a0d10,
+      inset 0 0 0 7px rgba(230, 180, 90, 0.5),
+      inset 0 0 0 14px #5a181b,
+      inset 0 0 0 15.5px rgba(230, 180, 90, 0.35),
+      0 12px 30px rgba(0, 0, 0, 0.55);
+  }
+
+  .nv-rug::before,
+  .nv-rug::after {
+    content: '';
+    position: absolute;
+    top: 3%;
+    bottom: 3%;
+    width: 9px;
+    background: repeating-linear-gradient(180deg, rgba(240, 220, 180, 0.55) 0 2px, transparent 2px 5px);
+  }
+
+  .nv-rug::before {
+    left: -9px;
+  }
+
+  .nv-rug::after {
+    right: -9px;
+  }
+
+  .nv-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  /* the rosewood frame */
+  .nv-wood {
+    position: absolute;
+    inset: 0;
+    padding: 3.4%;
+    border-radius: 12px;
+    background:
+      radial-gradient(90% 60% at 30% 10%, rgba(255, 210, 160, 0.16), transparent 60%),
+      repeating-linear-gradient(91deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 7px),
+      linear-gradient(160deg, #5a2614 0%, #3a170b 55%, #220c05 100%);
+    box-shadow:
+      inset 0 0 0 1.5px rgba(255, 214, 150, 0.22),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(0, 0, 0, 0.6),
+      0 24px 44px rgba(0, 0, 0, 0.75);
+  }
+
+  .pt-my-turn .nv-wood {
+    box-shadow:
+      inset 0 0 0 1.5px rgba(255, 214, 150, 0.22),
+      inset 0 -4px 8px rgba(0, 0, 0, 0.5),
+      0 0 0 3px color-mix(in srgb, var(--nv-gold) 80%, transparent),
+      0 0 30px 6px rgba(255, 196, 80, 0.35),
+      0 24px 44px rgba(0, 0, 0, 0.75);
+  }
+
+  /* my take: the frame burns red */
+  .nv-taking.pt-my-turn .nv-wood {
+    box-shadow:
+      inset 0 0 0 1.5px rgba(255, 214, 150, 0.22),
+      0 0 0 3px var(--nv-red),
+      0 0 34px 8px rgba(255, 60, 60, 0.45),
+      0 24px 44px rgba(0, 0, 0, 0.75);
+  }
+
+  /* brass corner plates and studs on the frame */
+  .nv-frame-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    fill: #d9ae55;
+    stroke: #6e4a12;
+    stroke-width: 0.25;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+  }
+
+  /* the playing face: teak with grain under the lamp */
+  .nv-board {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 6px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    background:
+      radial-gradient(70% 60% at 45% 35%, rgba(255, 238, 205, 0.34), transparent 70%),
+      repeating-linear-gradient(93deg, rgba(90, 45, 15, 0.08) 0 2px, transparent 2px 7px, rgba(90, 45, 15, 0.05) 7px 8px, transparent 8px 13px),
+      linear-gradient(160deg, #dcaa6e 0%, #c3844c 55%, #9c6131 100%);
+    box-shadow:
+      0 0 0 2px #2a1207,
+      inset 0 0 0 1px rgba(255, 220, 170, 0.25),
+      inset 0 0 24px rgba(60, 25, 5, 0.55);
+  }
+
+  .nv-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+}
+
+.nv-chip {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+}
+
+.nv-chip .nv-coin,
+.nv-coin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}

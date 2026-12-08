@@ -1,0 +1,284 @@
+/* ---------- Rasta Rok table (wide): a haveli courtyard at dusk, the board filling the height, wall tools beside it, rail extras ---------- */
+
+@media (orientation: landscape) {
+  /* three classes so the shared rails file can't win on load order */
+  .table.pr-wide.rr-table {
+    --pr-below: 0px;
+    --lu-tilt: 0deg;
+    --rr-tool: 0px;
+    --rail-w: clamp(124px, 19vw, 270px);
+    --bs: min(calc(100dvh - var(--pr-top) - var(--pr-below) - 10px), calc(100vw - 2 * var(--rail-w) - 2 * var(--pr-safe) - 4 * var(--pr-gap) - var(--rr-tool)));
+  }
+
+  /* room for the wall tools on the right; board and tools stay centred together */
+  .table.pr-wide.rr-table.rr-has-tools {
+    --rr-tool: 64px;
+  }
+
+  .pr-wide.rr-table .lu-stage.pt-stage {
+    translate: calc(-50% - var(--rr-tool) / 2) 0;
+  }
+
+  /* a haveli courtyard at dusk: arches along the top, lamp light, warm stone underfoot */
+  .rr-table .rr-room {
+    background:
+      radial-gradient(46% 42% at 50% 52%, color-mix(in srgb, var(--turn-col, #fff) 14%, transparent), transparent 72%),
+      radial-gradient(60% 55% at 50% 50%, rgba(255, 186, 110, 0.22), transparent 70%),
+      radial-gradient(30px 42px at 50% 100%, rgba(255, 170, 90, 0.07) 0 84%, rgba(255, 206, 150, 0.2) 86% 93%, transparent 95%) 0 8px / 84px 50px repeat-x,
+      linear-gradient(180deg, transparent 0 56px, rgba(255, 206, 150, 0.16) 56px 58px, transparent 58px),
+      radial-gradient(120% 110% at 50% 55%, transparent 42%, rgba(0, 0, 0, 0.8) 100%),
+      linear-gradient(180deg, #2b1830 0%, #3d1f1b 48%, #1a0b07 100%);
+  }
+
+  /* the courtyard sits in the floor with a deep shadow; my turn rings it in my colour */
+  .rr-yard {
+    position: absolute;
+    inset: 0;
+    border-radius: 4%;
+    box-shadow:
+      0 0 0 2px rgba(255, 210, 160, 0.12),
+      0 24px 44px rgba(0, 0, 0, 0.75);
+    transition: box-shadow 0.35s ease;
+  }
+
+  .pt-my-turn .rr-yard {
+    box-shadow:
+      0 0 0 3px var(--turn-col),
+      0 0 30px 8px color-mix(in srgb, var(--turn-col) 42%, transparent),
+      0 24px 44px rgba(0, 0, 0, 0.75);
+  }
+
+  /* the wall tools: a column right of the board */
+  .rr-tools {
+    position: absolute;
+    left: calc(100% + 12px);
+    top: 50%;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    translate: 0 -50%;
+  }
+
+  .rr-tool {
+    position: relative;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 2px;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #4a2a1a, #2a170d);
+    box-shadow:
+      inset 0 0 0 1.5px rgba(255, 210, 160, 0.35),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+      0 6px 12px rgba(0, 0, 0, 0.5);
+    color: #fff;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.2s ease;
+  }
+
+  .rr-tool:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  .rr-tool:disabled {
+    opacity: 0.42;
+    cursor: default;
+  }
+
+  .rr-tool-ic {
+    font-size: 20px;
+  }
+
+  .rr-tool small {
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  /* the Wall switch: a terracotta block that glows when it's my turn */
+  .rr-wall-btn {
+    height: 64px;
+    background: linear-gradient(180deg, #c8714a, #8c3a1b);
+  }
+
+  .rr-wall-btn.on {
+    height: 52px;
+    background: linear-gradient(180deg, #4a2a1a, #2a170d);
+  }
+
+  .pt-my-turn .rr-wall-btn:not(:disabled):not(.on) {
+    box-shadow:
+      inset 0 0 0 1.5px #ffd2a0,
+      0 0 16px rgba(255, 160, 90, 0.55),
+      0 6px 12px rgba(0, 0, 0, 0.5);
+  }
+
+  .rr-left {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 11px;
+    background: #ffd54f;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    color: #3a2400;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 22px;
+  }
+
+  .rr-place {
+    height: 64px;
+  }
+
+  .rr-place.ready {
+    background: linear-gradient(180deg, #2fae68, #17733f);
+    box-shadow:
+      inset 0 0 0 1.5px #c8ffd9,
+      0 0 16px rgba(80, 230, 140, 0.5),
+      0 6px 12px rgba(0, 0, 0, 0.5);
+  }
+
+  .rr-place.nope {
+    background: linear-gradient(180deg, #a63a32, #6d1d17);
+  }
+
+  /* rail extras: stone blocks for walls left, and what my ghost wall would cost them */
+  .rr-seat-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 14px;
+  }
+
+  .rr-bricks {
+    display: grid;
+    grid-template-columns: repeat(5, 12px);
+    gap: 3px;
+  }
+
+  .rr-bricks i {
+    height: 7px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #f0b07e, #a4502c);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+  }
+
+  .rr-bricks i.used {
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: none;
+  }
+
+  .rr-plus {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--pc, #69f0ae) 35%, transparent);
+    border: 1px solid var(--pc, #69f0ae);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  /* the seat chip and "You are" banner goti */
+  .rr-chip {
+    display: inline-block;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff 0 8%, var(--c) 22% 70%, #000 130%);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-yard,
+  .rr-tool {
+    transition: none;
+  }
+}
+
+/* the end recap under the podium: a row per runner, then turns and the biggest block */
+.rr-recap {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 420px);
+  margin: 4px auto 10px;
+  font-size: 13px;
+}
+
+.rr-recap table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 3px;
+}
+
+.rr-recap th {
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.rr-recap td {
+  padding: 4px 6px;
+  background: rgba(255, 255, 255, 0.07);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.rr-recap td:first-child {
+  border-radius: 10px 0 0 10px;
+  box-shadow: inset 3px 0 0 var(--pc);
+  text-align: left;
+}
+
+.rr-recap td:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.rr-recap tr.won td {
+  background: rgba(255, 213, 79, 0.16);
+}
+
+.rr-recap-dot {
+  display: inline-block;
+  margin-right: 7px;
+  vertical-align: -1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--pc) 26% 72%, #000 130%);
+}
+
+.rr-recap-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin: 0;
+  opacity: 0.92;
+}
+
+.rr-recap-best {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rr-recap-plus {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #ffd54f;
+  color: #3a2400;
+}

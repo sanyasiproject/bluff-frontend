@@ -17,8 +17,9 @@ import { useOverReady, usePartyBase, useSeatOrder } from '../turnkit/base';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
-import { GotiChip, GotiDefs } from './GotiArt';
+import { GotiChip, GotiDefs, GotiTray } from './GotiArt';
 import { GotiBoard } from './GotiBoard';
+import { GotiRecap } from './GotiRecap';
 import { DrawAsk, GotiTools } from './GotiTools';
 import { countOf, finished, isCapture, SIDE_COLORS, SIDE_NAMES, STYLE_NAMES } from './lib';
 import { gotiSfx } from './sounds';
@@ -143,7 +144,7 @@ function GotiInner({ view, actions, bubbles, auth, notes = [], gv }: TableProps 
   const flip = mySide === 'b';
 
   return (
-    <main className={cx('table lu-table pt-table pr-wide gt-table', myTurn && 'pt-my-turn')} style={{ ['--turn-col' as string]: gv.turnId ? colorOf(gv.turnId) : '#fff' } as CSSProperties}>
+    <main className={cx('table lu-table pt-table pr-wide gt-table', myTurn && 'pt-my-turn', gv.end && 'gt-over')} style={{ ['--turn-col' as string]: gv.turnId ? colorOf(gv.turnId) : '#fff' } as CSSProperties}>
       <GotiDefs />
       <div className="lu-room gt-room" aria-hidden />
       <div className="lu-stage pt-stage">
@@ -159,6 +160,7 @@ function GotiInner({ view, actions, bubbles, auth, notes = [], gv }: TableProps 
               last={gv.last}
               hops={hops}
               crown={crown}
+              won={gv.end && !hops ? (gv.winner ? sideOfId(gv.winner) : 'draw') : null}
               onPiece={(at) => setSel([at])}
               onLand={land}
               onClear={() => setSel([])}
@@ -202,6 +204,7 @@ function GotiInner({ view, actions, bubbles, auth, notes = [], gv }: TableProps 
                 chipName={SIDE_NAMES[side]}
                 icon={<GotiChip side={side} />}
               >
+                <GotiTray side={side === 'w' ? 'b' : 'w'} n={gv.taken[side]} max={gv.size >= 10 ? 10 : 8} />
                 {gv.drawOffer === id && !gv.end && <span className="gt-offer-pill">🤝 Offers a draw</span>}
               </RailSeat>
             ),
@@ -232,7 +235,9 @@ function GotiInner({ view, actions, bubbles, auth, notes = [], gv }: TableProps 
               colorOf={colorOf}
               line={(id) => (gv.draw ? `${SIDE_NAMES[sideOfId(id)]} · draw` : `${SIDE_NAMES[sideOfId(id)]} · took ${gv.taken[sideOfId(id)]}`)}
               onNext={() => base.setOverSeen(true)}
-            />
+            >
+              <GotiRecap gv={gv} />
+            </PartyOver>
           )
         }
       />

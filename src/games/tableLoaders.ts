@@ -26,6 +26,11 @@ export const TABLE_LOADS: Record<PluggedKind, Load> = {
   sikka: () => import('./sikka/SikkaTable').then((m) => m.SikkaTable),
   goti: () => import('./goti/GotiTable').then((m) => m.GotiTable),
   kanche: () => import('./kanche/KancheTable').then((m) => m.KancheTable),
+  bingo: () => import('./bingo/BingoTable').then((m) => m.BingoTable),
+  nava: () => import('./nava/NavaTable').then((m) => m.NavaTable),
+  rasta: () => import('./rasta/RastaTable').then((m) => m.RastaTable),
+  ank: () => import('./ank/AnkTable').then((m) => m.AnkTable),
+  tapu: () => import('./tapu/TapuTable').then((m) => m.TapuTable),
 };
 
 const started = new Set<PluggedKind>();
