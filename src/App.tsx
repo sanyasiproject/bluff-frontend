@@ -1,4 +1,5 @@
 import { PinPrompt, RoomCtx, VoteBanner } from './components/RoomVote';
+import { CupTab } from './components/CupCard';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LostGameCard, ReconnectOverlay, SeatHeld } from './components/ConnOverlay';
@@ -198,6 +199,8 @@ export default function App() {
       {auth.gifts.length > 0 && auth.bonus === 0 && !invite && <GiftPopup gifts={auth.gifts} onClose={auth.clearGifts} />}
       {/* private rooms: the remove vote over any screen, and the PIN a locked room asks for */}
       <VoteBanner view={replaced ? null : view} actions={actions} />
+      {/* a knockout cup on: its bracket one tap away over any game */}
+      {view && !replaced && <CupTab view={view} />}
       <PinPrompt ask={pinAsk} onJoin={(pin) => pinAsk && void actions.join(pinAsk.code, pinAsk.name, pin)} onClose={actions.clearPinAsk} />
       {/* phones held upright: turn sideways (shown by CSS only in portrait on touch screens) */}
       <RotateGate />

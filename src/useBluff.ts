@@ -527,6 +527,9 @@ export function useBluff() {
       voteApprove: (yes: boolean) => run(() => request('room:voteApprove', { yes })),
       /** host: let watchers chat and talk, or mute them (any time) */
       setWatchTalk: (on: boolean) => run(() => request('room:watchTalk', { on })),
+      /** host: draw everyone playing into a knockout cup, or end it */
+      startCup: (opts: { size: number; order: string[] | null }) => run(() => request('cup:start', opts)),
+      endCup: () => run(() => request('cup:end')),
       setConfig: (config: GameConfig) => run(() => request('room:config', config)),
       start: () => run(() => request('room:start')),
       /** lobby: ready to start, or not yet (the host starts once everyone is ready) */
