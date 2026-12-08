@@ -40,6 +40,16 @@ export const D: Dict = {
     'इन शब्दों वाले नाम नहीं चलते, और चैट में ये *** दिखते हैं। हिंदी, अंग्रेज़ी और हिंग्लिश। खिलाड़ी यह लिस्ट कभी नहीं देखते।',
   'One word per line, or comma separated': 'हर लाइन में एक शब्द, या कॉमा से अलग',
   'Voice is turned off for now': 'आवाज़ अभी बंद है',
+  // Profile → Change password with the admin's code
+  'Change password': 'पासवर्ड बदलो',
+  'The admin turned this on for you. Enter the 6-digit code they sent you and pick a new password.': 'एडमिन ने यह आपके लिए चालू किया है। उनका भेजा 6 अंकों का कोड डालो और नया पासवर्ड चुनो।',
+  'New password (8+ characters)': 'नया पासवर्ड (8+ अक्षर)',
+  'New password again': 'नया पासवर्ड फिर से',
+  'Show passwords': 'पासवर्ड दिखाओ',
+  "The two new passwords don't match": 'दोनों नए पासवर्ड एक जैसे नहीं हैं',
+  'Any other phone logged in to this account is logged out. This one stays logged in.': 'इस खाते से लॉग इन बाकी हर फ़ोन लॉग आउट हो जाएगा। यह फ़ोन लॉग इन रहेगा।',
+  'Password changed. Any other phone logged in to this account is logged out': 'पासवर्ड बदल गया। इस खाते से लॉग इन बाकी हर फ़ोन लॉग आउट हो गया',
+  'Save password': 'पासवर्ड सेव करो',
 };
 
 export const P: Pattern[] = [
