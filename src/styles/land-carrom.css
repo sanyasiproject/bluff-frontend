@@ -28,12 +28,23 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.cr-aim.live .cr-hit {
-  cursor: grab;
+.cr-mount.live {
+  cursor: crosshair;
+  touch-action: none;
 }
 
-.cr-aim.live .cr-hit:active {
-  cursor: grabbing;
+/* room under the board for the striker controls */
+.cr-table.pr-wide {
+  --pr-below: 50px;
+}
+
+.cr-stage .cs-dock {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  z-index: 3;
+  width: min(640px, calc(100vw - 2 * var(--rail-w) - 2 * var(--pr-safe) - 2 * var(--pr-gap)));
+  translate: -50% 0;
 }
 
 .cr-aim.live .cr-striker {

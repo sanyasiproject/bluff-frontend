@@ -15,10 +15,10 @@ import { useOverReady, useSeatOrder, usePartyBase } from '../turnkit/base';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
-import { CarromAim } from './CarromAim';
 import { CarromBoardArt, Coin, CoinDefs, VIEWBOX } from './CarromBoard';
 import { COIN_NAME, localTime, sideOf, TEAM_COLORS, teamOf } from './calls';
-import { CARROM, CARROM_FOUL_TEXT, coinsToView, colorOfId, nearestFit, strikerSpot, toView, type CarromShotView, type CarromView } from './lib';
+import { CARROM, CARROM_FOUL_TEXT, coinsToView, colorOfId, strikerSpot, toView, type CarromShotView, type CarromView } from './lib';
+import { ShotDock, ShotOverlay, strikerAt, useShotControls } from './shotKit';
 import { carromSfx } from './sounds';
 import { useShotPlayback } from './useShotPlayback';
 
@@ -42,7 +42,7 @@ function CarromInner({ view, actions, bubbles, auth, notes = [], dv }: TableProp
   const overReady = useOverReady(view, 2400);
   const people = [...view.players, ...view.leftPlayers];
   const boardRef = useRef<HTMLDivElement>(null);
-  const [x, setX] = useState(0.5);
+  const svgRef = useRef<SVGSVGElement>(null);
   const [busy, setBusy] = useState(false);
   const gotAt = useMemo(() => Date.now(), [dv]);
   const mySide = sideOf(dv, me ? view.meId : order[0]);
@@ -70,26 +70,47 @@ function CarromInner({ view, actions, bubbles, auth, notes = [], dv }: TableProp
 
   const myTurn = playing && !!me && dv.turnId === view.meId && !rolling;
   const coinsView = useMemo(() => coinsToView(mySide, dv.coins), [dv.coins, mySide]);
-  // my turn: the striker starts at the free spot nearest the middle
-  useEffect(() => {
-    if (myTurn) {
-      sfx.turn();
-      setX(nearestFit(coinsView, 0, 0.5) ?? 0.5);
-    }
-  }, [myTurn, dv.last?.seq]);
 
-  const shoot = async (dx: number, dy: number, power: number) => {
+  const shoot = async (x: number, dx: number, dy: number, power: number) => {
     if (!myTurn || busy) return;
     unlockSpeech();
     setBusy(true);
     await actions.gameMove({ kind: 'carrom', move: { type: 'shot', x, dx, dy, power } } as never);
     setBusy(false);
   };
+  // the board point under a pointer (the SVG's own transform knows any turned frame)
+  const toPoint = (e: { clientX: number; clientY: number }) => {
+    const m = svgRef.current?.getScreenCTM();
+    if (!m) return null;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    return { x: p.x, y: p.y };
+  };
+  const shot = useShotControls({
+    enabled: myTurn && !busy,
+    coins: dv.coins,
+    side: mySide,
+    toPoint,
+    onBlocked: () => actions.toast('Move the striker off the coin'),
+    onShoot: (x, du, df, power) => void shoot(x, du, df, power),
+  });
+  // my turn: the striker starts at the free spot nearest the middle
+  useEffect(() => {
+    if (myTurn) {
+      sfx.turn();
+      shot.place(0.5);
+    }
+  }, [myTurn, dv.last?.seq]);
+  const aimPhase = shot.aim.phase;
 
   const queenMine = dv.queen.state === 'pending' && dv.queen.by === view.meId;
   let status = '';
   if (playing && dv.turnId && !rolling) {
-    if (myTurn) status = queenMine ? '👑 Cover the queen!' : 'Slide the striker, pull back and let go';
+    if (myTurn) {
+      if (shot.blocked) status = 'The striker is on a coin: slide it off';
+      else if (aimPhase === 'set') status = 'Aim set · fine-tune or Shoot';
+      else if (aimPhase === 'pull') status = shot.aim.cancel ? 'Let go here to cancel' : 'Pull back any way, let go to aim';
+      else status = queenMine ? '👑 Cover the queen!' : 'Place the striker, then pull back anywhere';
+    }
     else status = `${name(dv.turnId)} is aiming${dv.queen.state === 'pending' && dv.queen.by === dv.turnId ? ' · must cover the queen' : ''}`;
   }
   const seatColor = (id: string) => {
@@ -113,7 +134,13 @@ function CarromInner({ view, actions, bubbles, auth, notes = [], dv }: TableProp
       <span>{`🏁 Board ${dv.board} · ${boardsText}`}</span>
     </p>
   );
-  const tips = ['Drag the striker along your baseline, then pull back from it like a slingshot', 'The dotted line shows the first coin you will hit', 'Pocket the queen, then cover her with one of your coins'];
+  const tips = [
+    'Slide the striker with the bar or drag it on the baseline',
+    'Pull back anywhere on the board to aim, any direction, even backward',
+    'The dots point the way; the harder you pull, the longer and bigger they get',
+    'Soft makes the whole pull a gentle shot; back to the ring cancels',
+    'Pocket the queen, then cover her with one of your coins',
+  ];
   const endsAt = localTime(dv.deadline, dv.now, gotAt);
 
   // the striker resting on the next player's baseline (mine is drawn by the aim)
@@ -123,8 +150,8 @@ function CarromInner({ view, actions, bubbles, auth, notes = [], dv }: TableProp
     <main className={cx('table lu-table pt-table pr-wide cr-table', myTurn && 'pt-my-turn')} style={{ ['--turn-col' as string]: dv.turnId ? seatColor(dv.turnId) : '#fff' } as CSSProperties}>
       <div className="lu-room cr-room" aria-hidden />
       <div className="lu-stage pt-stage cr-stage">
-        <div ref={boardRef} className="cr-mount">
-          <svg className="cr-svg" viewBox={VIEWBOX} role="img" aria-label="Carrom board">
+        <div ref={boardRef} className={cx('cr-mount', myTurn && !busy && 'live')} {...shot.handlers}>
+          <svg ref={svgRef} className="cr-svg" viewBox={VIEWBOX} role="img" aria-label="Carrom board">
             <CoinDefs />
             <CarromBoardArt />
             {rolling
@@ -135,11 +162,17 @@ function CarromInner({ view, actions, bubbles, auth, notes = [], dv }: TableProp
               : coinsView.map((c) => <Coin key={c.id} kind={c.c} x={c.x} y={c.y} r={CARROM.coinR} />)}
             {rest && <Coin kind="s" x={rest[0]} y={rest[1]} r={CARROM.strikerR} />}
             {!rolling && me && dv.turnId === view.meId && playing && (
-              <CarromAim live={myTurn && !busy} coins={coinsView} x={x} onX={setX} onShoot={(dx, dy, p) => void shoot(dx, dy, p)} onBad={() => actions.toast('Move the striker off the coin')} />
+              <g className={myTurn && !busy ? 'cr-aim live' : 'cr-aim'}>
+                {myTurn && !busy && <ShotOverlay c={shot} />}
+                <g className={shot.blocked ? 'cr-striker bad' : 'cr-striker'}>
+                  <Coin kind="s" x={strikerAt(shot.aim.x).x} y={strikerAt(shot.aim.x).y} r={CARROM.strikerR} />
+                </g>
+              </g>
             )}
           </svg>
         </div>
         {queenMine && myTurn && <span className="cr-queen-pill">👑 Cover the queen!</span>}
+        {me && playing && <ShotDock c={shot} live={myTurn && !busy} layout="bar" />}
       </div>
       <Rails
         items={order.map((id) => {

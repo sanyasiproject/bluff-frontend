@@ -31,7 +31,7 @@ export const D: Dict = {
   '🤖 Normal': '🤖 नॉर्मल',
   '🤖 Hard': '🤖 कठिन',
   '🤖 Expert': '🤖 एक्सपर्ट',
-  'Classic carrom is for 2 or 4 players (2v2). Pick Freestyle for 3': 'क्लासिक कैरम 2 या 4 खिलाड़ियों (2v2) के लिए है। 3 के लिए फ़्रीस्टाइल चुनें',
+  'Classic carrom is for 2 or 4 players (2v2). Pick Points for 3': 'क्लासिक कैरम 2 या 4 खिलाड़ियों (2v2) के लिए है। 3 के लिए अंक वाला खेल चुनें',
   'At least one person must play': 'कम से कम एक व्यक्ति को खेलना होगा',
   'Teams need exactly 4 players': 'टीमों के लिए ठीक 4 खिलाड़ी चाहिए',
 };
