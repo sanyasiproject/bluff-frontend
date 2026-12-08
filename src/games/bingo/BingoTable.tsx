@@ -26,7 +26,7 @@ import { CallPanel, SetupPanel } from './BingoSide';
 import { litLetters, nextNumber, placedCount, railCorners, toLocal } from './lib';
 import { bingoSfx } from './sounds';
 
-/** one look for every seat (Bingo seats up to 8, more than the party colours) */
+/** one look for every seat (Bingo seats up to 5) */
 const SEAT_COL = '#ff6fa8';
 /** podium steps: gold, silver, bronze, then violet */
 const PLACE_COL = ['#ffc83d', '#cfd8e6', '#e0995a'];

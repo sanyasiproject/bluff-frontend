@@ -22,7 +22,7 @@ import { RoundBoard, roundPts } from './RoundBoard';
 import { ankSfx } from './sounds';
 import { useBuild } from './useBuild';
 
-/** one chalk colour for every seat (Ank has up to 8 players: no colour per seat) */
+/** one chalk colour for every seat (one look for every seat, up to 5) */
 const CHALK = '#8fd8c4';
 const GOLD = '#ffd166';
 
