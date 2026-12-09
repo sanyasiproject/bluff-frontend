@@ -17,7 +17,8 @@ const nameIn = (view: RoomView, id: string) => [...view.players, ...view.watcher
 export function VoteRemoveButton({ targetId, onDone }: { targetId: string; onDone?: () => void }) {
   const room = useContext(RoomCtx);
   const [sure, setSure] = useState(false);
-  if (!room?.view || !canStartRemoveVote(room.view, targetId)) return null;
+  // cup matches: the cup decides who plays, so no remove votes
+  if (!room?.view || room.view.cupMatch || !canStartRemoveVote(room.view, targetId)) return null;
   const name = nameIn(room.view, targetId);
   const host = targetId === room.view.hostId;
   if (!sure)

@@ -461,6 +461,7 @@
 .nt-home .home-dock > .dock-howto { --disc: #3ec7e6; }
 .nt-home .home-dock > .dock-getapp { --disc: #22c58b; }
 .nt-home .home-dock > .dock-pass { --disc: #5b7cff; }
+.nt-home .home-dock > :is(.dock-cups, .dock-g-cups) { --disc: #e0344f; }
 
 .nt-home .home-dock > .dock-item.guest .dock-icon {
   opacity: 0.85;
@@ -937,4 +938,62 @@
 .splash .splash-h1 {
   margin: 0;
   line-height: 0;
+}
+
+/* 🏆 Cups: a gold disc with the shining trophy, a gold ring and a sheen, so it stands out in the dock */
+.nt-home .home-dock > .dock-cups-hero {
+  position: relative;
+  overflow: visible;
+}
+.nt-home .home-dock > .dock-cups-hero .dock-icon {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 32% 22%, rgba(255, 255, 255, 0.5), transparent 50%),
+    linear-gradient(160deg, #7a2fd0, #3a136e);
+  box-shadow: 0 0 0 2px #ffd34d, 0 4px 0 #8a5a00, 0 8px 18px rgba(255, 171, 26, 0.45);
+}
+.nt-home .home-dock > .dock-cups-hero .dock-icon > svg {
+  width: 82%;
+  height: 82%;
+}
+.nt-home .home-dock > .dock-cups-hero .dock-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 240, 200, 0.45) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: dock-cups-sheen 3.6s ease-in-out 1s infinite;
+  pointer-events: none;
+}
+@keyframes dock-cups-sheen {
+  0%, 60% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+.nt-home .home-dock > .dock-cups-hero .dock-label {
+  color: #ffd667;
+  font-weight: 900;
+}
+.nt-home .home-dock > .dock-cups-hero .dock-badge.cups-new {
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: linear-gradient(180deg, #ff5b8a, #e0344f);
+  box-shadow: 0 2px 6px rgba(224, 52, 79, 0.5);
+}
+.nt-home .home-dock > .dock-cups-hero.is-ready .dock-icon {
+  animation: dock-cups-glow 1.8s ease-in-out infinite;
+}
+@keyframes dock-cups-glow {
+  50% { box-shadow: 0 0 0 2px #ffd34d, 0 4px 0 #8a5a00, 0 0 22px rgba(255, 205, 80, 0.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-home .home-dock > .dock-cups-hero .dock-icon,
+  .nt-home .home-dock > .dock-cups-hero .dock-icon::after { animation: none; }
+}
+.nt-home .home-dock > .dock-cups-hero .dock-icon {
+  transform: scale(1.14) translateY(-2px);
 }

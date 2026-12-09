@@ -1,5 +1,4 @@
 import { PinPrompt, RoomCtx, VoteBanner } from './components/RoomVote';
-import { CupTab } from './components/CupCard';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LostGameCard, ReconnectOverlay, SeatHeld } from './components/ConnOverlay';
@@ -30,9 +29,14 @@ import { PluggedTable } from './games/registry';
 import { countPlayed, markPlayed } from './games/lastPlayed';
 import { useSendLudoLook } from './games/ludo/looks';
 import { isPlugged, levelOf } from './types';
+import { CupAlerts } from './cups/CupAlerts';
+import { CupMatchLobby } from './cups/CupMatchLobby';
+import { useLiveCups } from './cups/kit';
+import { closeCups, openCups, useCupNav } from './cups/nav';
 
 // screens Home doesn't need are downloaded when first opened (Home prefetches the likely ones when idle)
 const AdminPanel = lazy(retryImport(() => import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel }))));
+const CupsScreen = lazy(retryImport(() => import('./cups/CupsScreen').then((m) => ({ default: m.CupsScreen }))));
 const loadCrazy7 = retryImport(() => import('./components/Crazy7Table'));
 const loadRang = retryImport(() => import('./components/RangTable'));
 const loadBluff = retryImport(() => import('./components/Table'));
@@ -62,6 +66,10 @@ export default function App() {
   const inRoom = view !== null;
   const { refresh } = auth;
   const settled = view?.coinResults != null;
+  // cups live outside rooms: their screens show whenever no room is open (logged-in players only)
+  const cups = useLiveCups(auth, actions);
+  const cupNav = useCupNav();
+  const cupsOpen = cupNav.open && auth.user !== null;
 
   // remote switches (games, banner, maintenance) for the online screens
   useEffect(startSettings, []);
@@ -120,7 +128,7 @@ export default function App() {
 
   let screen;
   // a new screen gets a fresh error boundary
-  const screenKey = replaced ? 'replaced' : !view ? (offline ? 'offline' : adminOpen ? 'admin' : 'home') : view.phase === 'lobby' ? 'lobby' : `table:${view.config.game}`;
+  const screenKey = replaced ? 'replaced' : !view ? (offline ? 'offline' : adminOpen ? 'admin' : cupsOpen ? 'cups' : 'home') : view.phase === 'lobby' ? 'lobby' : `table:${view.config.game}`;
   if (offline && !view && !replaced) {
     // needs no server, so it doesn't wait for the intro
     screen = <OfflineApp onExit={() => setOffline(false)} myName={auth.user?.displayName} />;
@@ -138,6 +146,8 @@ export default function App() {
     );
   } else if (!view && adminOpen && auth.user?.role === 'admin') {
     screen = <AdminPanel auth={auth} onBack={() => setAdminOpen(false)} onWatch={(code) => actions.adminWatch(code, auth.user?.displayName ?? 'Admin')} />;
+  } else if (!view && cupsOpen) {
+    screen = <CupsScreen source={cups} />;
   } else if (!view) {
     screen = (
       <Home
@@ -148,8 +158,13 @@ export default function App() {
         onOpenAdmin={() => setAdminOpen(true)}
         pendingWatch={pendingWatch}
         onOffline={() => setOffline(true)}
+        onCups={openCups}
+        cupsLogin={cupNav.open && cupNav.fromLink}
       />
     );
+  } else if (view.phase === 'lobby' && view.cupMatch) {
+    // a cup match room: who's expected and the countdown, no room settings
+    screen = <CupMatchLobby view={view} actions={actions} source={cups} />;
   } else if (view.phase === 'lobby') {
     screen = <Lobby view={view} actions={actions} auth={auth} nudged={nudged} />;
   } else if (isPlugged(view.config.game)) {
@@ -169,7 +184,7 @@ export default function App() {
 
   return (
     <RoomCtx.Provider value={roomCtx}>
-      <ErrorBoundary key={screenKey} where={screenKey} onHome={view ? actions.goHome : () => (setAdminOpen(false), setOffline(false))}>
+      <ErrorBoundary key={screenKey} where={screenKey} onHome={view ? actions.goHome : () => (setAdminOpen(false), setOffline(false), closeCups())}>
         <Suspense fallback={null}>{screen}</Suspense>
       </ErrorBoundary>
       {/* shop win bursts and entry flashes, for both games and the lobby */}
@@ -194,13 +209,13 @@ export default function App() {
           onIgnore={() => actions.dismissInvite(invite.key)}
         />
       )}
+      {/* cups: my match is ready (a pill over the table while I'm playing), a friend's cup invite; held back while another popup is up */}
+      {auth.user && !replaced && <CupAlerts source={cups} busy={seatedInGame} hidden={!!invite || auth.bonus > 0} />}
       {auth.bonus > 0 && !invite && <BonusPopup amount={auth.bonus} streak={auth.user?.loginStreak} onClose={auth.clearBonus} />}
       {/* admin gifts after the daily bonus popup */}
       {auth.gifts.length > 0 && auth.bonus === 0 && !invite && <GiftPopup gifts={auth.gifts} onClose={auth.clearGifts} />}
       {/* private rooms: the remove vote over any screen, and the PIN a locked room asks for */}
       <VoteBanner view={replaced ? null : view} actions={actions} />
-      {/* a knockout cup on: its bracket one tap away over any game */}
-      {view && !replaced && <CupTab view={view} />}
       <PinPrompt ask={pinAsk} onJoin={(pin) => pinAsk && void actions.join(pinAsk.code, pinAsk.name, pin)} onClose={actions.clearPinAsk} />
       {/* phones held upright: turn sideways (shown by CSS only in portrait on touch screens) */}
       <RotateGate />

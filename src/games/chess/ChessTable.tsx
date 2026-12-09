@@ -255,7 +255,7 @@ function ChessTableInner({ view, actions, bubbles, auth, notes = [], cv }: Table
         watchNote="👀 Watching · the engine's best move is shown"
         myIcon={myColor ? <span className="ch-you-piece"><PieceSvg role="k" color={myColor} set={looks.set} /></span> : undefined}
         youAre={myColor ? { color: myColor === 'w' ? '#f4efe3' : '#3a3430', name: sideName(myColor) } : undefined}
-        over={overReady && <ChessOver view={view} cv={cv} myColor={myColor} onNext={() => base.setOverSeen(true)} onRematch={view.hostId === view.meId ? actions.rematch : undefined} />}
+        over={overReady && <ChessOver view={view} cv={cv} myColor={myColor} onNext={() => base.setOverSeen(true)} onRematch={view.hostId === view.meId && !view.cupMatch ? actions.rematch : undefined} />}
       />
     </main>
   );

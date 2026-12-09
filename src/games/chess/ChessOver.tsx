@@ -32,17 +32,27 @@ export function ChessOver({ view, cv, myColor, onNext, onRematch }: Props) {
   const nameOf = (c: Color) =>
     cv.players[c] === view.meId ? "You" : (who(c)?.name ?? sideName(c));
   const won = !!myColor && cv.result?.winner === myColor;
+  // in a cup an aborted game is the leaver's loss: whoever left, else the side that never moved
+  const cupLeft: Color | null =
+    view.cupMatch && cv.result?.reason === "abort"
+      ? ((["w", "b"] as Color[]).find((c) => view.leftPlayers.some((p) => p.id === cv.players[c])) ?? cv.turn)
+      : null;
+  const leftIsMe = !!cupLeft && cv.players[cupLeft] === view.meId;
   const title = !cv.result
     ? "Game over"
-    : cv.result.reason === "abort"
-      ? "Game aborted"
-      : !myColor
-        ? resultTitle(cv.result)
-        : !cv.result.winner
-          ? "🤝 Draw"
-          : won
-            ? "🏆 You won!"
-            : "You lost";
+    : cupLeft
+      ? leftIsMe
+        ? "You left the game"
+        : `${nameOf(cupLeft)} left the game`
+      : cv.result.reason === "abort"
+        ? "Game aborted"
+        : !myColor
+          ? resultTitle(cv.result)
+          : !cv.result.winner
+            ? "🤝 Draw"
+            : won
+              ? "🏆 You won!"
+              : "You lost";
 
   useEffect(() => {
     if (!won || reducedMotion()) return;
@@ -101,9 +111,13 @@ export function ChessOver({ view, cv, myColor, onNext, onRematch }: Props) {
             <h2 className="lu-over-title">{title}</h2>
             {cv.result && (
               <p className="ch-over-why">
-                {cv.result.reason === "abort"
-                  ? "Nobody wins"
-                  : `${resultTitle(cv.result)} · ${reasonText(cv.result.reason)}`}
+                {cupLeft
+                  ? leftIsMe
+                    ? "In the cup it counts as your loss"
+                    : `In the cup it counts as ${nameOf(cupLeft)}'s loss`
+                  : cv.result.reason === "abort"
+                    ? "Nobody wins"
+                    : `${resultTitle(cv.result)} · ${reasonText(cv.result.reason)}`}
               </p>
             )}
             <ol className="ch-over-rows">

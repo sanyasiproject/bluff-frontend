@@ -4,7 +4,6 @@ import { useState, type ReactNode, useEffect } from 'react';
 import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
 import { cx } from '../lib/cards';
-import { CupSheet, cupProgress } from './CupCard';
 import { compactCoins } from '../lib/coins';
 import { inviteLink, inviteMessage, inviteText } from '../lib/invite';
 import { APP_NAME, gameInfo, type PublicPlayer, type RoomView } from '../types';
@@ -59,7 +58,7 @@ interface Props {
   children: ReactNode;
 }
 
-type Sheet = { kind: 'invite' } | { kind: 'seat'; slot: number | null } | { kind: 'watchers' } | { kind: 'cup' };
+type Sheet = { kind: 'invite' } | { kind: 'seat'; slot: number | null } | { kind: 'watchers' };
 
 /** the game chip in the top bar, from the catalog: a small drawing and the name */
 const gameChip = (v: RoomView) => (
@@ -310,11 +309,6 @@ export function LobbyRoom(props: Props) {
         </div>
         <div className="room-dock-left">
           {props.leaveButton}
-          {view.cup !== undefined && (view.cup || isHost) && (
-            <button type="button" className={cx('btn ghost room-invite', view.cup && !view.cup.championId && 'on')} onClick={() => setSheet({ kind: 'cup' })}>
-              {view.cup ? `🏆 Cup ${cupProgress(view.cup)}` : '🏆 Cup'}
-            </button>
-          )}
           {props.invite && (
             <button type="button" className="btn ghost room-invite" onClick={() => setSheet({ kind: 'invite' })}>
               📨 Invite
@@ -337,7 +331,6 @@ export function LobbyRoom(props: Props) {
         </SettingsDrawer>
       )}
 
-      {sheet?.kind === 'cup' && <CupSheet view={view} isHost={isHost} onStart={(o) => void actions.startCup(o)} onEnd={() => void actions.endCup()} onClose={close} />}
       {sheet?.kind === 'invite' && props.invite && (
         <Backdrop onClose={close} panel="room-sheet">
           <h3>📨 Invite to room <span className="room-sheet-code" data-no-translate>{view.code}</span></h3>

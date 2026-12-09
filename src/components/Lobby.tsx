@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { api, errorText } from '../lib/api';
 import { useBack } from '../lib/back';
 import { cx } from '../lib/cards';
-import { CupCard } from './CupCard';
 import { socket } from '../lib/socket';
 import { formatCoins, compactCoins } from '../lib/coins';
 import { markTutorialSeen, tutorialSeen } from '../lib/tutorial';
@@ -399,9 +398,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
     />
   );
 
-  // during a cup the bracket picks who plays, and no bots join
-  const cupOn = !!view.cup && !view.cup.championId;
-  const modeRow = cupOn ? null : (
+  const modeRow = (
     <section className="mode-row">
       <span className="grow">{meWatching ? "You're watching" : "You're playing"}</span>
       <div className="mini-seg" role="group" aria-label="Play or watch">
@@ -591,7 +588,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
           meWatching ? (!meWatching.byChoice ? 'Seats are full · you get the next free one' : seatsFull ? `All ${maxSeats} seats are taken right now` : null) : null
         }
         seatsFull={seatsFull}
-        canAddBot={isHost && !seatsFull && people < ROOM_LIMIT && !cupOn}
+        canAddBot={isHost && !seatsFull && people < ROOM_LIMIT}
         startBlock={startBlock}
         leaveButton={leaveButton}
         modeRow={modeRow}
@@ -634,7 +631,6 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
       {liveVoice}
       {invite}
       {modeRow}
-      <CupCard view={view} isHost={isHost} onStart={(o) => void actions.startCup(o)} onEnd={() => void actions.endCup()} />
 
       <section className="panel">
         <h2 className="section-title">
@@ -687,7 +683,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
             ),
           )}
         </ul>
-        {isHost && !seatsFull && people < ROOM_LIMIT && !cupOn && (
+        {isHost && !seatsFull && people < ROOM_LIMIT && (
           <>
             <button className="btn block add-bot" disabled={ranked} onClick={() => void actions.addBot()}>
               🤖 Add a bot

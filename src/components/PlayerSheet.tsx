@@ -13,6 +13,7 @@ import { Avatar } from './Avatar';
 import { PastSeasons, RankChip } from './Ranked';
 import { RivalPanel } from './Rivals';
 import { MuteButton } from './MuteButton';
+import { TrophyShelf } from '../cups/TrophyShelf';
 
 const pct = (n: number | null) => (n === null ? '–' : `${n}%`);
 
@@ -153,6 +154,7 @@ export function PlayerSheet({ auth, name, username, level, avatar = null, childr
                   ))}
                 </p>
               )}
+              {p.trophies && p.trophies.length > 0 && <TrophyShelf trophies={p.trophies} won={p.stats.cupsWon} played={p.stats.cupsPlayed} compact />}
               {p.status === 'friend' && <RivalPanel auth={auth} username={p.username} />}
               {friend}
             </>

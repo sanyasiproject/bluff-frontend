@@ -23,7 +23,7 @@ startTurnedScroll();
 // Hindi, when chosen, is applied over the rendered page
 startI18n();
 
-// dev only: ?art=1 / ?ogCard / ?ludoPreview / ?chessPreview / ?carromPreview / ?bombPreview / ?seaPreview / ?gomokuPreview / ?sikkaPreview / ?bingoPreview / ?tapuPreview / ?gotiPreview / ?navaPreview / ?rastaPreview / ?ankPreview / ?ultimatePreview / ?wordhuntPreview / ?snakesPreview / ?rmcsPreview / ?homePreview / ?lobbyPreview show screens on fake data (no server); dropped from production builds
+// dev only: ?art=1 / ?ogCard / ?ludoPreview / ?chessPreview / ?carromPreview / ?bombPreview / ?seaPreview / ?gomokuPreview / ?sikkaPreview / ?bingoPreview / ?tapuPreview / ?gotiPreview / ?navaPreview / ?rastaPreview / ?ankPreview / ?ultimatePreview / ?wordhuntPreview / ?snakesPreview / ?rmcsPreview / ?homePreview / ?lobbyPreview / ?cupsPreview show screens on fake data (no server); dropped from production builds
 const q = new URLSearchParams(location.search);
 const LudoPreview = !import.meta.env.DEV
   ? null
@@ -79,7 +79,9 @@ const LudoPreview = !import.meta.env.DEV
       ? lazy(() => import('./games/devPreviews').then((m) => ({ default: m.HomePreview })))
       : q.has('lobbyPreview')
         ? lazy(() => import('./games/devPreviews').then((m) => ({ default: m.LobbyPreview })))
-        : null;
+        : q.has('cupsPreview')
+          ? lazy(() => import('./cups/Preview').then((m) => ({ default: m.CupsPreview })))
+          : null;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

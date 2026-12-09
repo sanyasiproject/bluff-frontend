@@ -27,6 +27,7 @@ import { SERVER_URL } from '../lib/socket';
 import { LessonChooser } from './tutorial/LessonOffer';
 import { TutorialPage } from './tutorial/TutorialPage';
 import { markTutorialSeen } from '../lib/tutorial';
+import { CupHomeStrip } from '../cups/CupAlerts';
 import type { GameKind } from '../types';
 
 interface HomeProps {
@@ -39,9 +40,13 @@ interface HomeProps {
   pendingWatch: PendingWatch | null;
   /** opens offline pass-and-play */
   onOffline?: () => void;
+  /** opens the 🏆 Cups screens (logged-in players) */
+  onCups?: () => void;
+  /** a ?cup= link waits for a login: Log in opens by itself for guests */
+  cupsLogin?: boolean;
 }
 
-export function Home({ status, connectionId, actions, auth, onOpenAdmin, pendingWatch, onOffline }: HomeProps) {
+export function Home({ status, connectionId, actions, auth, onOpenAdmin, pendingWatch, onOffline, onCups, cupsLogin }: HomeProps) {
   const [name, setName] = useState(loadName);
   const [invite, setInvite] = useState(inviteCode);
   const [busy, setBusy] = useState(false);
@@ -65,6 +70,8 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
   const game = gameEnabled(settings, pickedGame) ? pickedGame : featured;
   const [friends, setFriends] = useState(false);
   const [accountSheet, setAccountSheet] = useState<'login' | 'register' | null>(null);
+  // a guest who tapped Cups lands on Cups once logged in
+  const [cupsAfterLogin, setCupsAfterLogin] = useState(false);
   /** How to play: choosing a lesson, then the lesson itself */
   const [chooser, setChooser] = useState(false);
   const [lesson, setLesson] = useState<GameKind | null>(null);
@@ -82,6 +89,19 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
   useEffect(() => {
     if (play) prefetchTable(game);
   }, [play, game]);
+
+  // a cup invite link opened by a guest: cups need an account, so Log in comes up first
+  const askCupLogin = !!cupsLogin && !auth.user && !auth.checking;
+  useEffect(() => {
+    if (askCupLogin) setAccountSheet('login');
+  }, [askCupLogin]);
+  useEffect(() => {
+    if (!cupsAfterLogin) return;
+    if (auth.user) {
+      setCupsAfterLogin(false);
+      onCups?.();
+    } else if (!accountSheet) setCupsAfterLogin(false);
+  }, [cupsAfterLogin, auth.user, accountSheet, onCups]);
 
   // a sleeping free server needs up to a minute to wake up
   useEffect(() => {
@@ -195,6 +215,8 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
         <div className="nt-side">
           {maintenance && settings && <MaintenanceCard maintenance={settings.maintenance} canRejoin={!!saved && online} />}
           <GameHub onPick={openGame} />
+          {/* cups that need me: a ready match (▶ with its countdown), a lobby filling up, or a guest's cup link */}
+          <CupHomeStrip onLogin={() => setAccountSheet('login')} />
           {serverStatus && <div className="home-sub">{serverStatus}</div>}
           {/* pass-and-play on this phone; big when the server can't be reached */}
           <div className="nt-side-row">
@@ -209,7 +231,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
 
       {/* everything else: one floating dock */}
       <div className="home-bottom">
-        <HomeDock auth={auth} online={online} onHowTo={() => setChooser(true)} onFriends={() => setFriends(true)} onLogin={() => setAccountSheet('login')} />
+        <HomeDock auth={auth} online={online} onHowTo={() => setChooser(true)} onFriends={() => setFriends(true)} onLogin={() => setAccountSheet('login')} onCups={onCups} onCupsLogin={() => (setCupsAfterLogin(true), setAccountSheet('login'))} />
       </div>
 
       {play && (

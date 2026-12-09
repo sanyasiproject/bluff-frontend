@@ -3,7 +3,7 @@ import { inviteCode } from './lib/invite';
 import { pushPileReaction } from './lib/pileReactions';
 import { request, ServerError, setRejoining, socket } from './lib/socket';
 import { speak, speakLine, voiceShiftOf } from './lib/speech';
-import { clearSession, forgetTabSession, loadSavedSession, loadTabSession, saveName, saveSession, type Session } from './lib/storage';
+import { clearSession, forgetTabSession, loadName, loadSavedSession, loadTabSession, saveName, saveSession, type Session } from './lib/storage';
 import {
   ADMIN_ROOM_TEXT,
   KICKED_TEXT,
@@ -36,6 +36,7 @@ import {
 import { mutedMember } from './lib/mute';
 import { resetServerClock, sampleServerTime, sampleView } from './lib/serverClock';
 import { sfx } from './lib/sounds';
+import { openCup } from './cups/nav';
 
 export interface Invite extends InviteEvent {
   key: number;
@@ -321,13 +322,19 @@ export function useBluff() {
       sfx.nudge();
       setNudged({ from, key: ++noteSeq });
     };
-    const onKicked = ({ code, admin, vote, banMin, forfeit }: RoomKickedEvent) => {
+    const onKicked = ({ code, admin, vote, banMin, forfeit, cup }: RoomKickedEvent) => {
+      const cupCode = viewRef.current?.cupMatch?.code ?? null;
       session.current = null;
       clearSession();
       viewRef.current = null;
       setView(null);
+      // a cup closed its match room (match settled, host ended the cup…): its reason, and back to the cup's page
+      if (cup) {
+        pushNote('info', cup, true);
+        if (cupCode) openCup(cupCode);
+      }
       // an admin closed the room or removed me: said plainly, and it pops up
-      if (admin) pushNote('error', ADMIN_ROOM_TEXT[admin], true);
+      else if (admin) pushNote('error', ADMIN_ROOM_TEXT[admin], true);
       // voted out: the room's wait time, and whether it counted as my forfeit
       else if (vote) pushNote('error', forfeit ? `${KICKED_TEXT.vote(code, banMin ?? 10)}. ${KICKED_TEXT.forfeit}` : KICKED_TEXT.vote(code, banMin ?? 10), true);
       else pushNote('error', KICKED_TEXT.host(code));
@@ -396,6 +403,16 @@ export function useBluff() {
       session.current = { code: res.code, token: res.token, name };
       saveSession(session.current);
       saveName(name);
+    };
+    // a cup match room: the server gave up my old room's seat to seat me there
+    const intoCupRoom = (res: Entered) => {
+      if (viewRef.current && viewRef.current.code !== res.code) {
+        session.current = null;
+        clearSession();
+        viewRef.current = null;
+        setView(null);
+      }
+      enter(res, loadName());
     };
     return {
       /** game: the game picked on Home (newer servers start the room in it; otherwise it is switched on the first view) */
@@ -470,6 +487,11 @@ export function useBluff() {
       /** admin Rooms: watch any room (no PIN, no host's yes); true once I'm in */
       adminWatch: async (code: string, name: string) =>
         (await run(async () => enter(await request<Entered>('admin:watch', { code }), name))) !== null,
+      /** cups: my seat in my match's room (the server opens it if needed); true once I'm in */
+      cupPlay: async (id: string, match: string) => (await run(async () => intoCupRoom(await request<Entered>('cup:play', { id, match })))) !== null,
+      /** cups: watch a match (board: one board of a team match); true once I'm in */
+      cupWatch: async (id: string, match: string, board?: number) =>
+        (await run(async () => intoCupRoom(await request<Entered>('cup:watch', { id, match, ...(board !== undefined && { board }) })))) !== null,
       /** host: a bot takes a free seat */
       addBot: () => run(() => request('room:addBot')),
       /** asks a friend to let me into their room (to play or watch); I get in when they say yes */
@@ -527,9 +549,6 @@ export function useBluff() {
       voteApprove: (yes: boolean) => run(() => request('room:voteApprove', { yes })),
       /** host: let watchers chat and talk, or mute them (any time) */
       setWatchTalk: (on: boolean) => run(() => request('room:watchTalk', { on })),
-      /** host: draw everyone playing into a knockout cup, or end it */
-      startCup: (opts: { size: number; order: string[] | null }) => run(() => request('cup:start', opts)),
-      endCup: () => run(() => request('cup:end')),
       setConfig: (config: GameConfig) => run(() => request('room:config', config)),
       start: () => run(() => request('room:start')),
       /** lobby: ready to start, or not yet (the host starts once everyone is ready) */

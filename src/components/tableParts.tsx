@@ -21,6 +21,7 @@ import { WatchTalkMenuButton } from './WatchTalk';
 import { SazaTag } from './Saza';
 import { StreakMark, TurnCountdown } from './TurnTimer';
 import { VoiceSettings } from './VoiceSettings';
+import { CupRoomChip } from '../cups/CupRoomChip';
 
 interface SeatProps {
   player: PublicPlayer;
@@ -185,6 +186,7 @@ export function GameMenu({
   return (
     <Backdrop onClose={onClose}>
       <h3>Room {view.code}</h3>
+      {view.cupMatch && <CupRoomChip link={view.cupMatch} />}
       <p className="game-rules-line">
         {c.game !== 'rang' && !isPlugged(c.game) && `${c.decks === 2 ? '2 decks' : '1 deck'} · `}
         {isPlugged(c.game)
@@ -214,7 +216,8 @@ export function GameMenu({
             🏁 End game · {view.teams ? `${winner.name}'s team` : winner.name} wins
           </button>
         )}
-        {onStop && (
+        {/* a cup match can't be stopped for everyone: a player may only leave (a forfeit) */}
+        {onStop && !view.cupMatch && (
           <button className="btn block danger-text" onClick={onStop}>
             ⏹ Stop game for everyone
           </button>

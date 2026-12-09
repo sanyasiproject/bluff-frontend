@@ -30,6 +30,7 @@ import { DailyLadder, FormStrip, Meter } from './ProfileParts';
 import { GameHistory } from './GameHistory';
 import { LookPicker } from './LookPicker';
 import { GameStats } from './GameStats';
+import { TrophyShelf } from '../cups/TrophyShelf';
 import '../styles/land-hub.css';
 import { LudoLookRows } from '../games/ludo/LudoLooks';
 import { ChessLookRows } from '../games/chess/ChessLookRows';
@@ -227,6 +228,10 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
                   </>
                 )}
               </section>
+              {/* cups won as trophies, once this account has played a cup */}
+              {((s.cupsPlayed ?? 0) > 0 || (user.trophies?.length ?? 0) > 0) && (
+                <TrophyShelf trophies={user.trophies ?? []} won={s.cupsWon} played={s.cupsPlayed} className="panel" />
+              )}
               <section className="panel stack-tight">
                 <h3 className="section-title">Bluff play style</h3>
                 <Meter
