@@ -10,6 +10,7 @@ import { AdminStats } from './AdminStats';
 import { AdminSwitches } from './AdminSwitches';
 import { AdminGames } from './AdminGames';
 import { AdminEconomy } from './AdminEconomy';
+import { AdminCups } from './AdminCups';
 import { AdminRooms, takeBackToRooms } from './AdminRooms';
 import { AdminUserPage } from './AdminUserPage';
 import { BackButton } from './BackButton';
@@ -222,7 +223,7 @@ export function AdminPanel({ auth, onBack, onWatch }: { auth: Auth; onBack: () =
   const [error, setError] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   /** Stats first; Users is the search; back from watching a room, Rooms */
-  const [tab, setTab] = useState<'stats' | 'users' | 'switches' | 'games' | 'economy' | 'rooms'>(() => (takeBackToRooms() ? 'rooms' : 'stats'));
+  const [tab, setTab] = useState<'stats' | 'users' | 'switches' | 'games' | 'economy' | 'rooms' | 'cups'>(() => (takeBackToRooms() ? 'rooms' : 'stats'));
   /** where Stats puts its Refresh button, in the header */
   const [slot, setSlot] = useState<HTMLSpanElement | null>(null);
   useBack(onBack);
@@ -273,6 +274,9 @@ export function AdminPanel({ auth, onBack, onWatch }: { auth: Auth; onBack: () =
           <button role="tab" className={cx(tab === 'rooms' && 'on')} aria-selected={tab === 'rooms'} onClick={() => setTab('rooms')}>
             🚪 Rooms
           </button>
+          <button role="tab" className={cx(tab === 'cups' && 'on')} aria-selected={tab === 'cups'} onClick={() => setTab('cups')}>
+            🏆 Cups
+          </button>
         </div>
         <span className="grow" />
         <span className="admin-head-slot" ref={setSlot} />
@@ -288,6 +292,7 @@ export function AdminPanel({ auth, onBack, onWatch }: { auth: Auth; onBack: () =
       {tab === 'games' && <AdminGames auth={auth} />}
       {tab === 'economy' && <AdminEconomy auth={auth} onOpenUser={setOpenId} />}
       {tab === 'rooms' && <AdminRooms auth={auth} onWatch={onWatch} />}
+      {tab === 'cups' && <AdminCups auth={auth} onLeave={onBack} />}
 
       {/* landscape: app switches on the left, the user list on the right */}
       <div className="lp2-admin" hidden={tab !== 'users'}>
