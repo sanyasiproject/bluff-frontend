@@ -4,7 +4,7 @@ import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
 import { cx } from '../lib/cards';
 import { lastGame } from '../games/lastPlayed';
-import { FEATURE_ROTATE_MS, useFeatureRotation } from '../lib/featureRotation';
+import { FEATURE_ROTATE_MS, useFeatureRotation, useFeatureSwipe } from '../lib/featureRotation';
 import { gameIsNew, listedGames, useSettings } from '../lib/settings';
 import { byPopularity, GAME_CATALOG, gameInfo, type GameKind, type PublicSettings } from '../types';
 import '../styles/feature-rotate.css';
@@ -29,19 +29,27 @@ interface Props {
 
 export function HomeFeatured({ kind: start, onPlay, onCode, chip }: Props) {
   const settings = useSettings();
-  const list = useMemo(() => byPopularity(listedGames(settings), settings?.popular).map((x) => x.kind), [settings]);
+  const list = useMemo(() => byPopularity(listedGames(settings), settings?.popular, (g) => gameIsNew(settings, g)).map((x) => x.kind), [settings]);
   // held: a finger or the mouse on the card keeps this game
   const [held, setHeld] = useState(false);
-  const kind = useFeatureRotation(start, list, held);
+  const { kind, step } = useFeatureRotation(start, list, held);
+  const swipe = useFeatureSwipe(step);
   const g = gameInfo(kind);
   const isNew = gameIsNew(settings, g);
   const hold = {
     onPointerEnter: (e: PointerEvent) => e.pointerType === 'mouse' && setHeld(true),
     onPointerLeave: () => setHeld(false),
-    onPointerDown: () => setHeld(true),
-    onPointerUp: (e: PointerEvent) => e.pointerType !== 'mouse' && setHeld(false),
+    onPointerDown: (e: PointerEvent) => {
+      setHeld(true);
+      swipe.onPointerDown(e);
+    },
+    onPointerUp: (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') setHeld(false);
+      swipe.onPointerUp(e);
+    },
     onPointerCancel: () => setHeld(false),
   };
+  const play = () => !swipe.swiped() && onPlay(kind);
   return (
     <section
       className={cx('nt-feature', held && 'is-held')}
@@ -49,9 +57,19 @@ export function HomeFeatured({ kind: start, onPlay, onCode, chip }: Props) {
       aria-label={`Featured: ${g.name}`}
       {...hold}
     >
-      <button key={`art-${kind}`} type="button" className="nt-feature-art nt-feature-swap" tabIndex={-1} aria-hidden onClick={() => onPlay(kind)}>
+      <button key={`art-${kind}`} type="button" className="nt-feature-art nt-feature-swap" tabIndex={-1} aria-hidden onClick={play}>
         <GameArt kind={kind} className="nt-float-slow" />
       </button>
+      {list.length > 1 && (
+        <>
+          <button type="button" className="nt-feature-nav prev" aria-label="Previous game" onClick={() => step(-1)}>
+            ‹
+          </button>
+          <button type="button" className="nt-feature-nav next" aria-label="Next game" onClick={() => step(1)}>
+            ›
+          </button>
+        </>
+      )}
       {list.length > 1 && <span key={`t-${kind}`} className="nt-feature-timer" aria-hidden />}
       <div className="nt-feature-top">
         {isNew ? <span className="nt-badge new">New</span> : <span className="nt-badge">Featured</span>}
@@ -67,7 +85,7 @@ export function HomeFeatured({ kind: start, onPlay, onCode, chip }: Props) {
           </span>
         </div>
         <div className="nt-feature-actions">
-          <button type="button" className="nt-btn big nt-feature-play" onClick={() => onPlay(kind)}>
+          <button type="button" className="nt-btn big nt-feature-play" onClick={play}>
             <Icon name="play" size={22} accent="#3a2400" /> Play {g.name}
           </button>
           <button type="button" className="nt-btn ghost nt-feature-code" onClick={onCode}>

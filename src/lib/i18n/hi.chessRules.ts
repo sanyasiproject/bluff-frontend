@@ -2,6 +2,7 @@ import type { Dict, Pattern } from './types';
 
 // Chess: rules (basics, each variant, diagram notes) and Profile → Chess
 export const D: Dict = {
+  '🏆 Top 50': '🏆 टॉप 50',
   '2 players, White moves first. Tap a piece, then a square (or drag it). Dots show where it can go, rings show captures.':
     '2 खिलाड़ी, पहली चाल सफ़ेद की। मोहरा टैप करें, फिर खाना (या खींचें)। बिंदु बताते हैं कहाँ जा सकता है, घेरे बताते हैं क्या कट सकता है।',
   'Checkmate wins: the king is attacked and has no way out. Stalemate, not enough pieces to mate, the same position three times and 50 moves without a capture or pawn move are draws.':
@@ -67,6 +68,7 @@ export const D: Dict = {
 
 export const P: Pattern[] = [
   [/^🏆 (.+) top 50$/, (m, tr) => `🏆 ${tr(m[1])} टॉप 50`],
+  [/^(\d+) games?$/, '$1 गेम'],
   [/^You are #(\d+)$/, 'आप #$1 पर हैं'],
   [/^low (\d+) · peak (\d+) · now (\d+)$/, 'न्यूनतम $1 · शिखर $2 · अभी $3'],
 ];

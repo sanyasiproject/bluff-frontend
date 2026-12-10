@@ -61,6 +61,7 @@ export function ChessProfile({ auth }: { auth: Auth }) {
                 <span aria-hidden>{p.icon}</span>
                 <small>{p.name}</small>
                 <b>{chessRatingText(r ?? fresh())}</b>
+                <i>{r?.games === 1 ? '1 game' : `${r?.games ?? 0} games`}</i>
               </button>
             );
           })}
@@ -72,7 +73,6 @@ export function ChessProfile({ auth }: { auth: Auth }) {
           </h3>
           <div className="ch-perf-stats">
             <span><b>{Math.round(rating.peak)}</b><small>peak</small></span>
-            <span><b>{rating.games}</b><small>games</small></span>
             <span><b className="ch-w">{rating.w}</b><small>won</small></span>
             <span><b className="ch-l">{rating.l}</b><small>lost</small></span>
             <span><b>{rating.d}</b><small>drawn</small></span>
@@ -89,7 +89,7 @@ export function ChessProfile({ auth }: { auth: Auth }) {
             🕘 Recent games
           </button>
           <button role="tab" aria-selected={pane === 'board'} className={cx(pane === 'board' && 'on')} onClick={() => setPane('board')}>
-            {`🏆 ${name} top 50`}
+            🏆 Top 50
           </button>
         </div>
         {err && <p className="muted small">{err}</p>}

@@ -25,8 +25,8 @@ export function GameHub({ onPick }: { onPick: (kind: GameKind) => void }) {
   };
   // games an admin hid or switched off are left out (still playable by code); the one played last keeps its ▶ mark
   const settings = useSettings();
-  // most played by everyone first (the server's last 30 days)
-  const shown = byPopularity(listedGames(settings), settings?.popular);
+  // NEW games first, then most played by everyone (the server's last 30 days)
+  const shown = byPopularity(listedGames(settings), settings?.popular, (g) => gameIsNew(settings, g));
   const games = shown.filter((g) => cat === 'all' || g.category === cat);
   const count = (c: GameCategory) => shown.filter((g) => g.category === c).length;
   return (

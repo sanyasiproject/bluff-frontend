@@ -1,5 +1,6 @@
-// Profile: a card per game from stats.perGame (older accounts fall back to the old totals), with Ludo's own counts
-import type { CSSProperties } from 'react';
+// Profile: a card per game from stats.perGame (older accounts fall back to the old totals), with Ludo's own counts; folded at first
+import { useState, type CSSProperties } from 'react';
+import { cx } from '../lib/cards';
 import { GAME_CATALOG, type GameKind, type LifetimeStats } from '../types';
 import { percent } from '../lib/progress';
 import { GameArt } from '../art/GameArt';
@@ -22,11 +23,25 @@ export function GameStats({ stats }: { stats: LifetimeStats }) {
     const wins = t ? t.wins : null;
     return { g, t, played, wins };
   });
+  // folded each time Profile opens: one line of totals, the cards on tap
+  const [open, setOpen] = useState(false);
+  const total = cards.reduce((n, c) => n + c.played, 0);
+  const top = cards.reduce<(typeof cards)[number] | null>((best, c) => (c.played > (best?.played ?? 0) ? c : best), null);
   return (
     <section className="panel stack-tight game-stats">
-      <h3 className="section-title">
-        <Icon name="play" size={20} /> Games
-      </h3>
+      <button type="button" className="fold-head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span className="gs-head">
+          <h3 className="section-title">
+            <Icon name="play" size={20} /> Games
+          </h3>
+          <small className="muted">{total === 0 ? 'No games yet' : top ? `${total} played · most: ${top.g.name}` : `${total} played`}</small>
+        </span>
+        <span className={cx('fold-btn', open && 'open')}>
+          {open ? 'Hide' : 'Show'} <i aria-hidden>▾</i>
+        </span>
+      </button>
+      {open && (
+        <>
       <div className="gs-grid">
         {cards.map(({ g, t, played, wins }) => (
           <div key={g.kind} className="gs-card" style={{ '--c1': g.colors[0], '--c2': g.colors[1] } as CSSProperties}>
@@ -130,6 +145,8 @@ export function GameStats({ stats }: { stats: LifetimeStats }) {
         ))}
       </div>
       {!stats.perGame && <p className="muted small">Wins per game count from your next game.</p>}
+        </>
+      )}
     </section>
   );
 }
