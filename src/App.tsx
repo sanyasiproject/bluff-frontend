@@ -12,6 +12,7 @@ import { Reactions } from './components/Reactions';
 import { ShopFx } from './components/ShopFx';
 import { RotateGate } from './components/RotateGate';
 import { LiveVoiceSync } from './components/LiveVoice';
+import { CupVoiceSync } from './cups/voice/follow';
 import { JoinAsks } from './components/JoinAsks';
 import { Splash } from './components/Splash';
 import { Toasts } from './components/Toasts';
@@ -197,6 +198,7 @@ export default function App() {
       <Toasts notes={land && view?.phase === 'playing' ? notes.filter((n) => n.loud || QUIET_IN_GAME.indexOf(n.kind) === -1) : notes} />
       <Reactions items={reactions} />
       <LiveVoiceSync view={replaced ? null : view} />
+      <CupVoiceSync roomCup={replaced ? null : (view?.cupMatch?.cupId ?? null)} />
       {/* people asking me to let them in, top right on any screen */}
       <JoinAsks view={replaced ? null : view} onAnswer={actions.admit} />
       <Flyers items={flyers} onDone={actions.dropFlyer} />

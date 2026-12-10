@@ -3,7 +3,6 @@
 import { lazy, Suspense, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { BackButton } from '../components/BackButton';
 import { WhatsAppIcon } from '../components/Icons';
-import { LiveVoiceButtons, LiveVoiceNotice } from '../components/LiveVoice';
 import { Backdrop, GameOver } from '../components/Overlays';
 import { RoomCtx } from '../components/RoomVote';
 import { Toasts } from '../components/Toasts';
@@ -14,8 +13,8 @@ import { cx } from '../lib/cards';
 import { firstName } from '../lib/invite';
 import { enablePush, pushState, pushTurnedOff } from '../lib/push';
 import { sampleServerTime, serverNow as clockNow } from '../lib/serverClock';
-import { listedGames, useSettings } from '../lib/settings';
-import { socket } from '../lib/socket';
+import { chatOn, getSettings, listedGames, useSettings } from '../lib/settings';
+import { request, socket } from '../lib/socket';
 import { sfx as sounds } from '../lib/sounds';
 import { loadPref, savePref } from '../lib/storage';
 import { APP_NAME, levelOf, type GameInfo, type GameKind, type PublicUser, type RoomView } from '../types';
@@ -390,14 +389,23 @@ export function CupPreviewCase({ screen, fail }: { screen: 'sheet' | 'profile'; 
   ) : null;
 }
 
-// ---------- live voice ----------
+// ---------- cup voice: the connection and the admin switches ----------
 
-/** 🔊 Hear and 🎙️ Mic for the match's players, like any room (hidden while the admin has voice in cups off) */
-export function CupVoice({ view, onToast }: { view: RoomView; onToast: (text: string) => void }) {
-  return (
-    <>
-      <LiveVoiceButtons view={view} onToast={onToast} wide />
-      <LiveVoiceNotice />
-    </>
-  );
+/** a cup event to the server and its answer (throws with a message to show) */
+export const cupRequest = <T extends object = object>(event: string, payload: object = {}): Promise<T> => request<T>(event, payload);
+
+/** listens to a server event; returns a function that stops listening */
+export function onCupEvent<T>(event: string, fn: (payload: T) => void): () => void {
+  socket.on(event, fn as (...args: unknown[]) => void);
+  return () => void socket.off(event, fn as (...args: unknown[]) => void);
+}
+
+/** runs after every reconnect (the server forgets cup voice with the old connection) */
+export const onCupReconnect = (fn: () => void): (() => void) => onCupEvent('connect', fn);
+
+/** live voice and cup voice are on for the app (admin switches; older servers: on) */
+export const cupVoiceOnNow = (): boolean => chatOn(getSettings(), 'voice') && chatOn(getSettings(), 'cupVoice');
+export function useCupVoiceOn(): boolean {
+  const s = useSettings();
+  return chatOn(s, 'voice') && chatOn(s, 'cupVoice');
 }

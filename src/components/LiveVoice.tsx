@@ -1,14 +1,14 @@
 import { useEffect } from 'react';
+import { CupVoiceButtons } from '../cups/voice/CupVoiceButtons';
 import { cx } from '../lib/cards';
 import { setHear, setMic, syncLiveVoice, useLiveVoice } from '../lib/liveVoice';
 import { chatOn, useSettings } from '../lib/settings';
 import { voiceSelf } from '../lib/watchTalk';
 import type { PublicPlayer, RoomView } from '../types';
 
-/** live voice is on for the whole app (an admin switch; older servers: on); in a cup match room the cup voice switch too */
+/** room voice is on for the whole app (an admin switch; older servers: on); cup match rooms use the cup's voice instead */
 export function useVoiceOn(view?: RoomView | null): boolean {
-  const s = useSettings();
-  return chatOn(s, 'voice') && !(view?.cupMatch && !chatOn(s, 'cupVoice'));
+  return chatOn(useSettings(), 'voice') && !view?.cupMatch;
 }
 
 /** keeps live voice in step with the room; mounted once in App */
@@ -21,6 +21,12 @@ export function LiveVoiceSync({ view }: { view: RoomView | null }) {
 
 /** 🔊 hear and 🎙️ talk, each saying ON or OFF; for logged-in players with a seat (and watchers while the host lets them talk), while the host has voice on. wide: the lobby row, with words */
 export function LiveVoiceButtons({ view, onToast, wide = false }: { view: RoomView; onToast: (text: string) => void; wide?: boolean }) {
+  // a cup match room: everyone in the cup talks together
+  if (view.cupMatch) return <CupVoiceButtons cupId={view.cupMatch.cupId} wide={wide} />;
+  return <RoomVoiceButtons view={view} onToast={onToast} wide={wide} />;
+}
+
+function RoomVoiceButtons({ view, onToast, wide }: { view: RoomView; onToast: (text: string) => void; wide: boolean }) {
   const v = useLiveVoice();
   const me = voiceSelf(view);
   const appOn = useVoiceOn(view);
