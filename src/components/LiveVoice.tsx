@@ -5,13 +5,16 @@ import { chatOn, useSettings } from '../lib/settings';
 import { voiceSelf } from '../lib/watchTalk';
 import type { PublicPlayer, RoomView } from '../types';
 
-/** live voice is on for the whole app (an admin switch; older servers: on) */
-export const useVoiceOn = (): boolean => chatOn(useSettings(), 'voice');
+/** live voice is on for the whole app (an admin switch; older servers: on); in a cup match room the cup voice switch too */
+export function useVoiceOn(view?: RoomView | null): boolean {
+  const s = useSettings();
+  return chatOn(s, 'voice') && !(view?.cupMatch && !chatOn(s, 'cupVoice'));
+}
 
 /** keeps live voice in step with the room; mounted once in App */
 export function LiveVoiceSync({ view }: { view: RoomView | null }) {
   // an admin turned live voice off for the whole app: every peer goes
-  const on = useVoiceOn();
+  const on = useVoiceOn(view);
   useEffect(() => syncLiveVoice(on ? view : null), [view, on]);
   return null;
 }
@@ -20,7 +23,7 @@ export function LiveVoiceSync({ view }: { view: RoomView | null }) {
 export function LiveVoiceButtons({ view, onToast, wide = false }: { view: RoomView; onToast: (text: string) => void; wide?: boolean }) {
   const v = useLiveVoice();
   const me = voiceSelf(view);
-  const appOn = useVoiceOn();
+  const appOn = useVoiceOn(view);
   if (!appOn || !me || !me.registered || !view.config.voice) return null;
   const say = (err: string | null) => err && onToast(`🎙️ ${err}`);
   return (

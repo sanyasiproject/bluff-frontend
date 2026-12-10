@@ -189,7 +189,7 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
             <p className="muted small">Off: nobody can send that kind of message. Old messages can still be read and deleted.</p>
             {CHAT_SWITCHES.map(([k, name]) => (
               <div key={k} className="setting-head">
-                <p className="grow">{k === 'voice' ? `🎧 ${name}` : name}</p>
+                <p className="grow">{k === 'voice' ? `🎧 ${name}` : k === 'cupVoice' ? `🏆 ${name}` : name}</p>
                 <Choice<boolean> value={draft.chat[k] !== false} options={[[true, 'On'], [false, 'Off']]} onPick={(on) => setDraft({ ...draft, chat: { ...draft.chat, [k]: on } })} />
               </div>
             ))}

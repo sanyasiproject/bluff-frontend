@@ -19,6 +19,7 @@ export const CHAT_SWITCHES: [keyof AppSettings['chat'], string][] = [
   ['quick', 'Quick chat'],
   ['dm', 'Private messages'],
   ['voice', 'Live voice'],
+  ['cupVoice', 'Voice in cups'],
 ];
 
 /** the blocked words list from the box: trimmed, lower case, no empties or duplicates (the server checks again) */
@@ -60,7 +61,7 @@ export function draftOf(s: AppSettings): Draft {
     banner: { on: !!b, text: b?.text ?? '', textHi: b?.textHi ?? '', kind: b?.kind ?? 'info', expiry: b?.until ? 'keep' : 0, until: b?.until },
     maintenance: { on: !!s.maintenance?.on, text: s.maintenance?.text ?? '', textHi: s.maintenance?.textHi ?? '' },
     // older servers have no chat switches: all on
-    chat: { room: s.chat?.room !== false, quick: s.chat?.quick !== false, dm: s.chat?.dm !== false, voice: s.chat?.voice !== false },
+    chat: { room: s.chat?.room !== false, quick: s.chat?.quick !== false, dm: s.chat?.dm !== false, voice: s.chat?.voice !== false, cupVoice: s.chat?.cupVoice !== false },
     blockedWords: (s.blockedWords ?? []).join('\n'),
   };
 }
