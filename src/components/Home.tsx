@@ -193,7 +193,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
       <div className="home-stage hub-stage nt-stage">
         <HomeFeatured
           kind={featured}
-          onPlay={() => openGame(featured)}
+          onPlay={openGame}
           onCode={() => setPlay(true)}
           chip={
             pendingWatch ? (

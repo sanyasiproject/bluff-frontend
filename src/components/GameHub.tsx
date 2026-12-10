@@ -7,7 +7,7 @@ import { lastGame } from '../games/lastPlayed';
 import { cx } from '../lib/cards';
 import { loadPref, savePref } from '../lib/storage';
 import { gameIsNew, listedGames, useSettings } from '../lib/settings';
-import { GAME_CATEGORIES, type GameCategory, type GameKind } from '../types';
+import { byPopularity, GAME_CATEGORIES, type GameCategory, type GameKind } from '../types';
 
 type Cat = 'all' | GameCategory;
 const CAT_KEY = 'hubCategory';
@@ -23,11 +23,11 @@ export function GameHub({ onPick }: { onPick: (kind: GameKind) => void }) {
     setCat(c);
     savePref(CAT_KEY, c);
   };
-  // the one played last comes first, then the catalog's order
-  // games an admin hid or switched off are left out (still playable by code)
+  // games an admin hid or switched off are left out (still playable by code); the one played last keeps its ▶ mark
   const settings = useSettings();
-  const shown = listedGames(settings);
-  const games = shown.filter((g) => cat === 'all' || g.category === cat).sort((a, b) => Number(b.kind === last) - Number(a.kind === last));
+  // most played by everyone first (the server's last 30 days)
+  const shown = byPopularity(listedGames(settings), settings?.popular);
+  const games = shown.filter((g) => cat === 'all' || g.category === cat);
   const count = (c: GameCategory) => shown.filter((g) => g.category === c).length;
   return (
     <section className="hub" aria-label="Games">

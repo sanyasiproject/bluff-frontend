@@ -1,10 +1,13 @@
-// Home's featured-game banner: big drawn art, name, tagline, players and one gold Play button
-import type { CSSProperties, ReactNode } from 'react';
+// Home's featured-game banner: big drawn art, name, tagline, players and one gold Play button; the game changes every few seconds
+import { useMemo, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
+import { cx } from '../lib/cards';
 import { lastGame } from '../games/lastPlayed';
+import { FEATURE_ROTATE_MS, useFeatureRotation } from '../lib/featureRotation';
 import { gameIsNew, listedGames, useSettings } from '../lib/settings';
-import { GAME_CATALOG, gameInfo, type GameKind, type PublicSettings } from '../types';
+import { byPopularity, GAME_CATALOG, gameInfo, type GameKind, type PublicSettings } from '../types';
+import '../styles/feature-rotate.css';
 
 /** the game to feature: the first new one, else the one played last, else the first in the catalog (only games on Home) */
 export function featuredGame(s: PublicSettings | null = null): GameKind {
@@ -14,29 +17,48 @@ export function featuredGame(s: PublicSettings | null = null): GameKind {
 }
 
 interface Props {
+  /** the usual pick; the card starts here and moves through every game on Home */
   kind: GameKind;
-  /** opens the Play panel with this game picked */
-  onPlay: () => void;
+  /** opens the Play panel with the game shown picked */
+  onPlay: (kind: GameKind) => void;
   /** opens the Play panel to join with a code */
   onCode: () => void;
   /** rejoin / waiting chip, shown over the art */
   chip?: ReactNode;
 }
 
-export function HomeFeatured({ kind, onPlay, onCode, chip }: Props) {
+export function HomeFeatured({ kind: start, onPlay, onCode, chip }: Props) {
+  const settings = useSettings();
+  const list = useMemo(() => byPopularity(listedGames(settings), settings?.popular).map((x) => x.kind), [settings]);
+  // held: a finger or the mouse on the card keeps this game
+  const [held, setHeld] = useState(false);
+  const kind = useFeatureRotation(start, list, held);
   const g = gameInfo(kind);
-  const isNew = gameIsNew(useSettings(), g);
+  const isNew = gameIsNew(settings, g);
+  const hold = {
+    onPointerEnter: (e: PointerEvent) => e.pointerType === 'mouse' && setHeld(true),
+    onPointerLeave: () => setHeld(false),
+    onPointerDown: () => setHeld(true),
+    onPointerUp: (e: PointerEvent) => e.pointerType !== 'mouse' && setHeld(false),
+    onPointerCancel: () => setHeld(false),
+  };
   return (
-    <section className="nt-feature" style={{ '--c1': g.colors[0], '--c2': g.colors[1] } as CSSProperties} aria-label={`Featured: ${g.name}`}>
-      <button type="button" className="nt-feature-art" tabIndex={-1} aria-hidden onClick={onPlay}>
+    <section
+      className={cx('nt-feature', held && 'is-held')}
+      style={{ '--c1': g.colors[0], '--c2': g.colors[1], '--rotate-ms': `${FEATURE_ROTATE_MS}ms` } as CSSProperties}
+      aria-label={`Featured: ${g.name}`}
+      {...hold}
+    >
+      <button key={`art-${kind}`} type="button" className="nt-feature-art nt-feature-swap" tabIndex={-1} aria-hidden onClick={() => onPlay(kind)}>
         <GameArt kind={kind} className="nt-float-slow" />
       </button>
+      {list.length > 1 && <span key={`t-${kind}`} className="nt-feature-timer" aria-hidden />}
       <div className="nt-feature-top">
         {isNew ? <span className="nt-badge new">New</span> : <span className="nt-badge">Featured</span>}
         {chip}
       </div>
       <div className="nt-feature-body">
-        <div className="nt-feature-text">
+        <div key={`txt-${kind}`} className="nt-feature-text nt-feature-swap">
           <h2 className="nt-title nt-feature-name">{g.name}</h2>
           <p className="nt-feature-tag">{g.tagline}</p>
           <span className="nt-feature-meta">
@@ -45,7 +67,7 @@ export function HomeFeatured({ kind, onPlay, onCode, chip }: Props) {
           </span>
         </div>
         <div className="nt-feature-actions">
-          <button type="button" className="nt-btn big nt-feature-play" onClick={onPlay}>
+          <button type="button" className="nt-btn big nt-feature-play" onClick={() => onPlay(kind)}>
             <Icon name="play" size={22} accent="#3a2400" /> Play {g.name}
           </button>
           <button type="button" className="nt-btn ghost nt-feature-code" onClick={onCode}>
