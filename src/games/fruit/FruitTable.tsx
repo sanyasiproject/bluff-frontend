@@ -30,6 +30,7 @@ import { LastRound } from './LastRound';
 import { fruitSfx } from './sounds';
 import { useTimeouts } from '../../lib/useTimeouts';
 import { BUBBLE_MS } from '../../lib/common';
+import { watchNoteFor } from '../../lib/watchNote';
 
 const RESULT_MS = 1300;
 /** the times stay at least this long, and until the next item is up */
@@ -390,7 +391,7 @@ function FruitTableInner({ view, actions, bubbles, auth, notes = [], fv }: Table
       </header>
       <LiveVoiceNotice />
       {view.players.some((p) => p.id === view.meId) && <YouAreBanner on={view.phase === 'playing'} color={myColor} name={colorName(myColor)} />}
-      {watching && <p className="lu-watch-note">👀 Watching · you'll play next game</p>}
+      {watching && <p className="lu-watch-note">{watchNoteFor(view, "👀 Watching · you'll play next game")}</p>}
 
       {view.phase === 'over' && podium && !overSeen && <FruitOver view={view} fv={fv} order={order} colorOf={colorOf} stats={stats.current} onNext={() => setOverSeen(true)} />}
       {view.phase === 'over' && overSeen && <GameOver view={view} onLobby={actions.toLobby} onRematch={isHost ? actions.rematch : undefined} startLevel={startLevel.current} />}

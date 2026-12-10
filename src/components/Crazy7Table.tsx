@@ -38,6 +38,7 @@ import { SecretChip } from './SecretMissions';
 import { useTimeouts } from '../lib/useTimeouts';
 import { stopText } from '../lib/stopRule';
 import { BUBBLE_MS } from '../lib/common';
+import { watchNoteFor } from '../lib/watchNote';
 
 /** "7♠", "10♥" */
 const short = (c: Card) => `${c.rank}${SUIT_SYMBOL[c.suit]}`;
@@ -828,7 +829,7 @@ export function Crazy7Table({ view, actions, bubbles, auth, notes = [] }: { view
             {watching
               ? view.watchers.find((w) => w.id === view.meId)?.byChoice
                 ? '👀 Watching · switch to Playing in the lobby'
-                : "👀 Watching · you'll play next game"
+                : watchNoteFor(view, "👀 Watching · you'll play next game")
               : playing && !land
                 ? 'Wait for your turn'
                 : ''}

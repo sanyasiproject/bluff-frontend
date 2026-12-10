@@ -35,6 +35,7 @@ import { lookOfPlayer, useLudoLooks } from './looks';
 import { ludoSfx } from './sounds';
 import { useTimeouts } from '../../lib/useTimeouts';
 import { BUBBLE_MS } from '../../lib/common';
+import { watchNoteFor } from '../../lib/watchNote';
 
 export function LudoTable(props: TableProps) {
   const lv = props.view.plugged?.kind === 'ludo' ? props.view.plugged.ludo : null;
@@ -308,7 +309,7 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
       </header>
       <LiveVoiceNotice />
       {mySeat && <YouAreBanner on={playing} color={GOTI_HEX[mySeat.color]} name={colorName(mySeat.color)} icon={<MiniGoti color={mySeat.color} style={styleOf(mySeat.color)} />} />}
-      {watching && <p className="lu-watch-note">👀 Watching · you'll play next game</p>}
+      {watching && <p className="lu-watch-note">{watchNoteFor(view, "👀 Watching · you'll play next game")}</p>}
 
       {view.phase === 'over' && !overSeen && <LudoOver view={view} lv={lv} styleOf={styleOf} onNext={() => setOverSeen(true)} />}
       {view.phase === 'over' && overSeen && (

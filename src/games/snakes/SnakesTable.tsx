@@ -37,6 +37,7 @@ import { moveMs, TokenLayer } from './Tokens';
 import { snakesSfx } from './sounds';
 import { useTimeouts } from '../../lib/useTimeouts';
 import { BUBBLE_MS } from '../../lib/common';
+import { watchNoteFor } from '../../lib/watchNote';
 
 export function SnakesTable(props: TableProps) {
   const sv = props.view.plugged?.kind === 'snakes' ? props.view.plugged.snakes : null;
@@ -298,7 +299,7 @@ function SnakesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
       </header>
       <LiveVoiceNotice />
       {mySeat && <YouAreBanner on={playing} color={GOTI_HEX[mySeat.color as LudoColor]} name={colorName(mySeat.color)} icon={<MiniGoti color={mySeat.color as LudoColor} style={styleOf(view.meId)} />} />}
-      {watching && <p className="lu-watch-note">👀 Watching · you'll play next game</p>}
+      {watching && <p className="lu-watch-note">{watchNoteFor(view, "👀 Watching · you'll play next game")}</p>}
 
       {view.phase === 'over' && !overSeen && <SnakesOver view={view} sv={sv} styleOf={styleOf} onNext={() => setOverSeen(true)} />}
       {view.phase === 'over' && overSeen && (

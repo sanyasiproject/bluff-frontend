@@ -36,6 +36,7 @@ import { isRangWild, RangSwapContext, RANG_COLOR_NAME, RANG_HEX, RangCard, RangC
 import { useTimeouts } from '../lib/useTimeouts';
 import { stopText } from '../lib/stopRule';
 import { BUBBLE_MS } from '../lib/common';
+import { watchNoteFor } from '../lib/watchNote';
 
 const MIN_SLICE = 28;
 const RATIO = 1.4;
@@ -1162,7 +1163,7 @@ function RangTableInner({ view, actions, bubbles, auth, notes = [] }: TableProps
             {watching
               ? view.watchers.find((w) => w.id === view.meId)?.byChoice
                 ? '👀 Watching · switch to Playing in the lobby'
-                : "👀 Watching · you'll play next game"
+                : watchNoteFor(view, "👀 Watching · you'll play next game")
               : playing
                 ? 'Wait for your turn'
                 : ''}

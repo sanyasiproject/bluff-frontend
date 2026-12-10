@@ -13,6 +13,7 @@ import type { Actions, Note } from '../../useBluff';
 import { LudoMenus } from '../ludo/LudoMenus';
 import type { PartyBase } from './base';
 import { colorName, YouAreBanner } from './ColorMark';
+import { watchNoteFor } from '../../lib/watchNote';
 
 interface Props {
   view: RoomView;
@@ -71,7 +72,7 @@ export function PartyChrome({ view, actions, auth, notes, base, status, mine, in
       </header>
       <LiveVoiceNotice />
       {me && <YouAreBanner on={view.phase === 'playing'} color={youAre?.color ?? base.colorOf(view.meId)} name={youAre?.name ?? colorName(base.colorOf(view.meId))} icon={myIcon} />}
-      {!me && <p className="lu-watch-note">{watchNote}</p>}
+      {!me && <p className="lu-watch-note">{watchNoteFor(view, watchNote)}</p>}
 
       {view.phase === 'over' && !overSeen && over}
       {view.phase === 'over' && overSeen && <GameOver view={view} onLobby={actions.toLobby} onRematch={isHost ? actions.rematch : undefined} startLevel={startLevel.current} />}

@@ -35,6 +35,7 @@ import { SpikesOver } from './SpikesOver';
 import { spikesSfx } from './sounds';
 import { useTimeouts } from '../../lib/useTimeouts';
 import { BUBBLE_MS } from '../../lib/common';
+import { watchNoteFor } from '../../lib/watchNote';
 
 const STEP_SOUND_MS = 260;
 const KEYS: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
@@ -340,7 +341,7 @@ function SpikesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
       </header>
       <LiveVoiceNotice />
       {view.players.some((p) => p.id === view.meId) && <YouAreBanner on={view.phase === 'playing'} color={colorOf(view.meId)} name={colorName(colorOf(view.meId))} icon={<Banda seat={Math.max(0, order.indexOf(view.meId))} color={colorOf(view.meId)} className="cm-banda" />} />}
-      {!me && <p className="lu-watch-note">👀 Watching · you'll play next game</p>}
+      {!me && <p className="lu-watch-note">{watchNoteFor(view, "👀 Watching · you'll play next game")}</p>}
 
       {view.phase === 'over' && podium && !overSeen && <SpikesOver view={view} sv={sv} order={order} colorOf={colorOf} onNext={() => setOverSeen(true)} />}
       {view.phase === 'over' && overSeen && <GameOver view={view} onLobby={actions.toLobby} onRematch={isHost ? actions.rematch : undefined} startLevel={startLevel.current} />}
