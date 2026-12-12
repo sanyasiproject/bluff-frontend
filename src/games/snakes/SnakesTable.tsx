@@ -16,7 +16,7 @@ import { TableInfo } from '../../components/TableInfo';
 import { useTurnEndsAt } from '../../components/TurnTimer';
 import { useBack } from '../../lib/back';
 import { cx } from '../../lib/cards';
-import { confettiAt } from '../../lib/motion';
+import { confettiAt, reducedMotion } from '../../lib/motion';
 import { sfx } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
 import { levelOf, LUDO_COLOR_HEX, SNAKES_BITE_BACK, type LudoColor, type SnakesView } from '../../types';
@@ -36,6 +36,7 @@ import { SnakesSeatCorner } from './SnakesSeat';
 import { moveMs, TokenLayer } from './Tokens';
 import { snakesSfx } from './sounds';
 import { useTimeouts } from '../../lib/useTimeouts';
+import { OVER_TAIL_MS, useOverHold } from '../../lib/overHold';
 import { BUBBLE_MS } from '../../lib/common';
 import { watchNoteFor } from '../../lib/watchNote';
 
@@ -125,6 +126,10 @@ function SnakesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
   useEffect(() => {
     if (view.phase === 'over' && myLevel !== null && startLevel.current !== null && myLevel > startLevel.current) setLevelUp(myLevel);
   }, [view.phase, myLevel]);
+  // the podium waits for the last move (dice, hops, snake or ladder, bites), then a little more
+  const fin = sv.last;
+  const lastMs = !fin || fin.landed === 0 || reducedMotion() ? 0 : moveMs(fin, sv.rules.six) + (fin.bitten.length ? 880 + (fin.bitten.length - 1) * 120 : 300);
+  const overReady = useOverHold(view, false, lastMs + OVER_TAIL_MS);
 
   const bannerTimer = useRef(0);
   function show(b: Omit<Banner, 'key'>, delay = 0) {
@@ -301,7 +306,7 @@ function SnakesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
       {mySeat && <YouAreBanner on={playing} color={GOTI_HEX[mySeat.color as LudoColor]} name={colorName(mySeat.color)} icon={<MiniGoti color={mySeat.color as LudoColor} style={styleOf(view.meId)} />} />}
       {watching && <p className="lu-watch-note">{watchNoteFor(view, "👀 Watching · you'll play next game")}</p>}
 
-      {view.phase === 'over' && !overSeen && <SnakesOver view={view} sv={sv} styleOf={styleOf} onNext={() => setOverSeen(true)} />}
+      {overReady && !overSeen && <SnakesOver view={view} sv={sv} styleOf={styleOf} onNext={() => setOverSeen(true)} />}
       {view.phase === 'over' && overSeen && (
         <GameOver view={view} onLobby={actions.toLobby} onRematch={isHost ? actions.rematch : undefined} startLevel={startLevel.current} />
       )}

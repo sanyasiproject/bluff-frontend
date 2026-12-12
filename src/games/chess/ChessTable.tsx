@@ -68,7 +68,7 @@ function ChessTableInner({ view, actions, bubbles, auth, notes = [], cv }: Table
   const fixed = useOfflinePlay()?.fixedBoard ?? false;
   const bottom = flip ? other(fixed ? 'w' : (myColor ?? 'w')) : fixed ? 'w' : (myColor ?? 'w');
   const live = playing && cv.status === 'playing';
-  const overReady = useOverReady(view, 1200);
+  const overReady = useOverReady(view);
   const boardRef = useRef<HTMLDivElement>(null);
 
   // my move shows at once, until the server's view has it (or refuses it)

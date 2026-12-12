@@ -11,7 +11,8 @@ import { confettiAt } from '../../lib/motion';
 import { sfx } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
 import type { TableProps } from '../registry';
-import { useOverReady, useSeatOrder, usePartyBase } from '../turnkit/base';
+import { useSeatOrder, usePartyBase } from '../turnkit/base';
+import { useOverHold } from '../../lib/overHold';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
@@ -39,7 +40,6 @@ function CarromInner({ view, actions, bubbles, auth, notes = [], dv }: TableProp
   const order = useSeatOrder(view, Object.keys(dv.sides));
   const base = usePartyBase(view, bubbles, order);
   const { me, playing, name, colorOf, cornerOf, bubbleOf, show } = base;
-  const overReady = useOverReady(view, 2400);
   const people = [...view.players, ...view.leftPlayers];
   const boardRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -67,6 +67,8 @@ function CarromInner({ view, actions, bubbles, auth, notes = [], dv }: TableProp
     if (shot.pocketed.length && !shot.foul) confettiAt(boardRef.current, { count: 12 + shot.pocketed.length * 6, spread: 0.6 });
   };
   const rolling = useShotPlayback(dv, onDone);
+  // the podium waits for the last shot's replay
+  const overReady = useOverHold(view, !!rolling);
 
   const myTurn = playing && !!me && dv.turnId === view.meId && !rolling;
   const coinsView = useMemo(() => coinsToView(mySide, dv.coins), [dv.coins, mySide]);

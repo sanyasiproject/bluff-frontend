@@ -54,7 +54,7 @@ function NavaInner({ view, actions, bubbles, auth, notes = [], nv }: TableProps 
   const [sel, setSel] = useState<number | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const turnEndsAt = useTurnEndsAt(view);
-  const overReady = useOverReady(view, 2600);
+  const overReady = useOverReady(view);
   const seatOf = (id: string | null | undefined) => Math.max(0, nv.seats.indexOf(id ?? ''));
   const mySeat = me && nv.seats.includes(view.meId) ? nv.seats.indexOf(view.meId) : null;
   const colorOf = (id: string | null | undefined) => SEAT_COLORS[seatOf(id)];

@@ -44,7 +44,7 @@ function UtttInner({ view, actions, bubbles, auth, notes = [], uv }: TableProps 
   const [busy, setBusy] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
   const turnEndsAt = useTurnEndsAt(view);
-  const overReady = useOverReady(view, 1800);
+  const overReady = useOverReady(view);
   const myTurn = playing && uv.turnId === view.meId && !!me;
   const people = [...view.players, ...view.leftPlayers];
   const markOf = (id: string): UtttMark => (id === uv.o ? 'O' : 'X');

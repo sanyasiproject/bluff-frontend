@@ -18,7 +18,8 @@ import { unlockSpeech } from '../../lib/speech';
 import { useTimeouts } from '../../lib/useTimeouts';
 import { tapuMoves, tapuSinkable, type TapuMoveInput, type TapuView } from '../../types';
 import type { TableProps } from '../registry';
-import { useOverReady, usePartyBase, useSeatOrder } from '../turnkit/base';
+import { usePartyBase, useSeatOrder } from '../turnkit/base';
+import { useOverHold } from '../../lib/overHold';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
@@ -50,7 +51,8 @@ function TapuInner({ view, actions, bubbles, auth, notes = [], tv }: TableProps 
   const [gone, setGone] = useState<TapuGone[]>([]);
   const boardRef = useRef<HTMLDivElement>(null);
   const turnEndsAt = useTurnEndsAt(view);
-  const overReady = useOverReady(view, 2600);
+  // the podium waits for a stuck goti to go under
+  const overReady = useOverHold(view, gone.length > 0);
   const myTurn = playing && tv.turnId === view.meId && !!me;
   const people = [...view.players, ...view.leftPlayers];
   const leftIds = view.leftPlayers.map((p) => p.id);

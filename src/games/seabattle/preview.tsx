@@ -1,4 +1,4 @@
-// Dev only (?seaPreview=1|battle|over&n=2..4&powers=off): Sea Battle on a fake room (hidden fleets kept here, per-player views), bots fire at random
+// Dev only (?seaPreview=1|battle|over&n=2..4&powers=off): Sea Battle on a fake room (hidden fleets kept here, per-player views, every fleet shown at the end), bots fire at random
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { seaRandomFleet, seaShipCells, SEA_POWERS, SEA_SIZE, type PluggedView, type SeaMoveInput, type SeaPower, type SeaShip, type SeaShotView, type SeaView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
@@ -62,10 +62,31 @@ function fire(w: World, ids: string[], by: string, m: SeaMoveInput, powers: bool
   return { ...nw, held: { ...w.held, [by]: held }, radars, last, places, turn: next, phase: next ? 'battle' : 'over' };
 }
 
+/** a finished game: every fleet sunk but the winner's (two sunk, one hit, two untouched), misses on every sea */
+function endOf(w: World, ids: string[]): World {
+  const shots = Object.fromEntries(
+    ids.map((id, i) => {
+      const sea = new Array(SEA_SIZE * SEA_SIZE).fill(0);
+      w.fleets[id].forEach((s, k) =>
+        seaShipCells(s).forEach(([x, y], c) => {
+          if (i > 0 || k < 2) sea[y * SEA_SIZE + x] = 3;
+          else if (k === 2 && c === 0) sea[y * SEA_SIZE + x] = 2;
+        }),
+      );
+      for (let m = 0; m < 16; m++) {
+        const c = Math.floor(Math.random() * SEA_SIZE * SEA_SIZE);
+        if (!sea[c] && !shipAt(w, id, c % SEA_SIZE, Math.floor(c / SEA_SIZE))) sea[c] = 1;
+      }
+      return [id, sea];
+    }),
+  );
+  return { ...w, shots, phase: 'over', turn: null, places: Object.fromEntries(ids.map((id, i) => [id, i + 1])) };
+}
+
 function viewOf(w: World, ids: string[], powers: boolean): SeaView {
   const seas = Object.fromEntries(ids.map((id) => {
     const ships = w.fleets[id].map((s) => ({ ...s, sunk: sunkShip(w, id, s), hits: seaShipCells(s).filter(([x, y]) => w.shots[id][y * SEA_SIZE + x] >= 2).length }));
-    return [id, { shots: w.shots[id], ships: id === 'me' ? ships : ships.filter((s) => s.sunk), afloat: ships.filter((s) => !s.sunk).map((s) => s.len) }];
+    return [id, { shots: w.shots[id], ships: id === 'me' || w.phase === 'over' ? ships : ships.filter((s) => s.sunk), afloat: ships.filter((s) => !s.sunk).map((s) => s.len) }];
   }));
   return { phase: w.phase, powers, placeEndsAt: Date.now() + 45_000, ready: w.ready, seas, turnId: w.turn, deadline: w.turn ? Date.now() + 20_000 : null, held: w.held, radars: w.radars, last: w.last, places: w.places, now: Date.now() };
 }
@@ -81,7 +102,7 @@ export function SeaPreview() {
       phase: mode === '1' ? 'place' : 'battle', fleets: Object.fromEntries(ids.map((id) => [id, seaRandomFleet()])), shots: Object.fromEntries(ids.map((id) => [id, new Array(SEA_SIZE * SEA_SIZE).fill(0)])),
       ready: Object.fromEntries(ids.map((id) => [id, id !== 'me'])), turn: mode === '1' ? null : 'me', held: Object.fromEntries(ids.map((id) => [id, mode === '1' ? [] : (['radar', 'salvo'] as SeaPower[])])), radars: [], last: null, places: {},
     };
-    if (mode === 'over') return { ...s, phase: 'over', turn: null, places: Object.fromEntries(ids.map((id, i) => [id, i + 1])) };
+    if (mode === 'over') return endOf(s, ids);
     return s;
   });
   const ref = useRef(w);

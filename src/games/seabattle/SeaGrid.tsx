@@ -15,6 +15,8 @@ interface Props {
   radars?: { x: number; y: number; count: number }[];
   /** the last shot when it hit this sea (effects) */
   fx?: SeaShotView | null;
+  /** game over: the whole fleet is shown, ships still afloat ringed */
+  over?: boolean;
   small?: boolean;
   labels?: boolean;
   live?: boolean;
@@ -24,7 +26,7 @@ interface Props {
   overlay?: ReactNode;
 }
 
-export function SeaGrid({ board, ships, radars = [], fx, small, labels = !small, live, className, onCell, onHover, overlay }: Props) {
+export function SeaGrid({ board, ships, radars = [], fx, over, small, labels = !small, live, className, onCell, onHover, overlay }: Props) {
   const cells: ReactNode[] = [];
   for (let i = 0; i < SEA_SIZE * SEA_SIZE; i++) {
     const s = board.shots[i];
@@ -82,9 +84,10 @@ export function SeaGrid({ board, ships, radars = [], fx, small, labels = !small,
           ))}
         </g>
       )}
-      {shown.map((s, i) => (
-        <Ship key={`${s.x}-${s.y}-${s.len}-${i}`} ship={s} sunk={'sunk' in s && (s as { sunk: boolean }).sunk} className={fx?.cells.some((c) => c.sunk) && 'sunk' in s && (s as { sunk: boolean }).sunk ? 'sinking' : undefined} />
-      ))}
+      {shown.map((s, i) => {
+        const sunk = 'sunk' in s && (s as { sunk: boolean }).sunk;
+        return <Ship key={`${s.x}-${s.y}-${s.len}-${i}`} ship={s} sunk={sunk} afloat={over && !sunk && !ships} className={fx?.cells.some((c) => c.sunk) && sunk ? 'sinking' : undefined} />;
+      })}
       {cells}
       {radars.map((r, i) => (
         <g key={`r${i}`} className="sb-radar">

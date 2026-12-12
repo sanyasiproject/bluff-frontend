@@ -49,7 +49,7 @@ function GomokuInner({ view, actions, bubbles, auth, notes = [], gv }: TableProp
   const [confirm, setConfirm] = useState(gomokuConfirm);
   const boardRef = useRef<HTMLDivElement>(null);
   const turnEndsAt = useTurnEndsAt(view);
-  const overReady = useOverReady(view, 1800);
+  const overReady = useOverReady(view);
   const myTurn = playing && gv.turnId === view.meId && !!me;
   const people = [...view.players, ...view.leftPlayers];
   // point → player id, from the seat numbers on the board

@@ -43,7 +43,7 @@ function DotsTableInner({ view, actions, bubbles, auth, notes = [], dv }: TableP
   const boardRef = useRef<HTMLDivElement>(null);
   const { fx, layer: fxLayer } = useTableFx();
   const turnEndsAt = useTurnEndsAt(view);
-  const overReady = useOverReady(view, 1500);
+  const overReady = useOverReady(view);
   const myTurn = playing && dv.turnId === view.meId && !!me;
   const people = [...view.players, ...view.leftPlayers];
   // each player's boxes carry their own little icon

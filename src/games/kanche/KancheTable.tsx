@@ -16,7 +16,8 @@ import { unlockSpeech } from '../../lib/speech';
 import { useTimeouts } from '../../lib/useTimeouts';
 import { kancheFreeEdges, KANCHE_EMPTY, type KancheDir, type KancheView } from '../../types';
 import type { TableProps } from '../registry';
-import { useOverReady, usePartyBase, useSeatOrder } from '../turnkit/base';
+import { usePartyBase, useSeatOrder } from '../turnkit/base';
+import { useOverHold } from '../../lib/overHold';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat, railOf } from '../turnkit/RailSeat';
@@ -52,7 +53,8 @@ function KancheInner({ view, actions, bubbles, auth, notes = [], kv }: TableProp
   const [roll, setRoll] = useState<TrayRoll | null>(null);
   const [flyers, setFlyers] = useState<Flyer[]>([]);
   const turnEndsAt = useTurnEndsAt(view);
-  const overReady = useOverReady(view, 2200);
+  // the podium waits for the last tilt's points to fly home
+  const overReady = useOverHold(view, flyers.length > 0);
   const myTurn = playing && kv.turnId === view.meId && !!me;
   const people = [...view.players, ...view.leftPlayers];
   const colourOf = (id: string) => kv.seats.indexOf(id);

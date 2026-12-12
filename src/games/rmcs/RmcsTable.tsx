@@ -28,6 +28,7 @@ import { RmcsOver } from './RmcsOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
 import { rmcsSfx } from './sounds';
 import { useTimeouts } from '../../lib/useTimeouts';
+import { useOverHold } from '../../lib/overHold';
 import { serverNow } from '../../lib/serverClock';
 import { BUBBLE_MS } from '../../lib/common';
 
@@ -121,6 +122,8 @@ function RmcsTableInner({ view, actions, bubbles, auth, notes = [], rv }: TableP
   useEffect(() => {
     if (view.phase === 'over' && myLevel !== null && startLevel.current !== null && myLevel > startLevel.current) setLevelUp(myLevel);
   }, [view.phase, myLevel]);
+  // the last round's open chits stay on the table a while before the podium
+  const overReady = useOverHold(view);
 
   const sayTimer = useRef(0);
   const say = (a: Omit<Announce, 'key'>, delay = 0, ms = 2000) => {
@@ -377,7 +380,7 @@ function RmcsTableInner({ view, actions, bubbles, auth, notes = [], rv }: TableP
       <LiveVoiceNotice />
       {!me && <p className="lu-watch-note">👀 Watching · chits show at each round's end</p>}
 
-      {view.phase === 'over' && !overSeen && <RmcsOver view={view} rv={rv} ids={ids} onNext={() => setOverSeen(true)} />}
+      {overReady && !overSeen && <RmcsOver view={view} rv={rv} ids={ids} onNext={() => setOverSeen(true)} />}
       {view.phase === 'over' && overSeen && (
         <GameOver view={view} onLobby={actions.toLobby} onRematch={isHost ? actions.rematch : undefined} startLevel={startLevel.current} />
       )}

@@ -10,7 +10,7 @@ import { cx } from '../../lib/cards';
 import { unlockSpeech } from '../../lib/speech';
 import type { AnkOp, AnkView } from '../../types';
 import type { TableProps } from '../registry';
-import { useOverReady, usePartyBase, useSeatOrder } from '../turnkit/base';
+import { useOverTimer, usePartyBase, useSeatOrder } from '../turnkit/base';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
@@ -47,7 +47,7 @@ function AnkInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps &
   const [busy, setBusy] = useState(false);
   const [hideReveal, setHideReveal] = useState(false);
   const [endSeen, setEndSeen] = useState(false);
-  const overTimer = useOverReady(view, 20_000);
+  const overTimer = useOverTimer(view, 20_000);
   const final = view.phase === 'over';
   const overReady = final && (overTimer || endSeen || !sv.history.length);
   const people = [...view.players, ...view.leftPlayers];

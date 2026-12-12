@@ -12,12 +12,14 @@ import { unlockSpeech } from '../../lib/speech';
 import { useNow } from '../../lib/useNow';
 import { seaRandomFleet, SEA_COLS, type SeaMoveInput, type SeaShip, type SeaView } from '../../types';
 import type { TableProps } from '../registry';
-import { useOverReady, useSeatOrder, usePartyBase } from '../turnkit/base';
+import { useSeatOrder, usePartyBase } from '../turnkit/base';
+import { useOverHold } from '../../lib/overHold';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
 import { AimOverlay, PowerBar, useAim } from './Aim';
 import { fleetOk, Placement } from './Placement';
+import { SeaFleets } from './SeaFleets';
 import { SeaGrid } from './SeaGrid';
 import { useSeaShots } from './useSeaShots';
 
@@ -38,7 +40,6 @@ function SeaInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps &
   const order = useSeatOrder(view, Object.keys(bv.seas));
   const base = usePartyBase(view, bubbles, order);
   const { me, playing, name, colorOf, cornerOf, bubbleOf, show } = base;
-  const overReady = useOverReady(view, 2600);
   const people = [...view.players, ...view.leftPlayers];
   const gotAt = useMemo(() => Date.now(), [bv]);
   const now = useNow(500);
@@ -49,12 +50,16 @@ function SeaInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps &
   const aim = useAim();
   const [busy, setBusy] = useState(false);
   const placing = bv.phase === 'place';
+  // game over: every fleet is in the view, survivors ringed
+  const ended = bv.phase === 'over';
   const myTurn = playing && !!me && bv.phase === 'battle' && bv.turnId === meId;
 
   // the big sea: my pick on my turn, else the sea being shot at
   const fresh = useSeaShots(bv, meId, name, show, (s) => {
     if (s.by !== meId) setTarget(s.target);
   });
+  // the podium waits for the last shot's splash and fire
+  const overReady = useOverHold(view, !!fresh);
   const big = target && bv.seas[target] && (target !== meId || !myTurn) ? target : (foes[0] ?? order.find((id) => id !== meId) ?? meId);
   useEffect(() => {
     if (!myTurn) return;
@@ -124,6 +129,7 @@ function SeaInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps &
             board={bv.seas[big] ?? { shots: [], ships: [], afloat: [] }}
             radars={radarsOn(big)}
             fx={lastFor(big)}
+            over={ended}
             live={myTurn && big !== meId}
             onCell={myTurn && big !== meId ? onCell : undefined}
             onHover={myTurn ? aim.setHover : undefined}
@@ -175,7 +181,7 @@ function SeaInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps &
               >
                 {!placing && sea && (
                   <button className="sb-mini" aria-label={`Aim at ${name(id)}'s sea`} onClick={() => setTarget(id)} disabled={id === meId && myTurn}>
-                    <SeaGrid board={sea} small radars={radarsOn(id)} fx={lastFor(id)} />
+                    <SeaGrid board={sea} small over={ended} radars={radarsOn(id)} fx={lastFor(id)} />
                     {shotAt && <i className="sb-arrow">🎯</i>}
                   </button>
                 )}
@@ -198,7 +204,13 @@ function SeaInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps &
         leaveWhat="Your fleet sinks out of the game"
         kickWhat="Their fleet leaves the game"
         watchNote="👀 Watching · you'll play next game"
-        over={overReady && <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={(id) => `🚢 ${bv.seas[id]?.afloat.length ?? 0} ships afloat`} onNext={() => base.setOverSeen(true)} />}
+        over={
+          overReady && (
+            <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={(id) => `🚢 ${bv.seas[id]?.afloat.length ?? 0} ships afloat`} onNext={() => base.setOverSeen(true)}>
+              <SeaFleets bv={bv} ids={order} name={name} colorOf={colorOf} meId={meId} />
+            </PartyOver>
+          )
+        }
       />
     </main>
   );

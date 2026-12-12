@@ -29,6 +29,7 @@ import { FruitOver, type DuelStats } from './FruitOver';
 import { LastRound } from './LastRound';
 import { fruitSfx } from './sounds';
 import { useTimeouts } from '../../lib/useTimeouts';
+import { useOverHold } from '../../lib/overHold';
 import { BUBBLE_MS } from '../../lib/common';
 import { watchNoteFor } from '../../lib/watchNote';
 
@@ -54,13 +55,14 @@ function FruitTableInner({ view, actions, bubbles, auth, notes = [], fv }: Table
   const [overSeen, setOverSeen] = useState(false);
   // cleared on unmount, so no sound or effect fires after leaving
   const tm = useTimeouts();
-  const [podium, setPodium] = useState(false);
   const [levelUp, setLevelUp] = useState<number | null>(null);
   const [count, setCount] = useState<number | null>(null);
   const [mine, setMine] = useState<{ round: number; reaction: number } | null>(null);
   const [early, setEarly] = useState(0);
   const [shown, setShown] = useState<Shown | null>(null);
   const [times, setTimes] = useState<{ s: Shown; at: number } | null>(null);
+  // the podium waits for the last cut to play out
+  const podium = useOverHold(view, !!shown);
   const stageRef = useRef<HTMLDivElement>(null);
   const startLevel = useRef<number | null>(null);
   const painted = useRef<{ round: number; at: number } | null>(null);
@@ -117,7 +119,6 @@ function FruitTableInner({ view, actions, bubbles, auth, notes = [], fv }: Table
     startLevel.current = me?.level ?? null;
     stats.current = {};
     setOverSeen(false);
-    setPodium(false);
   }, [playing]);
   const myLevel = me?.level ?? null;
   useEffect(() => {
@@ -247,12 +248,9 @@ function FruitTableInner({ view, actions, bubbles, auth, notes = [], fv }: Table
     return () => window.clearInterval(t);
   }, [fv.phase, fv.startsAt, count === null]);
 
-  // the last item done: a buzzer, then the podium
+  // the last item done: a buzzer (the podium follows after the hold)
   useEffect(() => {
-    if (view.phase !== 'over') return;
-    fruitSfx.end();
-    const t = window.setTimeout(() => setPodium(true), 1600);
-    return () => window.clearTimeout(t);
+    if (view.phase === 'over') fruitSfx.end();
   }, [view.phase]);
 
   const live = !watching && playing && fv.phase === 'play';

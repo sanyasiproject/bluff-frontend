@@ -36,6 +36,7 @@ import { StreakMark, TurnCountdown, useTurnEndsAt } from './TurnTimer';
 import { Avatar } from './Avatar';
 import { SecretChip } from './SecretMissions';
 import { useTimeouts } from '../lib/useTimeouts';
+import { useOverHold } from '../lib/overHold';
 import { stopText } from '../lib/stopRule';
 import { BUBBLE_MS } from '../lib/common';
 import { watchNoteFor } from '../lib/watchNote';
@@ -355,6 +356,8 @@ export function Crazy7Table({ view, actions, bubbles, auth, notes = [] }: { view
     levelShown.current = true;
     setLevelUp(myLevel);
   }, [view.phase, myLevel]);
+  // the last card stays on the table a while before the results
+  const overReady = useOverHold(view);
 
   // someone said last card (bell), someone was caught (buzz), the pile was shuffled into the deck
   useEffect(() => {
@@ -837,10 +840,10 @@ export function Crazy7Table({ view, actions, bubbles, auth, notes = [] }: { view
         )}
       </footer>
 
-      {view.phase === 'over' && (
+      {overReady && (
         <GameOver view={view} onLobby={actions.toLobby} onRematch={isHost ? actions.rematch : undefined} startLevel={startLevel.current} />
       )}
-      {levelUp !== null && <LevelUp level={levelUp} from={startLevel.current} onClose={() => setLevelUp(null)} />}
+      {levelUp !== null && overReady && <LevelUp level={levelUp} from={startLevel.current} onClose={() => setLevelUp(null)} />}
       {jackId && myTurn && c7.playable.includes(jackId) && (
         <Backdrop onClose={() => setJackId(null)}>
           <h3>Name a suit for your J</h3>

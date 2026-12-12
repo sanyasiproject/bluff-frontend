@@ -50,7 +50,7 @@ function RastaInner({ view, actions, bubbles, auth, notes = [], rv }: TableProps
   const [ghost, setGhost] = useState<RastaWall | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const turnEndsAt = useTurnEndsAt(view);
-  const overReady = useOverReady(view, 2200);
+  const overReady = useOverReady(view);
   const people = [...view.players, ...view.leftPlayers];
   const colors = rv.seats.map((_, i) => PARTY_COLORS[i % PARTY_COLORS.length]);
   const seatOf = (id: string | null | undefined) => rv.seats.indexOf(id ?? '');

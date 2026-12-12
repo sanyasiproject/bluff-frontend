@@ -34,6 +34,7 @@ import { RangArrows, RangDeck3D, RangPile3D, RangRing } from './RangTable3D';
 import { useLandscape } from '../lib/useLandscape';
 import { isRangWild, RangSwapContext, RANG_COLOR_NAME, RANG_HEX, RangCard, RangCardBack, rangCardName, RangChip, rangSymbol } from './RangCard';
 import { useTimeouts } from '../lib/useTimeouts';
+import { useOverHold } from '../lib/overHold';
 import { stopText } from '../lib/stopRule';
 import { BUBBLE_MS } from '../lib/common';
 import { watchNoteFor } from '../lib/watchNote';
@@ -648,6 +649,8 @@ function RangTableInner({ view, actions, bubbles, auth, notes = [] }: TableProps
     levelShown.current = true;
     setLevelUp(myLevel);
   }, [view.phase, myLevel]);
+  // the last card stays on the table a while before the results
+  const overReady = useOverHold(view);
 
   // someone said last card (bell), someone was caught (buzz), the pile was shuffled into the deck
   useEffect(() => {
@@ -1219,10 +1222,10 @@ function RangTableInner({ view, actions, bubbles, auth, notes = [] }: TableProps
       {choice?.kind === 'doubles' && myTurn && (
         <DoublesSheet key={choice.card.id} card={choice.card} partners={choice.partners} playable={rg.playable} busy={busy} onPlay={(first, extras) => playNumber(first, extras)} onClose={() => setChoice(null)} />
       )}
-      {view.phase === 'over' && (
+      {overReady && (
         <GameOver view={view} onLobby={actions.toLobby} onRematch={isHost ? actions.rematch : undefined} startLevel={startLevel.current} />
       )}
-      {levelUp !== null && <LevelUp level={levelUp} from={startLevel.current} onClose={() => setLevelUp(null)} />}
+      {levelUp !== null && overReady && <LevelUp level={levelUp} from={startLevel.current} onClose={() => setLevelUp(null)} />}
       {targetPlayer && (
         <SeatSheet player={targetPlayer} auth={auth} onThrow={(i) => void actions.throwAt(targetPlayer.id, i)} onClose={() => setTarget(null)} />
       )}

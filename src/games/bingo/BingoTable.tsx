@@ -65,7 +65,7 @@ function BingoInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps
   const { me, playing, name, cornerOf, bubbleOf, show } = base;
   const [busy, setBusy] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
-  const overReady = useOverReady(view, 2600);
+  const overReady = useOverReady(view);
   const gotAt = useMemo(() => Date.now(), [bv]);
   const now = useNow(250);
   const local = (t: number | null | undefined) => toLocal(t, gotAt, bv.now);

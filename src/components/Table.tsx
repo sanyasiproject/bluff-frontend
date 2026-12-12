@@ -35,6 +35,7 @@ import { stopText } from '../lib/stopRule';
 import { BUBBLE_MS } from '../lib/common';
 import { GameMenu, Seat, SeatSheet, useOnChange } from './tableParts';
 import { watchNoteFor } from '../lib/watchNote';
+import { useOverHold } from '../lib/overHold';
 
 /** watchers see what was really put down, outlined green (backs the claim, Kismat cards too) or red */
 function TruthRow({ cards, claim, kismat }: { cards: Card[]; claim: Rank; kismat: Rank | null }) {
@@ -307,6 +308,8 @@ export function Table({ view, actions, bubbles, auth, notes = [] }: { view: Room
     const t = setTimeout(() => setShowReveal(false), 5000);
     return () => clearTimeout(t);
   }, [view.reveal?.playId]);
+  // the last play (and its call reveal) stays on the table a while before the results
+  const overReady = useOverHold(view, showReveal && !!view.reveal);
 
   useEffect(() => {
     setSheet((s) => (s === 'pick' || s === 'peek' ? null : s));
@@ -894,7 +897,7 @@ export function Table({ view, actions, bubbles, auth, notes = [] }: { view: Room
       {showReveal && view.reveal && (
         <RevealOverlay reveal={view.reveal} name={name} back={back(view.reveal.playerId)} aura={aura(view.reveal.playerId)} onClose={() => setShowReveal(false)} kismat={kismat} />
       )}
-      {view.phase === 'over' && !(showReveal && view.reveal) && (
+      {overReady && !(showReveal && view.reveal) && (
         <GameOver
           view={view}
           onLobby={actions.toLobby}
@@ -904,7 +907,7 @@ export function Table({ view, actions, bubbles, auth, notes = [] }: { view: Room
           onShowPlays={actions.playsOf}
         />
       )}
-      {levelUp !== null && !(showReveal && view.reveal) && (
+      {levelUp !== null && overReady && !(showReveal && view.reveal) && (
         <LevelUp level={levelUp} from={startLevel.current} onClose={() => setLevelUp(null)} />
       )}
       {targetPlayer && (

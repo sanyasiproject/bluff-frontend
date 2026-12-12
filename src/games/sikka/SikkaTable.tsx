@@ -45,7 +45,7 @@ function SikkaInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps
   const [busy, setBusy] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
   const turnEndsAt = useTurnEndsAt(view);
-  const overReady = useOverReady(view, 2000);
+  const overReady = useOverReady(view);
   const myTurn = playing && sv.turnId === view.meId && !!me;
   const people = [...view.players, ...view.leftPlayers];
   const colorIdx = (id: string | null | undefined) => sv.colors[sv.seats.indexOf(id ?? '')] ?? 0;

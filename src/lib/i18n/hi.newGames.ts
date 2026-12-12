@@ -106,6 +106,9 @@ export const D: Dict = {
   'Tap a mini sea on a card to aim at that player': 'उस खिलाड़ी पर निशाना लगाने के लिए कार्ड पर छोटे समुद्र पर टैप करो',
   'A hit or a sink fires again': 'निशाना लगा या जहाज़ डूबा तो फिर से वार',
   'Sink a ship to earn a power': 'जहाज़ डुबाकर शक्ति पाओ',
+  // sea game over: every fleet shown
+  'All fleets': 'सभी बेड़े',
+  'All sunk': 'सब डूब गए',
 };
 
 export const P: Pattern[] = [
@@ -134,6 +137,7 @@ export const P: Pattern[] = [
   [/^🚢 (\d+) ships afloat$/, '🚢 $1 जहाज़ तैर रहे हैं'],
   [/^📡 (\d+) ship cells?$/, '📡 $1 जहाज़ के खाने'],
   [/^(.+) sank the last ship$/, '$1 ने आख़िरी जहाज़ डुबाया'],
+  [/^(\d+) ships? left$/, (m) => `${m[1]} जहाज़ ${m[1] === '1' ? 'बचा' : 'बचे'}`],
   [/^⚪ (\d+) coins pocketed · 👑 (\d+) queens · 🚫 (\d+) fouls$/, '⚪ $1 गोटियाँ डालीं · 👑 $2 रानी · 🚫 $3 फ़ाउल'],
   [/^💣 (\d+) passes · 💥 (\d+) booms · ⚡ (\d+) lightning passes$/, '💣 $1 पास · 💥 $2 धमाके · ⚡ $3 बिजली पास'],
   [/^🎯 (\d+) hits of (\d+) shots · 🚢 (\d+) ships sunk$/, '🎯 $2 वार में $1 निशाने · 🚢 $3 जहाज़ डुबाए'],

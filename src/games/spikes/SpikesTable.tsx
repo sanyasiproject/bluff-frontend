@@ -34,6 +34,7 @@ import { useMotion } from './motion';
 import { SpikesOver } from './SpikesOver';
 import { spikesSfx } from './sounds';
 import { useTimeouts } from '../../lib/useTimeouts';
+import { useOverHold } from '../../lib/overHold';
 import { BUBBLE_MS } from '../../lib/common';
 import { watchNoteFor } from '../../lib/watchNote';
 
@@ -58,7 +59,8 @@ function SpikesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
   const [overSeen, setOverSeen] = useState(false);
   // cleared on unmount, so no sound or effect fires after leaving
   const tm = useTimeouts();
-  const [podium, setPodium] = useState(false);
+  // the final arena stays a while before the podium
+  const podium = useOverHold(view);
   const [levelUp, setLevelUp] = useState<number | null>(null);
   const [banner, setBanner] = useState<Banner | null>(null);
   const [count, setCount] = useState<number | null>(null);
@@ -94,7 +96,6 @@ function SpikesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
     if (!playing) return;
     startLevel.current = me?.level ?? null;
     setOverSeen(false);
-    setPodium(false);
   }, [playing]);
   const myLevel = me?.level ?? null;
   useEffect(() => {
@@ -252,12 +253,9 @@ function SpikesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
     else show({ kind: 'info', text: `👻 ${out.map(name).join(', ')} out!`, sub: `${order.filter((id) => (sv.lives[id] ?? 0) > 0).length} left` });
   }, [sv.lives]);
 
-  // game over: a fanfare for the winner, then the podium
+  // game over: a fanfare for the winner (the podium follows after the hold)
   useEffect(() => {
-    if (view.phase !== 'over') return;
-    if (view.winnerIds.includes(view.meId)) spikesSfx.win();
-    const t = window.setTimeout(() => setPodium(true), 1500);
-    return () => window.clearTimeout(t);
+    if (view.phase === 'over' && view.winnerIds.includes(view.meId)) spikesSfx.win();
   }, [view.phase]);
 
   const hearts = (id: string) => {

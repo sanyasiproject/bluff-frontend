@@ -11,7 +11,7 @@ import { reducedMotion } from '../../lib/motion';
 import { unlockSpeech } from '../../lib/speech';
 import { wordHuntWordOf, type WordHuntVerdict, type WordHuntView } from '../../types';
 import type { TableProps } from '../registry';
-import { useOverReady, usePartyBase, useSeatOrder } from '../turnkit/base';
+import { useOverTimer, usePartyBase, useSeatOrder } from '../turnkit/base';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
@@ -50,7 +50,7 @@ function WordHuntInner({ view, actions, bubbles, auth, notes = [], wv }: TablePr
   const [hideReveal, setHideReveal] = useState(false);
   // the last round's words show first; the podium follows after 10 s or on "See final scores"
   const [finalSeen, setFinalSeen] = useState(false);
-  const overTimer = useOverReady(view, 10_000);
+  const overTimer = useOverTimer(view, 10_000);
   const overReady = overTimer || finalSeen || (view.phase === 'over' && !wv.reveal);
   const people = [...view.players, ...view.leftPlayers];
   const playing = wv.phase === 'play' && now < wv.endsAt;

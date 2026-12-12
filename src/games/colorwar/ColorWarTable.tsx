@@ -22,6 +22,7 @@ import { ColorWarBoard } from './ColorWarBoard';
 import { replay, WAVE_MS } from './sim';
 import { colorwarSfx } from './sounds';
 import { useTimeouts } from '../../lib/useTimeouts';
+import { OVER_HOLD_MS, OVER_TAIL_MS } from '../../lib/overHold';
 
 export function ColorWarTable(props: TableProps) {
   const cw = props.view.plugged?.kind === 'colorwar' ? props.view.plugged.colorwar : null;
@@ -127,11 +128,12 @@ function ColorWarTableInner({ view, actions, bubbles, auth, notes = [], cw }: Ta
     }, wait);
   }, [cw.alive.join()]);
 
-  // the podium waits for the last chain to finish
+  // the podium waits for the last chain to finish, and at least the usual hold (none for a stopped game)
   const [overReady, setOverReady] = useState(view.phase === 'over');
   useEffect(() => {
     if (view.phase !== 'over') return setOverReady(false);
-    const t = window.setTimeout(() => setOverReady(true), Math.max(0, animEnd.current - Date.now()) + 1600);
+    if (view.stopped) return setOverReady(true);
+    const t = window.setTimeout(() => setOverReady(true), Math.max(OVER_HOLD_MS, animEnd.current - Date.now() + OVER_TAIL_MS));
     return () => window.clearTimeout(t);
   }, [view.phase]);
 

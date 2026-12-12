@@ -15,7 +15,7 @@ import { TableInfo } from '../../components/TableInfo';
 import { useTurnEndsAt } from '../../components/TurnTimer';
 import { useBack } from '../../lib/back';
 import { cx } from '../../lib/cards';
-import { confettiAt } from '../../lib/motion';
+import { confettiAt, reducedMotion } from '../../lib/motion';
 import { sfx } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
 import { levelOf, LUDO_COLOR_HEX, type LudoColor, type LudoView } from '../../types';
@@ -34,6 +34,7 @@ import { LudoSeatCorner } from './LudoSeat';
 import { lookOfPlayer, useLudoLooks } from './looks';
 import { ludoSfx } from './sounds';
 import { useTimeouts } from '../../lib/useTimeouts';
+import { OVER_TAIL_MS, useOverHold } from '../../lib/overHold';
 import { BUBBLE_MS } from '../../lib/common';
 import { watchNoteFor } from '../../lib/watchNote';
 
@@ -130,6 +131,9 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
   useEffect(() => {
     if (view.phase === 'over' && myLevel !== null && startLevel.current !== null && myLevel > startLevel.current) setLevelUp(myLevel);
   }, [view.phase, myLevel]);
+  // the podium waits for the last move's hops (and any kill flying home), then a little more
+  const lastMs = !lv.last || reducedMotion() ? 0 : ludoMoveMs(lv.last.from, lv.last.to, lv.last.captured.length);
+  const overReady = useOverHold(view, false, lastMs + OVER_TAIL_MS);
 
   // every roll: the dice sound; a six sparkles; the third six in a row loses the turn
   const lastRoll = useRef({ seq: lv.rollSeq, turn: lv.turnId, sixes: lv.sixes });
@@ -311,7 +315,7 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
       {mySeat && <YouAreBanner on={playing} color={GOTI_HEX[mySeat.color]} name={colorName(mySeat.color)} icon={<MiniGoti color={mySeat.color} style={styleOf(mySeat.color)} />} />}
       {watching && <p className="lu-watch-note">{watchNoteFor(view, "👀 Watching · you'll play next game")}</p>}
 
-      {view.phase === 'over' && !overSeen && <LudoOver view={view} lv={lv} styleOf={styleOf} onNext={() => setOverSeen(true)} />}
+      {overReady && !overSeen && <LudoOver view={view} lv={lv} styleOf={styleOf} onNext={() => setOverSeen(true)} />}
       {view.phase === 'over' && overSeen && (
         <GameOver view={view} onLobby={actions.toLobby} onRematch={isHost ? actions.rematch : undefined} startLevel={startLevel.current} />
       )}
@@ -324,4 +328,11 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
       {fxLayer}
     </main>
   );
+}
+
+/** how long a move plays on the board: the hops, the landing squash, knocked gotis flying home (as in Gotis.tsx) */
+function ludoMoveMs(from: number, to: number, kills: number): number {
+  const n = Math.max(1, from < 0 ? 1 : to - from);
+  const hops = (from < 0 ? 420 : Math.min(190, 1500 / n)) * n;
+  return hops + (kills ? 120 + (kills - 1) * 90 + 720 : 300);
 }

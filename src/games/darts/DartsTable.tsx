@@ -59,7 +59,7 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
   const stageRef = useRef<HTMLDivElement>(null);
   const [aim, setAim] = useState<AimPhase>('off');
   const turnEndsAt = useTurnEndsAt(view);
-  const overReady = useOverReady(view, 2600);
+  const overReady = useOverReady(view);
   const people = [...view.players, ...view.leftPlayers];
   const last = dv.last;
   // the turn is done but the darts stay up a moment before the next player

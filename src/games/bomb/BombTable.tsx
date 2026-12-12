@@ -12,7 +12,8 @@ import { confetti } from '../../lib/motion';
 import { unlockSpeech } from '../../lib/speech';
 import type { BombView } from '../../types';
 import type { TableProps } from '../registry';
-import { useOverReady, useSeatOrder, usePartyBase } from '../turnkit/base';
+import { useSeatOrder, usePartyBase } from '../turnkit/base';
+import { useOverHold } from '../../lib/overHold';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { RailSeat } from '../turnkit/RailSeat';
@@ -47,7 +48,6 @@ function BombInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps 
   const order = useSeatOrder(view, Object.keys(bv.hearts));
   const base = usePartyBase(view, bubbles, order);
   const { me, playing, name, colorOf, bubbleOf, show } = base;
-  const overReady = useOverReady(view, 2600);
   const people = [...view.players, ...view.leftPlayers];
   const arenaRef = useRef<HTMLDivElement>(null);
   const bombRef = useRef<HTMLDivElement>(null);
@@ -66,6 +66,8 @@ function BombInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps 
   const fx = useBombFx(bv, view.meId, arenaRef, bombRef, bombSpot, (id, out) =>
     show({ text: 'BOOM! 💥', sub: `${name(id)} ${out ? (id === view.meId ? 'are out' : 'is out') : id === view.meId ? 'lose a heart' : 'loses a heart'}`, tone: 'red' }, 300, 1900),
   );
+  // the podium waits for the last blast
+  const overReady = useOverHold(view, !!fx.blast);
 
   useEffect(() => {
     if (view.phase === 'over' && bv.places[view.meId] === 1) {

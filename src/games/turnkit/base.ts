@@ -5,6 +5,7 @@ import { PARTY_COLORS, type RoomView } from '../../types';
 import type { ChatBubble } from '../../useBluff';
 import type { LudoPanel } from '../ludo/LudoMenus';
 import { BUBBLE_MS } from '../../lib/common';
+import { OVER_HOLD_MS, useOverHold } from '../../lib/overHold';
 
 /** seat corners round the board, me first (near left), then clockwise */
 export const PARTY_CORNERS: Record<number, string[]> = { 1: ['bl'], 2: ['bl', 'tr'], 3: ['bl', 'tl', 'tr'], 4: ['bl', 'tl', 'tr', 'br'] };
@@ -75,8 +76,13 @@ export function usePartyBase(view: RoomView, bubbles: ChatBubble[], order: strin
 
 export type PartyBase = ReturnType<typeof usePartyBase>;
 
-/** the podium waits a moment after the last move so it can be seen */
-export function useOverReady(view: RoomView, delayMs: number): boolean {
+/** the podium waits after the last move so the final board can be seen (at least `OVER_HOLD_MS`) */
+export function useOverReady(view: RoomView, delayMs = OVER_HOLD_MS): boolean {
+  return useOverHold(view, false, delayMs);
+}
+
+/** a plain timer from the over view, stopped games too (Ank's and Word Hunt's end boards) */
+export function useOverTimer(view: RoomView, delayMs: number): boolean {
   const [ready, setReady] = useState(view.phase === 'over');
   useEffect(() => {
     if (view.phase !== 'over') return setReady(false);
