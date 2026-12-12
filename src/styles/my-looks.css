@@ -1,4 +1,4 @@
-/* ---------- My looks: design tiles per game slot, the Profile page (game cards side by side), the lobby's 🎨 My look button and sheet, the "New looks unlocked" pop-up ---------- */
+/* ---------- My looks: design tiles per game slot, Profile → Looks' list of fold rows (two columns when there is room), the lobby's 🎨 My look button and sheet, the "New looks unlocked" pop-up ---------- */
 
 .ml-slots {
   display: grid;
@@ -110,35 +110,126 @@
   font-size: 12px;
 }
 
-/* the Profile page: game cards side by side, catalog order */
-.ml-games {
+/* Profile → Looks: a fold row per game (emoji, name, the designs in use, chevron), cut into two columns when there is room */
+.ml-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
 }
 
-.ml-game {
-  padding: 8px 10px 10px;
+.ml-list > .ml-intro,
+.ml-list > .ml-guest {
+  margin: 0;
+}
+
+.ml-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  align-items: start;
+  gap: 6px 10px;
+}
+
+.ml-col {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ml-row {
   border-radius: 14px;
   background: var(--panel);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
-.ml-game h3 {
-  margin: 0 0 6px;
+.ml-row.open {
+  background: rgba(0, 0, 0, 0.32);
+  box-shadow: inset 0 0 0 1px rgba(246, 196, 83, 0.35);
+}
+
+.ml-row-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+
+.ml-row-emoji {
+  flex: none;
+  width: 26px;
+  font-size: 20px;
+  line-height: 1;
+  text-align: center;
+}
+
+.ml-row-name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.ml-row-name b,
+.ml-row-name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ml-row-name b {
   font-size: 14px;
 }
 
-.ml-link {
-  width: 100%;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.07);
-  color: var(--ink);
-  font-size: 13px;
+.ml-row-name small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ml-row-picks {
+  flex: none;
+  font-size: 15px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.ml-chev {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+  transition: transform 0.2s ease;
+}
+
+.ml-row.open .ml-chev {
+  transform: rotate(180deg);
+}
+
+.ml-row-body {
+  display: grid;
+  gap: 8px;
+  padding: 2px 12px 12px;
+  animation: ml-in 0.2s ease-out backwards;
+}
+
+/* chess: the board and piece set only I see, under the designs everyone sees */
+.ml-sub {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
   font-weight: 700;
-  text-align: left;
+}
+
+/* dev preview: the list on its own page */
+.ml-preview {
+  height: 100dvh;
+  padding: 16px;
+  overflow-y: auto;
 }
 
 /* the lobby's small button */
@@ -227,9 +318,13 @@
 
 /* phones sideways: tighter */
 @media (orientation: landscape) and (max-height: 430px) {
-  .ml-games {
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 8px;
+  .ml-row-head {
+    min-height: 38px;
+    padding: 4px 10px;
+  }
+
+  .ml-row-body {
+    padding: 2px 10px 10px;
   }
 
   .ml-emoji {
@@ -264,7 +359,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ml-note {
+  .ml-note,
+  .ml-row-body {
     animation: none;
+  }
+
+  .ml-chev {
+    transition: none;
   }
 }

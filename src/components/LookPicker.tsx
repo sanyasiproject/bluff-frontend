@@ -8,7 +8,7 @@ import { FoldLabel, useFolds } from './FoldLabel';
 import { PlayingCard } from './PlayingCard';
 
 /** Profile: pick a table (your felt, and your seat box for everyone) and a card back (everyone sees it on your cards); higher levels unlock more */
-export function LookPicker({ auth }: { auth: Auth }) {
+export function LookPicker({ auth, bare = false }: { auth: Auth; /** inside another list (Profile → Looks): no panel or title of its own */ bare?: boolean }) {
   const user = auth.user;
   const level = user ? levelOf(user.stats) : 1;
   // shown at once; put back if the server says no
@@ -35,8 +35,8 @@ export function LookPicker({ auth }: { auth: Auth }) {
   const nextText = next.map((l) => `${l.name} ${l.emoji}`).join(' and ');
 
   return (
-    <section className="panel stack-tight look-picker">
-      <h3 className="section-title">🎨 Table & cards</h3>
+    <section className={cx('stack-tight look-picker', !bare && 'panel')}>
+      {!bare && <h3 className="section-title">🎨 Table & cards</h3>}
 
       <FoldLabel label="Table" open={folds.isOpen('table')} count={TABLES.length} onToggle={() => folds.toggle('table')} />
       <div className="look-row" role="radiogroup" aria-label="Table">

@@ -1,11 +1,12 @@
-// Dev only (?looksPreview=page|lobby|unlock&level=9&from=3&game=sprint): the My looks page, the lobby's My look sheet and the "New looks unlocked" pop-up on fake data
+// Dev only (?looksPreview=page|lobby|unlock&level=9&from=3&game=sprint): Profile → Looks' game list, the lobby's My look sheet and the "New looks unlocked" pop-up on fake data
 import { useState } from 'react';
 import type { GameKind } from '../types';
 import type { Auth } from '../useAuth';
 import { unlockedBetween, LooksUnlockedSheet } from './LooksUnlocked';
-import { MyLookSheet, MyLooksPage } from './MyLooks';
+import { GameLooksList } from './GameLooksList';
+import { MyLookSheet } from './MyLooks';
 
-/** a guest: the page then shows the free designs' line too (tiles follow &level) */
+/** a guest: the list then shows the free designs' line too (tiles follow &level) */
 const guestAuth = new Proxy({ user: null, token: null, checking: false } as Record<string, unknown>, {
   get: (t, k: string) => (k in t ? t[k] : async () => null),
 }) as unknown as Auth;
@@ -25,5 +26,10 @@ export function LooksPreview() {
   if (!open) return <main className="screen center-screen">{again}</main>;
   if (what === 'lobby') return <MyLookSheet kind={game} level={level} guest={q.get('guest') === '1'} onClose={() => setOpen(false)} />;
   if (what === 'unlock') return <LooksUnlockedSheet level={level} items={unlockedBetween(from, level)} onClose={() => setOpen(false)} />;
-  return <MyLooksPage auth={guestAuth} level={level} onClose={() => setOpen(false)} />;
+  // the Looks tab's middle, in a page-wide scrolling column
+  return (
+    <main className="screen ml-preview">
+      <GameLooksList auth={guestAuth} level={level} />
+    </main>
+  );
 }

@@ -1,20 +1,16 @@
-// My looks: a game's slots as rows of design tiles (emoji, name, ring on my pick, 🔒 Level N when locked), the lobby's 🎨 My look button and sheet,
-// and the Profile page with every game in catalog order (Ludo and Saanp Seedhi open the Ludo looks, the card games the card back and table picker)
+// My looks: a game's slots as rows of design tiles (emoji, name, ring on my pick, 🔒 Level N when locked) and the lobby's 🎨 My look button and sheet
+// (the Profile → Looks list of every game is GameLooksList.tsx)
 import '../styles/my-looks.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { LudoLookRows } from '../games/ludo/LudoLooks';
 import { cx } from '../lib/cards';
 import { saveGameLook, useGameLook } from '../lib/gameLooks';
-import { GAME_CATALOG, GAME_LOOKS, gameInfo, type GameKind, type GameLookSlot } from '../types';
-import type { Auth } from '../useAuth';
-import { FullPage } from './FullPage';
-import { LookPicker } from './LookPicker';
+import { GAME_LOOKS, gameInfo, type GameKind, type GameLookSlot } from '../types';
 import { Backdrop } from './Overlays';
 
-/** games dressed with the Ludo looks, and the card games (card back and table) */
+/** games dressed with the Ludo looks */
 const LUDO_KINDS: readonly GameKind[] = ['ludo', 'snakes'];
-const CARD_KINDS: readonly GameKind[] = ['bluff', 'crazy7', 'rang'];
 
 /** who sees a slot's design */
 const SHOWS: Record<GameLookSlot['shows'], string> = { mine: 'Everyone sees it', turn: 'Everyone sees it on your turn', self: 'Only you see it' };
@@ -110,51 +106,5 @@ export function MyLookButton({ kind, level, guest, host, className }: { kind: Ga
       {/* on the body: the felt's 3D layer would trap it under the room's top bar */}
       {open && createPortal(<MyLookSheet kind={kind} level={level} guest={guest} host={host} onClose={() => setOpen(false)} />, document.body)}
     </>
-  );
-}
-
-/** Profile → Looks → My looks: every game in catalog order */
-export function MyLooksPage({ auth, level, onClose }: { auth: Auth; level: number; onClose: () => void }) {
-  const guest = !auth.user;
-  const [sheet, setSheet] = useState<'ludo' | 'cards' | null>(null);
-  const games = GAME_CATALOG.filter((g) => GAME_LOOKS[g.kind] || LUDO_KINDS.includes(g.kind) || CARD_KINDS.includes(g.kind));
-  return (
-    <FullPage title="My looks" onBack={onClose} className="ml-page">
-      <p className="ml-intro">
-        <span>Pick how your pieces look in each game; new designs unlock as you level up.</span>
-        <b className="ml-level">{`Your level: ${level}`}</b>
-      </p>
-      {guest && <p className="ml-guest">Log in and level up to unlock more</p>}
-      <div className="ml-games">
-        {games.map((g) => (
-          <section key={g.kind} className="ml-game">
-            <h3>
-              <span aria-hidden>{g.emoji}</span> {g.name}
-            </h3>
-            {GAME_LOOKS[g.kind] ? (
-              <LookTiles kind={g.kind} level={level} />
-            ) : LUDO_KINDS.includes(g.kind) ? (
-              <button type="button" className="ml-link" onClick={() => setSheet('ludo')}>
-                🎲 Board, gotis & dice ›
-              </button>
-            ) : (
-              <button type="button" className="ml-link" onClick={() => setSheet('cards')}>
-                🃏 Card back & table ›
-              </button>
-            )}
-          </section>
-        ))}
-      </div>
-      {sheet === 'ludo' && (
-        <LooksSheet title="🎲 Ludo looks" onClose={() => setSheet(null)}>
-          <LudoLookRows level={level} />
-        </LooksSheet>
-      )}
-      {sheet === 'cards' && (
-        <LooksSheet title="🃏 Card back & table" onClose={() => setSheet(null)}>
-          {guest ? <p className="ml-guest">Log in to pick a card back and table</p> : <LookPicker auth={auth} />}
-        </LooksSheet>
-      )}
-    </FullPage>
   );
 }

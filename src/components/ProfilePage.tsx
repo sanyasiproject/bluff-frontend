@@ -28,14 +28,11 @@ import { ReplayPage } from './ReplayPage';
 import { XpGuide } from './XpGuide';
 import { DailyLadder, FormStrip, Meter } from './ProfileParts';
 import { GameHistory } from './GameHistory';
-import { LookPicker } from './LookPicker';
-import { MyLooksPage } from './MyLooks';
+import { GameLooksList } from './GameLooksList';
 import { GameStats } from './GameStats';
 import { TrophyShelf } from '../cups/TrophyShelf';
 import { TrophyCase } from '../cups/TrophyCase';
 import '../styles/land-hub.css';
-import { LudoLookRows } from '../games/ludo/LudoLooks';
-import { ChessLookRows } from '../games/chess/ChessLookRows';
 import { ChessProfileLazy } from '../games/chess/lazy';
 import '../styles/land-chess-profile.css';
 import { ProfileTabs, useProfileTab } from './ProfileTabs';
@@ -66,8 +63,6 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
   /** the game whose replay is open */
   const [replayOf, setReplayOf] = useState<GameSummary | null>(null);
   const [avatarOpen, setAvatarOpen] = useState(false);
-  /** My looks: every game's designs */
-  const [myLooksOpen, setMyLooksOpen] = useState(false);
   /** achievements fold away; the Show button opens them */
   const [badgesOpen, setBadgesOpen] = useState(false);
   /** Stats · Social · Looks · Settings; the last one used on this phone */
@@ -348,18 +343,8 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
             <button className="btn block lp-avatar-btn" onClick={() => setAvatarOpen(true)}>
               🙂 Change avatar
             </button>
-            <button className="btn block primary lp-mylooks-btn" onClick={() => setMyLooksOpen(true)}>
-              🎨 My looks in every game
-            </button>
-            <LookPicker auth={auth} />
-            <section className="panel stack-tight">
-              <h3 className="section-title">🎲 Ludo board, gotis & dice</h3>
-              <LudoLookRows level={lvl.level} />
-            </section>
-            <section className="panel stack-tight">
-              <h3 className="section-title">♟️ Chess board & pieces</h3>
-              <ChessLookRows />
-            </section>
+            {/* every game's looks, a fold row each (the card games share one: table and card back) */}
+            <GameLooksList auth={auth} level={lvl.level} />
             <ShopButton auth={auth} />
           </div>
         )}
@@ -406,7 +391,6 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
       {guideOpen && <XpGuide level={lvl.level} xp={lvl.xp} onClose={() => setGuideOpen(false)} />}
       {replayOf && <ReplayPage game={replayOf} load={auth.replay} onClose={() => setReplayOf(null)} />}
       {avatarOpen && <AvatarPicker auth={auth} onClose={() => setAvatarOpen(false)} />}
-      {myLooksOpen && <MyLooksPage auth={auth} level={lvl.level} onClose={() => setMyLooksOpen(false)} />}
       {friendsOpen && <FriendsSheet auth={auth} roomCode={roomCode} onInvite={onInvite} onJoin={onJoin} onClose={() => setFriendsOpen(false)} />}
     </FullPage>
   );

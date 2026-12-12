@@ -80,7 +80,7 @@ export function LooksUnlockedSheet({ level, items, onClose }: { level: number; i
           );
         })}
       </ul>
-      <p className="muted small">Change them any time in Profile → Looks → My looks.</p>
+      <p className="muted small">Change them any time in Profile → Looks.</p>
       <button className="btn block" onClick={onClose}>
         Close
       </button>

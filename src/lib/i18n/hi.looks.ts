@@ -1,6 +1,6 @@
 import type { Dict, Pattern } from './types';
 
-// My looks: every GAME_LOOKS slot and design, the Ludo looks' names, the My looks page, the lobby sheet and the "New looks unlocked" pop-up
+// My looks: every GAME_LOOKS slot and design, the Ludo looks' names, Profile → Looks' game list, the lobby sheet and the "New looks unlocked" pop-up
 // (first in the list, so a game's own file wins on the same word)
 export const D: Dict = {
   // slots
@@ -101,23 +101,20 @@ export const D: Dict = {
   Ruby: 'माणिक',
   Jade: 'जेड',
   // the page, the lobby sheet, the pop-up
-  'My looks': 'मेरे रूप',
   'My look': 'मेरा रूप',
-  '🎨 My looks in every game': '🎨 हर गेम में मेरे रूप',
   'Pick how your pieces look in each game; new designs unlock as you level up.': 'हर गेम में अपने मोहरों का रूप चुनो; लेवल बढ़ने पर नए डिज़ाइन खुलते हैं।',
   'Everyone sees it': 'सबको दिखता है',
   'Everyone sees it on your turn': 'आपकी बारी पर सबको दिखता है',
   'Only you see it': 'सिर्फ़ आपको दिखता है',
   'Log in and level up to unlock more': 'लॉग इन करो और लेवल बढ़ाकर और रूप खोलो',
   'Log in to pick a card back and table': 'कार्ड का पिछला हिस्सा और टेबल चुनने के लिए लॉग इन करो',
-  'Board, gotis & dice': 'बोर्ड, गोटियाँ और पासा',
-  'Card back & table': 'कार्ड का पिछला हिस्सा और टेबल',
-  'Ludo looks': 'लूडो के रूप',
+  'Table & card back': 'टेबल और कार्ड का पिछला हिस्सा',
+  'Only you see these': 'ये सिर्फ़ आपको दिखते हैं',
   'New looks unlocked': 'नए रूप खुल गए',
   'Everyone at your table sees the look you pick.': 'आप जो रूप चुनोगे, वो आपकी टेबल पर सबको दिखेगा।',
   'Use now': 'अभी लगाओ',
   'In use': 'लगा हुआ है',
-  'Change them any time in Profile → Looks → My looks.': 'इन्हें कभी भी प्रोफ़ाइल → रूप → मेरे रूप में बदलो।',
+  'Change them any time in Profile → Looks.': 'इन्हें कभी भी प्रोफ़ाइल → लुक में बदलो।',
 };
 
 export const P: Pattern[] = [
