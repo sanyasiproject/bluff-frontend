@@ -26,6 +26,7 @@ import { NavaRules } from './nava/NavaRules';
 import { RastaRules } from './rasta/RastaRules';
 import { AnkRules } from './ank/AnkRules';
 import { TapuRules } from './tapu/TapuRules';
+import { SprintRules } from './sprint/SprintRules';
 import { LOADED, loadTable } from './tableLoaders';
 
 export interface TableProps {
@@ -69,6 +70,7 @@ export const PLUGGED: Record<PluggedKind, PluggedEntry> = {
   rasta: { Table: lazyTable('rasta'), Rules: RastaRules },
   ank: { Table: lazyTable('ank'), Rules: AnkRules },
   tapu: { Table: lazyTable('tapu'), Rules: TapuRules },
+  sprint: { Table: lazyTable('sprint'), Rules: SprintRules },
 };
 
 /** App: the table of whichever registry game the room is playing */

@@ -44,6 +44,7 @@ const GAME_DESC: Partial<Record<GameKind, string>> = {
   rasta: 'Step or build a wall; first across wins',
   ank: 'Same six numbers for all; get closest to the target',
   tapu: 'Step, then sink a tile; last one who can move wins',
+  sprint: 'Same road for all; dodge, grab nitro, first across wins',
   uttt: 'Nine tic-tac-toe boards; your move picks their board',
   wordhunt: 'Same letters for all; trace words, unique ones score double',
 };

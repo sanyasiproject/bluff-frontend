@@ -126,6 +126,7 @@ export function GameStats({ stats }: { stats: LifetimeStats }) {
             {g.kind === 'rasta' && t && <span className="gs-extra">{`🧱 ${t.walls ?? 0} walls · 🦘 ${t.jumps ?? 0} jumps`}</span>}
             {g.kind === 'ank' && t && <span className="gs-extra">{`🎯 ${t.exacts ?? 0} exact · ⭐ ${t.bestScore ?? 0} best score`}</span>}
             {g.kind === 'tapu' && t && <span className="gs-extra">{`🌊 ${t.tiles ?? 0} tiles sunk · 🪤 ${t.trapped ?? 0} trapped`}</span>}
+            {g.kind === 'sprint' && t && <span className="gs-extra">{`💥 ${t.hits ?? 0} hits · ⛽ ${t.cans ?? 0} nitro cans`}</span>}
             {g.kind === 'uttt' && t && (
               <span className="gs-extra">
                 ❌ {t.boardsWon ?? 0} small boards won

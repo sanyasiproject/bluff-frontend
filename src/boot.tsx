@@ -23,7 +23,7 @@ startTurnedScroll();
 // Hindi, when chosen, is applied over the rendered page
 startI18n();
 
-// dev only: ?art=1 / ?ogCard / ?ludoPreview / ?chessPreview / ?carromPreview / ?bombPreview / ?seaPreview / ?gomokuPreview / ?sikkaPreview / ?bingoPreview / ?tapuPreview / ?gotiPreview / ?navaPreview / ?rastaPreview / ?ankPreview / ?ultimatePreview / ?wordhuntPreview / ?snakesPreview / ?rmcsPreview / ?homePreview / ?lobbyPreview / ?cupsPreview show screens on fake data (no server); dropped from production builds
+// dev only: ?art=1 / ?ogCard / ?ludoPreview / ?chessPreview / ?carromPreview / ?bombPreview / ?seaPreview / ?gomokuPreview / ?sikkaPreview / ?bingoPreview / ?tapuPreview / ?sprintPreview / ?gotiPreview / ?navaPreview / ?rastaPreview / ?ankPreview / ?ultimatePreview / ?wordhuntPreview / ?snakesPreview / ?rmcsPreview / ?homePreview / ?lobbyPreview / ?cupsPreview show screens on fake data (no server); dropped from production builds
 const q = new URLSearchParams(location.search);
 const LudoPreview = !import.meta.env.DEV
   ? null
@@ -61,6 +61,8 @@ const LudoPreview = !import.meta.env.DEV
     ? lazy(() => import('./games/bingo/preview').then((m) => ({ default: m.BingoPreview })))
     : q.has('tapuPreview')
     ? lazy(() => import('./games/tapu/preview').then((m) => ({ default: m.TapuPreview })))
+    : q.has('sprintPreview')
+    ? lazy(() => import('./games/sprint/preview').then((m) => ({ default: m.SprintPreview })))
     : q.has('gotiPreview')
     ? lazy(() => import('./games/goti/preview').then((m) => ({ default: m.GotiPreview })))
     : q.has('navaPreview')

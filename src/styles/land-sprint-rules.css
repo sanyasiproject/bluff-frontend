@@ -1,0 +1,71 @@
+/* ---------- Sadak Sprint rules: four little roads with captions, the short lines, the controls ---------- */
+
+.sr-pics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+
+.sr-pic {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  text-align: center;
+}
+
+.sr-road {
+  display: block;
+  width: 100%;
+  max-width: 150px;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.sr-pic figcaption {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.sr-pic figcaption small {
+  display: block;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.sr-rules ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.sr-sec h4 {
+  margin: 12px 0 4px;
+}
+
+.sr-sec p {
+  margin: 2px 0;
+}
+
+@media (orientation: landscape) and (max-height: 420px) {
+  .sr-pics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .sr-pic {
+    padding: 6px;
+  }
+
+  .sr-pic figcaption {
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,67 @@
+// Dev only (?sprintPreview=1, =over, &n=2..4, &len=short|normal|long, &traffic=heavy, &lag=ms): Sadak Sprint on a fake room with a tiny local server and bots
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { SPRINT_COUNTDOWN_MS, sprintTickAt, type PluggedMove, type SprintLength, type SprintView } from '../../types';
+import type { Actions } from '../../useBluff';
+import { fakeAuth, FAKE_IDS, fakeView } from '../turnkit/fakeRoom';
+import { drive, finishedRace, input, newRace, viewOf, type SimRace } from './sim';
+import { SprintTable } from './SprintTable';
+
+/** views go out about 5 times a second, like the backend */
+const PUSH_MS = 200;
+
+export function SprintPreview() {
+  const q = new URLSearchParams(location.search);
+  const over = q.get('sprintPreview') === 'over';
+  const n = Math.min(4, Math.max(2, Number(q.get('n') ?? 4) || 4));
+  const len = (['short', 'normal', 'long'].includes(q.get('len') ?? '') ? q.get('len') : 'short') as SprintLength;
+  const heavy = q.get('traffic') === 'heavy';
+  const lag = Math.max(0, Number(q.get('lag') ?? 60) || 0);
+  const ids = FAKE_IDS.slice(0, n);
+  const race = useRef<SimRace | null>(null);
+  if (!race.current) race.current = over ? finishedRace(ids, len, heavy, Date.now()) : newRace(ids, len, heavy, Date.now() + SPRINT_COUNTDOWN_MS + 1200, ids.slice(1));
+  const [sv, setSv] = useState<SprintView>(() => viewOf(race.current!, Date.now()));
+
+  // the server's clock: bots step 20 times a second, views go out every 200 ms and arrive `lag` later
+  useEffect(() => {
+    if (over) return;
+    const r = race.current!;
+    const timers = new Set<number>();
+    const t = window.setInterval(() => drive(r, sprintTickAt(r.startsAt, Date.now())), 50);
+    const p = window.setInterval(() => {
+      const v = viewOf(r, Date.now());
+      const id = window.setTimeout(() => (timers.delete(id), setSv(v)), lag);
+      timers.add(id);
+    }, PUSH_MS);
+    return () => {
+      window.clearInterval(t);
+      window.clearInterval(p);
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
+
+  const view = useMemo(
+    () => fakeView('sprint', { length: len, traffic: heavy ? 'heavy' : 'normal' }, n, { kind: 'sprint', sprint: sv }, sv.phase === 'over', ids.filter((id) => sv.places[id] === 1)),
+    [sv],
+  );
+  const actions = useMemo(
+    () =>
+      new Proxy({} as Actions, {
+        get: (_t, key) => {
+          if (key === 'gameMove' || key === 'gameMoveQuiet')
+            return (m: PluggedMove) =>
+              new Promise<boolean>((done) => {
+                if (m.kind !== 'sprint') return done(false);
+                // a little network delay each way
+                window.setTimeout(() => {
+                  const ok = input(race.current!, 'me', m.move, Date.now());
+                  window.setTimeout(() => done(ok), lag);
+                }, lag);
+              });
+          if (key === 'toast') return (text: string) => console.info('toast', text);
+          return async () => null;
+        },
+      }),
+    [],
+  );
+  return <SprintTable view={view} actions={actions} bubbles={[]} auth={fakeAuth()} notes={[]} />;
+}

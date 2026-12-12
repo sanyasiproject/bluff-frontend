@@ -36,6 +36,7 @@ const PIECES: Partial<Record<GameKind, string[]>> = {
   rasta: ['🧱', '🏃', '🧱', '🏁'],
   ank: ['🧮', '➕', '✖️', '🎯'],
   tapu: ['🏝️', '🌊', '🏝️', '🌊'],
+  sprint: ['🏎️', '🏁', '💨', '🚧'],
   uttt: ['❌', '⭕', '❌', '⭕'],
   wordhunt: ['🔤', '📝', '🔠', '⏱️'],
 };

@@ -39,6 +39,7 @@ import * as nava from './hi.nava';
 import * as rasta from './hi.rasta';
 import * as ank from './hi.ank';
 import * as tapu from './hi.tapu';
+import * as sprint from './hi.sprint';
 import * as chess from './hi.chess';
 import * as chessRules from './hi.chessRules';
 import * as fairplay from './hi.fairplay';
@@ -62,7 +63,7 @@ import * as account from './hi.account';
 import type { Dict, Pattern } from './types';
 
 // later files win on the same exact line
-const dicts: Dict[] = [account.D, wideFix.D, bingo.D, nava.D, rasta.D, ank.D, tapu.D, kanche.D, goti.D, sikka.D, history.D, gifts.D, privateRooms.D, offline.D, adminStats.D, adminOps.D, adminRooms.D, gridGames.D, newGames.D, chess.D, chessRules.D, common.D, fruitSpikes.D, dartsDots.D, cards.D, titles.D, home.D, lobby1.D, lobby2.D, table.D, over.D, crazy7.D, rang.D, profile.D, social.D, missions.D, shop.D, league.D, extra.D, land.D, landHome.D, landLobby.D, landPages.D, landPages2.D, landOverlays.D, landTable.D, landC7.D, landRang.D, games2.D, ludo.D, errors.D, fairplay.D, splitLines.D, cups.D, cupsCreate.D, cupsHub.D, cupsBracket.D, cupsCase.D, cupsSample.D, cupsVoice.D];
+const dicts: Dict[] = [account.D, wideFix.D, bingo.D, nava.D, rasta.D, ank.D, tapu.D, sprint.D, kanche.D, goti.D, sikka.D, history.D, gifts.D, privateRooms.D, offline.D, adminStats.D, adminOps.D, adminRooms.D, gridGames.D, newGames.D, chess.D, chessRules.D, common.D, fruitSpikes.D, dartsDots.D, cards.D, titles.D, home.D, lobby1.D, lobby2.D, table.D, over.D, crazy7.D, rang.D, profile.D, social.D, missions.D, shop.D, league.D, extra.D, land.D, landHome.D, landLobby.D, landPages.D, landPages2.D, landOverlays.D, landTable.D, landC7.D, landRang.D, games2.D, ludo.D, errors.D, fairplay.D, splitLines.D, cups.D, cupsCreate.D, cupsHub.D, cupsBracket.D, cupsCase.D, cupsSample.D, cupsVoice.D];
 
 export const HI_DICT = new Map<string, string>(dicts.flatMap((d) => Object.entries(d)));
 
@@ -104,6 +105,7 @@ export const HI_PATTERNS: Pattern[] = [
   ...rasta.P,
   ...ank.P,
   ...tapu.P,
+  ...sprint.P,
   ...newGames.P,
   // after the chess and grid lines, whose "You are White" / "You are X" win
   ...splitLines.P,

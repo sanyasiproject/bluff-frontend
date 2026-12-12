@@ -31,6 +31,7 @@ export const TABLE_LOADS: Record<PluggedKind, Load> = {
   rasta: () => import('./rasta/RastaTable').then((m) => m.RastaTable),
   ank: () => import('./ank/AnkTable').then((m) => m.AnkTable),
   tapu: () => import('./tapu/TapuTable').then((m) => m.TapuTable),
+  sprint: () => import('./sprint/SprintTable').then((m) => m.SprintTable),
 };
 
 const started = new Set<PluggedKind>();
