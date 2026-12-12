@@ -39,7 +39,7 @@ export function sprintRuleLines(config?: GameConfig): string[] {
     race,
     "The other players are see-through ghosts: you can't bump into them, and they can't bump you.",
     'Three lanes: tap the top or bottom half of the road (or swipe up or down) to move one lane. A lane change takes a moment, so move early.',
-    'Your car drives by itself; hold Gas to go faster. Nothing works for a moment after oil spins you.',
+    'Your car drives by itself; hold Gas and it keeps speeding up, let go and it slows back. Nothing works for a moment after oil spins you.',
     ...MODE_LINES[mode ?? 'both'] ?? MODE_LINES.both,
     'Cones slow you down, potholes slow you even more, and oil spins you: no steering for a second.',
     ...(traffic === 'heavy' ? ['Busy road: more cones, oil and potholes.'] : traffic === null ? ['On a Busy road there are more cones, oil and potholes.'] : []),

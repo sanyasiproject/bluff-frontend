@@ -34,7 +34,7 @@ export const D: Dict = {
   '🚀 Turbo: top speed for 2 seconds, no fuel needed.': '🚀 टर्बो: 2 सेकंड तक पूरी रफ़्तार, फ़्यूल की ज़रूरत नहीं।',
   'Two race types: Normal (no cans, no Nitro, just dodge) and Super powers (cans give Nitro, and Shield, Jump or Turbo for the Power button).':
     'दो तरह की रेस: नॉर्मल (न कैन, न नाइट्रो, बस बचो) और सुपर पावर (कैन से नाइट्रो, और पावर बटन के लिए शील्ड, जंप या टर्बो मिलता है)।',
-  'Your car drives by itself; hold Gas to go faster. Nothing works for a moment after oil spins you.': 'गाड़ी अपने आप चलती है; तेज़ चलने के लिए गैस दबाए रखो। तेल पर घूमने के बाद थोड़ी देर कुछ काम नहीं करता।',
+  'Your car drives by itself; hold Gas and it keeps speeding up, let go and it slows back. Nothing works for a moment after oil spins you.': 'गाड़ी अपने आप चलती है; गैस दबाए रखो तो रफ़्तार बढ़ती जाती है, छोड़ो तो वापस धीमी हो जाती है। तेल पर घूमने के बाद थोड़ी देर कुछ काम नहीं करता।',
   'Every car shows its place in the race (1, 2, 3, 4). The line on top is the whole race with a dot for each car (yours is gold), and the small list in the corner shows everyone in race order.':
     'हर गाड़ी पर रेस में उसका नंबर (1, 2, 3, 4) दिखता है। ऊपर की लाइन पूरी रेस है, हर गाड़ी का एक बिंदु (आपका सुनहरा), और कोने की छोटी सूची में सब रेस के क्रम में दिखते हैं।',
   'Cones slow you down, potholes slow you even more, and oil spins you: no steering for a second.': 'कोन से आप धीमे होते हो, गड्ढों से और ज़्यादा, और तेल पर गाड़ी घूम जाती है: एक सेकंड तक स्टीयरिंग नहीं।',
