@@ -36,7 +36,7 @@ import { isRangWild, RangSwapContext, RANG_COLOR_NAME, RANG_HEX, RangCard, RangC
 import { useTimeouts } from '../lib/useTimeouts';
 import { useOverHold } from '../lib/overHold';
 import { stopText } from '../lib/stopRule';
-import { BUBBLE_MS } from '../lib/common';
+import { BUBBLE_MS, plural } from '../lib/common';
 import { watchNoteFor } from '../lib/watchNote';
 
 const MIN_SLICE = 28;
@@ -1036,7 +1036,7 @@ function RangTableInner({ view, actions, bubbles, auth, notes = [] }: TableProps
               : `${name(view.turnId)} must pick ${rg.penalty}${stackOn ? ` or stack ${stackText}` : ''}`}
             {/* how a stacked penalty adds up: +2 +2 +4 +4 = 12 */}
             {(rg.chain?.length ?? 0) > 1 && <small className="rg-chain">{`${rg.chain.map((n) => `+${n}`).join(' ')} = ${rg.penalty}`}</small>}
-            {shortPick && <small className="rg-chain">{pickable === 0 ? 'No cards left to pick: the turn is missed' : `Only ${pickable} cards left to pick`}</small>}
+            {shortPick && <small className="rg-chain">{pickable === 0 ? 'No cards left to pick: the turn is missed' : `Only ${pickable} card${pickable === 1 ? '' : 's'} left to pick`}</small>}
           </div>
         ) : (
           <div className="round-chip set c7-rules-chip">
@@ -1077,7 +1077,7 @@ function RangTableInner({ view, actions, bubbles, auth, notes = [] }: TableProps
       {watching && (
         <section className="hand-area watch-hand">
           <div className="hand-head">
-            <span>{followed ? `👁 ${followed.name} · ${followed.cardCount} cards` : '👀 Watching'}</span>
+            <span>{followed ? `👁 ${followed.name} · ${plural(followed.cardCount, 'card')}` : '👀 Watching'}</span>
             {pinnedId ? (
               <button className="link-btn" onClick={() => setPinned(null)}>
                 Follow turn
@@ -1209,7 +1209,7 @@ function RangTableInner({ view, actions, bubbles, auth, notes = [] }: TableProps
                   <span className="grow" data-no-translate>
                     {p.name}
                   </span>
-                  <span className="rg-target-count">{`${p.cardCount} cards`}</span>
+                  <span className="rg-target-count">{plural(p.cardCount, 'card')}</span>
                 </button>
               </li>
             ))}

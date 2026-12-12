@@ -135,9 +135,9 @@
   display: inline-flex;
   min-width: 0;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   max-width: 100%;
-  padding: 3px 8px 3px 5px;
+  padding: 3px 5px 3px 4px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--dock) 30%, rgba(0, 0, 0, 0.6));
   color: #fff;
@@ -146,14 +146,16 @@
   line-height: 1.15;
 }
 
-/* a long name wraps to two lines, then cuts off */
+/* a long name wraps between words to two lines, then cuts off with "…"; never inside a word */
 .lu-dock-who b {
   display: -webkit-box;
   min-width: 0;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-overflow: ellipsis;
   text-align: center;
 }
 

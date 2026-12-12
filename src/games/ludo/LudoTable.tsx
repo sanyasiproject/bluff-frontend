@@ -160,7 +160,7 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
     lastSeq.current = last.seq;
     const hops = last.from < 0 ? 1 : last.to - last.from;
     const landMs = last.from < 0 ? 450 : Math.min(190, 1500 / Math.max(1, hops)) * hops;
-    if (last.bonus && playing) {
+    if (last.bonus && playing && lv.turnId === last.playerId) {
       const why = last.captured.length > 0 ? 'for the kill' : last.home ? 'goti home' : 'for the 6';
       show({ kind: 'bonus', text: 'Bonus roll!', sub: `${name(last.playerId)} · ${why}` }, landMs + (last.captured.length ? 650 : 150));
     }

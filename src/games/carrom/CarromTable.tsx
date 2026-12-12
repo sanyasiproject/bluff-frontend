@@ -54,13 +54,13 @@ function CarromInner({ view, actions, bubbles, auth, notes = [], dv }: TableProp
       show({ text: 'Foul!', sub: `${CARROM_FOUL_TEXT[shot.foul].replace(/^Foul: /, '')}${shot.returned.length ? ' · a coin goes back' : ''}`, tone: 'red' }, 0, 2000);
     } else if (shot.queen === 'pocketed') {
       carromSfx.queen();
-      show({ text: 'Queen! 👑', sub: shot.playerId === view.meId ? 'Cover the queen!' : `${who} must cover her`, tone: 'gold' }, 0, 1900);
+      show({ text: 'Queen! 👑', sub: !playing ? undefined : shot.playerId === view.meId ? 'Cover the queen!' : `${who} must cover her`, tone: 'gold' }, 0, 1900);
     } else if (shot.queen === 'covered') {
       carromSfx.queen();
       show({ text: 'Queen covered! 👑', sub: `${who} keeps her`, tone: 'gold' }, 0, 1800);
     } else if (shot.queen === 'returned') {
       show({ text: 'Queen goes back', sub: 'She was not covered', tone: 'info' }, 0, 1700);
-    } else if (shot.again && shot.pocketed.length) {
+    } else if (shot.again && shot.pocketed.length && playing) {
       carromSfx.good();
       show({ text: 'Shoot again!', sub: dv.mode === 'freestyle' && shot.points > 0 ? `+${shot.points}` : `${who} pocketed ${shot.pocketed.length}`, tone: 'good' }, 0, 1300);
     }

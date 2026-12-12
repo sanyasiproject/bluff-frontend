@@ -38,7 +38,7 @@ import { SecretChip } from './SecretMissions';
 import { useTimeouts } from '../lib/useTimeouts';
 import { useOverHold } from '../lib/overHold';
 import { stopText } from '../lib/stopRule';
-import { BUBBLE_MS } from '../lib/common';
+import { BUBBLE_MS, plural } from '../lib/common';
 import { watchNoteFor } from '../lib/watchNote';
 
 /** "7♠", "10♥" */
@@ -530,7 +530,7 @@ export function Crazy7Table({ view, actions, bubbles, auth, notes = [] }: { view
             ? `Pick ${c7.penalty} or play a ${power ? '7 or 2' : '7'}!`
             : `Pick ${c7.penalty}!`
           : `${name(view.turnId)} must pick ${c7.penalty}${view.config.stack7 ? ` or play a ${power ? '7 or 2' : '7'}` : ''}`}
-        {shortPick && <small className="rg-chain">{pickable === 0 ? 'No cards left to pick: the turn is missed' : `Only ${pickable} cards left to pick`}</small>}
+        {shortPick && <small className="rg-chain">{pickable === 0 ? 'No cards left to pick: the turn is missed' : `Only ${pickable} card${pickable === 1 ? '' : 's'} left to pick`}</small>}
       </div>
     ) : null;
   const rulesChip = (
@@ -749,7 +749,7 @@ export function Crazy7Table({ view, actions, bubbles, auth, notes = [] }: { view
       {watching && (
         <section className="hand-area watch-hand">
           <div className="hand-head">
-            <span>{followed ? `👁 ${followed.name} · ${followed.cardCount} cards` : '👀 Watching'}</span>
+            <span>{followed ? `👁 ${followed.name} · ${plural(followed.cardCount, 'card')}` : '👀 Watching'}</span>
             {pinnedId ? (
               <button className="link-btn" onClick={() => setPinned(null)}>
                 Follow turn

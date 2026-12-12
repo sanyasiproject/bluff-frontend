@@ -359,7 +359,7 @@ function RmcsTableInner({ view, actions, bubbles, auth, notes = [], rv }: TableP
       <header className="topbar">
         <TableInfo view={view} notes={notes} mine={infoMine} tips={tips} />
         {status && (
-          <span key={status.replace(/\d+s$/, '')} className={cx('lu-status', (myClosed || iAmMantri) && 'mine')} role="status">
+          <span key={status.replace(/\d+s$/, '')} className={cx('lu-status', (myClosed || iAmMantri) && 'mine', announce && !announce.mid && 'hushed')} role="status">
             {status}
           </span>
         )}

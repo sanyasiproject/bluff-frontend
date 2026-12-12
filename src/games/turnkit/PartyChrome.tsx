@@ -52,7 +52,7 @@ export function PartyChrome({ view, actions, auth, notes, base, status, mine, in
       <header className="topbar">
         <TableInfo view={view} notes={notes} mine={infoMine} tips={tips} />
         {status && (
-          <span key={status.replace(/\d+/g, '')} className={cx('lu-status', mine && 'mine')} role="status">
+          <span key={status.replace(/\d+/g, '')} className={cx('lu-status', mine && 'mine', banner && 'hushed')} role="status">
             {status}
           </span>
         )}

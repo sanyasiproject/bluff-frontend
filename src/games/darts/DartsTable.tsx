@@ -205,7 +205,8 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
       <Rails
         items={order.map((id) => {
           const p = view.players.find((x) => x.id === id);
-          const place = dv.places[id];
+          // only a player on 0 checked out; the last one standing keeps points left
+          const place = dv.left[id] === 0 ? dv.places[id] : undefined;
           return {
             id,
             corner: cornerOf(id),
@@ -246,7 +247,7 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
         leaveWhat="Your darts come off the board"
         kickWhat="Their darts come off the board"
         watchNote="👀 Watching · you'll play next game"
-        over={overReady && <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={(id) => (dv.places[id] ? '🏁 checked out' : `🎯 ${dv.left[id]} left`)} onNext={() => base.setOverSeen(true)} />}
+        over={overReady && <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={(id) => (dv.left[id] === 0 ? '🏁 checked out' : `🎯 ${dv.left[id]} left`)} onNext={() => base.setOverSeen(true)} />}
       />
     </main>
   );

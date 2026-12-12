@@ -65,7 +65,8 @@ function DotsTableInner({ view, actions, bubbles, auth, notes = [], dv }: TableP
     if (el) confettiAt(el, { count: 14 * last.closed.length, spread: 0.5 });
     navigator.vibrate?.(last.playerId === view.meId ? [25, 30, 25] : 15);
     const two = last.closed.length > 1;
-    if (closed >= total) return;
+    // the last box ends the game: no "go again"
+    if (closed >= total || view.phase === 'over') return;
     if (last.playerId === view.meId) {
       dotsSfx.again();
       show({ text: two ? 'Double box! Go again!' : 'Go again!', sub: two ? '+2 boxes' : '+1 box', tone: 'good' }, 250);

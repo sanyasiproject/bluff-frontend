@@ -1,6 +1,6 @@
 import type { Dict, Pattern } from './types';
 
-// small fixes: log in / out while in a room, stake funnelling alerts
+// small fixes: log in / out while in a room, stake funnelling alerts, Crazy 7 / Rang short picks
 export const D: Dict = {
   'Leave the room first': 'पहले रूम छोड़ें',
   'Leave the room first to log out': 'लॉग आउट के लिए पहले रूम छोड़ें',
@@ -14,4 +14,6 @@ export const P: Pattern[] = [
     /^Stake funnelling: (\d+)\+ accounts up to (\d+) days old, (\d+%)\+ of their staked losses to one account$/,
     'दाँव से सिक्के जमा करना: $2 दिन तक पुराने $1+ अकाउंट, उनकी दाँव की हार का $3+ एक ही अकाउंट को',
   ],
+  // Crazy 7 / Rang: the deck runs short of a pick
+  [/^Only (\d+) cards? left to pick$/, (m) => (m[1] === '1' ? 'उठाने को सिर्फ़ 1 पत्ता बचा' : `उठाने को सिर्फ़ ${m[1]} पत्ते बचे`)],
 ];

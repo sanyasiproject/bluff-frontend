@@ -278,6 +278,12 @@
   font-size: 11px;
 }
 
+/* the status pill steps aside while a banner holds the strip, so the two never stack */
+.pr-wide .topbar .lu-status.hushed {
+  opacity: 0;
+  animation: none;
+}
+
 .pr-wide .lu-watch-note {
   bottom: auto;
   top: calc(var(--pr-top) - 4px);

@@ -171,8 +171,9 @@ function BombInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps 
           <TaskCard task={task} mine={iHold} wrong={fx.wrong} disabled={sent === task.id || fx.wrong} who={holder ? name(holder) : undefined} onAnswer={(i) => void answer(i)} />
         ) : (
           <div className="bp-wait">
-            {countdown ? <b>💣 Get ready!</b> : <b>💥 New fuse coming…</b>}
-            {holder && me && alive(view.meId) && nextOf(holder) === view.meId && <small>It comes to you next!</small>}
+            {/* no new fuse once the game is over */}
+            {!playing ? <b>🏁 Game over</b> : countdown ? <b>💣 Get ready!</b> : <b>💥 New fuse coming…</b>}
+            {playing && holder && me && alive(view.meId) && nextOf(holder) === view.meId && <small>It comes to you next!</small>}
           </div>
         )}
         {task && !iHold && me && alive(view.meId) && holder && nextOf(holder) === view.meId && <small className="bp-next">It comes to you next!</small>}

@@ -745,6 +745,15 @@
     transform: none;
   }
 
+  /* board games keep seat cards down the sides: the notes go top centre, under the top bar and its banners */
+  body:has(main.table.lu-table) .toasts {
+    top: calc(max(6px, env(safe-area-inset-top)) + clamp(46px, 10dvh, 64px));
+    bottom: auto;
+    left: 50%;
+    width: min(40vw, 320px);
+    transform: translateX(-50%);
+  }
+
   /* game over and podium: the last move notes hide instead of covering the winner (errors still show) */
   body:has(:is(.modal.lo-over, .modal.lu-over)) .toasts .toast:not(.error) {
     display: none;

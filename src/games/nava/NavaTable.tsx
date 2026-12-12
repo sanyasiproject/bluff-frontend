@@ -85,8 +85,8 @@ function NavaInner({ view, actions, bubbles, auth, notes = [], nv }: TableProps 
     if (l.type === 'remove' || l.mills < 1) return;
     tm.later(() => navaSfx.mill(), 120);
     const mine = l.playerId === view.meId;
-    if (mine) show({ text: l.mills > 1 ? 'Two lines at once! 🔥' : 'Line of three! ⭕', sub: nv.end ? undefined : 'Now take one of their gotis', tone: 'gold' });
-    else show({ text: l.mills > 1 ? `${name(l.playerId)} makes two lines at once! 🔥` : `${name(l.playerId)} makes a line of three! ⭕`, sub: nv.end || mySeat === null ? undefined : 'One of your gotis will go', tone: 'red' });
+    if (mine) show({ text: l.mills > 1 ? 'Two lines at once! 🔥' : 'Line of three! ⭕', sub: removing && playing ? 'Now take one of their gotis' : undefined, tone: 'gold' });
+    else show({ text: l.mills > 1 ? `${name(l.playerId)} makes two lines at once! 🔥` : `${name(l.playerId)} makes a line of three! ⭕`, sub: removing && playing && mySeat !== null ? 'One of your gotis will go' : undefined, tone: 'red' });
   }, [nv.last?.seq]);
 
   // the first time each player can fly
