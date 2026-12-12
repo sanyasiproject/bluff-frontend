@@ -11,6 +11,7 @@ import { EngineLines, EvalBar, lineArrows } from './EvalBar';
 import { EvalGraph, JUDGE_COLORS } from './EvalGraph';
 import { ChessGame, type ChessEndReason, type ChessVariant, type Color } from './lib';
 import { useChessLooks } from './looks';
+import type { PieceFinishes } from './pieceFinish';
 import { MoveList, type MoveMark } from './MoveList';
 import { reasonText, resultTitle } from './texts';
 import { useLiveLines, useReview } from './useEngine';
@@ -23,13 +24,15 @@ interface Props {
   names: { w: string; b: string };
   result?: { winner: Color | null; reason: ChessEndReason } | null;
   bottom: Color;
+  /** each side's piece design, when the game's players are known */
+  finish?: PieceFinishes;
   onClose: () => void;
 }
 
 const GLYPH: Partial<Record<string, string>> = { inaccuracy: '?!', mistake: '?', blunder: '??', best: '★', book: '📖' };
 const BAD = ['inaccuracy', 'mistake', 'blunder'];
 
-export function ChessAnalysis({ gameId, variant, initialFen, moves, names, result, bottom: start, onClose }: Props) {
+export function ChessAnalysis({ gameId, variant, initialFen, moves, names, result, bottom: start, finish, onClose }: Props) {
   const looks = useChessLooks();
   const game = useMemo(() => {
     try {
@@ -109,7 +112,7 @@ export function ChessAnalysis({ gameId, variant, initialFen, moves, names, resul
           }}
         >
           <EvalBar line={barLine} bottom={bottom} />
-          <ChessBoard pos={pos} bottom={bottom} lastMove={last} looks={looks} arrows={arrows} glyph={last && mv && GLYPH[mv.judgement] && mv.judgement !== 'best' ? { sq: last.to, text: GLYPH[mv.judgement]!, color: JUDGE_COLORS[mv.judgement] } : null} />
+          <ChessBoard pos={pos} bottom={bottom} lastMove={last} looks={looks} finish={finish} arrows={arrows} glyph={last && mv && GLYPH[mv.judgement] && mv.judgement !== 'best' ? { sq: last.to, text: GLYPH[mv.judgement]!, color: JUDGE_COLORS[mv.judgement] } : null} />
         </div>
         <section className="ch-an-side">
           {!review && !error && (

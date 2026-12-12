@@ -23,7 +23,7 @@ import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat, railOf } from '../turnkit/RailSeat';
 import { Flyers, GiftChips, KancheRecap, MiniMarble, RoundMeter, SeatRows, TiltHandles, type Flyer } from './KancheParts';
 import { KancheTray, type TrayRoll } from './KancheTray';
-import { DIR_ARROW, droppedAt, giftsOf, kancheColourName, lockedOf, previewTilt } from './lib';
+import { DIR_ARROW, droppedAt, giftsOf, kancheColourName, lockedOf, marbleLooks, previewTilt } from './lib';
 import { kancheSfx } from './sounds';
 
 const KEY_DIR: Record<string, KancheDir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
@@ -59,6 +59,8 @@ function KancheInner({ view, actions, bubbles, auth, notes = [], kv }: TableProp
   const people = [...view.players, ...view.leftPlayers];
   const colourOf = (id: string) => kv.seats.indexOf(id);
   const mine = colourOf(view.meId);
+  // each colour's marble look, as its player picked it (everyone sees it)
+  const looks = marbleLooks(view.players, kv.seats);
   const n = kv.size * kv.size;
   const locked = useMemo(() => lockedOf(n, kv.locked), [n, kv.locked]);
   // the marble placed this turn sits in its cell (drawn even if the server keeps it apart)
@@ -210,7 +212,7 @@ function KancheInner({ view, actions, bubbles, auth, notes = [], kv }: TableProp
       <div className="lu-stage pt-stage">
         <div className="lu-plane pt-plane kc-stage">
           <RoundMeter round={kv.round} supply={kv.supply} />
-          {ghost && <GiftChips byColour={ghost.byColour} mine={mine} />}
+          {ghost && <GiftChips byColour={ghost.byColour} mine={mine} looks={looks} />}
           {me && playing && <TiltHandles pick={canTilt ? (lean ?? pick) : null} live={canTilt} gift={gifts.length > 0} onTap={tapArrow} />}
           <div className="kc-board">
             <KancheTray
@@ -230,6 +232,7 @@ function KancheInner({ view, actions, bubbles, auth, notes = [], kv }: TableProp
               onSwipe={tilt}
               mine={mine}
               lastDrop={lastDrop}
+              looks={looks}
             />
             <Flyers items={flyers} />
           </div>
@@ -264,7 +267,7 @@ function KancheInner({ view, actions, bubbles, auth, notes = [], kv }: TableProp
                 label="locked"
                 turnText="Tilting"
                 chip
-                icon={<MiniMarble colour={colourOf(id)} />}
+                icon={<MiniMarble colour={colourOf(id)} look={looks[colourOf(id)]} />}
               >
                 <SeatRows kv={kv} id={id} />
               </RailSeat>
@@ -285,11 +288,11 @@ function KancheInner({ view, actions, bubbles, auth, notes = [], kv }: TableProp
         leaveWhat="Your marbles turn grey and stay on the tray"
         kickWhat="Their marbles turn grey and stay on the tray"
         watchNote="👀 Watching · you'll play next game"
-        myIcon={<MiniMarble colour={mine} />}
+        myIcon={<MiniMarble colour={mine} look={looks[mine]} />}
         over={
           overReady && (
             <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={overLine} onNext={() => base.setOverSeen(true)}>
-              <KancheRecap kv={kv} ranking={ranking} name={name} king={view.stopped ? null : king} />
+              <KancheRecap kv={kv} ranking={ranking} name={name} king={view.stopped ? null : king} looks={looks} />
             </PartyOver>
           )
         }

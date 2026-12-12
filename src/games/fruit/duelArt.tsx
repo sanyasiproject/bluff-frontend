@@ -4,6 +4,7 @@ import { cx } from '../../lib/cards';
 import type { FruitItemKind } from '../../types';
 import { FLESH } from './art';
 import { faceSvg, wholeSvg, type DuelFruit } from './duelFruit';
+import { SwordBody, swordLook } from './swordArt';
 
 /** a talwar lying along +x: disc pommel at the left, the curved blade's tip at the right (viewBox 240×64) */
 export function Talwar({ color }: { color: string }) {
@@ -48,6 +49,18 @@ export function Talwar({ color }: { color: string }) {
       <ellipse cx="12" cy="33.5" rx="6.5" ry="17" fill={`url(#${brass})`} stroke="#5a3608" strokeWidth="1.2" />
       <ellipse cx="10.5" cy="28" rx="2" ry="7.5" fill="#fff6cc" opacity=".7" />
       <circle cx="4.5" cy="33.5" r="4" fill={`url(#${brass})`} stroke="#5a3608" strokeWidth="1" />
+    </svg>
+  );
+}
+
+/** a player's sword in their picked design (GAME_LOOKS fruit 'sword'): katana is the talwar above; the grip is always in their colour */
+export function Sword({ look, color }: { look?: string; color: string }) {
+  const id = useId().replace(/:/g, '');
+  const l = swordLook(look);
+  if (l === 'katana') return <Talwar color={color} />;
+  return (
+    <svg viewBox="0 0 240 64" className="fd-talwar" aria-hidden>
+      <SwordBody look={l} id={id} color={color} />
     </svg>
   );
 }
@@ -120,13 +133,16 @@ export function PlateItem({ kind, cut, angle = 0 }: { kind: FruitItemKind; cut?:
   );
 }
 
-/** a slash across the plate: a curved streak with a white core and a glow in the striker's colour, along the blade's path */
-export function Slash({ color, angle, delay, flip }: { color: string; angle: number; delay: number; flip: boolean }) {
+/** a slash across the plate: a curved streak with a white core and a glow in the striker's colour, along the blade's path;
+ *  the glow keeps their colour in every sword design, the core crackles for Bijli and is warm gold for Sona */
+export function Slash({ color, angle, delay, flip, look }: { color: string; angle: number; delay: number; flip: boolean; look?: string }) {
+  const l = swordLook(look);
   return (
     <i className={cx('fd-slash', flip && 'flip')} style={{ '--c': color, '--sa': `${angle}deg`, '--sd': `${delay}ms` } as CSSProperties}>
       <svg viewBox="0 0 200 80" aria-hidden>
         <path d="M4 58 Q100 -6 196 50 Q100 18 4 58 Z" fill={color} opacity=".55" />
-        <path d="M14 54 Q100 4 188 48 Q100 22 14 54 Z" fill="#fff" />
+        <path d="M14 54 Q100 4 188 48 Q100 22 14 54 Z" fill={l === 'gold' ? '#fff3c4' : '#fff'} />
+        {l === 'bijli' && <path d="M12 55L50 31L47 38L98 15L95 24L148 20L144 28L190 48" stroke="#fff" strokeWidth="3" fill="none" strokeLinejoin="round" />}
       </svg>
     </i>
   );

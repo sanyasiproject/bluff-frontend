@@ -1,8 +1,8 @@
-// Fruit Slice Duel's stage: the plate in the middle where each item pops in, everyone's talwar pointing at it, reaction times and pops
+// Fruit Slice Duel's stage: the plate in the middle where each item pops in, everyone's sword (in their picked design) pointing at it, reaction times and pops
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
 import { FRUIT_ITEM_POINTS, type FruitItemKind, type FruitView } from '../../types';
-import { PlateItem, Slash, Talwar } from './duelArt';
+import { PlateItem, Slash, Sword } from './duelArt';
 
 export interface Spot {
   id: string;
@@ -56,6 +56,8 @@ interface Props {
   spots: Spot[];
   meId: string;
   colorOf: (id: string) => string;
+  /** each player's picked sword design (GAME_LOOKS fruit 'sword') */
+  lookOf: (id: string) => string;
   nameOf: (id: string) => string;
   /** the item up now (null between items, or while its result shows) */
   live: { round: number; kind: FruitItemKind } | null;
@@ -80,7 +82,7 @@ const HOLD_MS = 700;
 /** when a blade reaches the fruit, ms into its swing */
 export const CONTACT_MS = 125;
 
-export function Duel({ fv, spots, swordLen, meId, colorOf, nameOf, live, shown, times, mine, early, onPainted }: Props) {
+export function Duel({ fv, spots, swordLen, meId, colorOf, lookOf, nameOf, live, shown, times, mine, early, onPainted }: Props) {
   // the moment the item is first on screen: reaction counts from here
   const round = live?.round ?? null;
   useLayoutEffect(() => {
@@ -150,7 +152,7 @@ export function Duel({ fv, spots, swordLen, meId, colorOf, nameOf, live, shown, 
             <span className="fd-arm">
               <span className="fd-blade">
                 <i className="fd-smear" />
-                <Talwar color={colorOf(s.id)} />
+                <Sword look={lookOf(s.id)} color={colorOf(s.id)} />
                 {slow && <i className="fd-trail" />}
                 {magnet && <i className="fd-sparks" />}
               </span>
@@ -165,7 +167,7 @@ export function Duel({ fv, spots, swordLen, meId, colorOf, nameOf, live, shown, 
         {slashes.map(({ id, d, k }) => {
           const s = spots.find((x) => x.id === id);
           if (!s) return null;
-          return <Slash key={`${id}-${k}`} color={colorOf(id)} angle={s.a + (s.x > 50 ? -90 : 90)} delay={d} flip={s.x > 50} />;
+          return <Slash key={`${id}-${k}`} color={colorOf(id)} look={lookOf(id)} angle={s.a + (s.x > 50 ? -90 : 90)} delay={d} flip={s.x > 50} />;
         })}
       </div>
 

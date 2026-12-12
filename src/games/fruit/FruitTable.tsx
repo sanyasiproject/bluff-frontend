@@ -14,6 +14,7 @@ import { QuickChat } from '../../components/QuickChat';
 import { SeatSheet } from '../../components/tableParts';
 import { TableInfo } from '../../components/TableInfo';
 import { useBack } from '../../lib/back';
+import { gameLookOf } from '../../lib/gameLooks';
 import { cx } from '../../lib/cards';
 import { reducedMotion } from '../../lib/motion';
 import { unlockAudio } from '../../lib/sounds';
@@ -88,6 +89,8 @@ function FruitTableInner({ view, actions, bubbles, auth, notes = [], fv }: Table
   const order = seatOrder(Object.keys(fv.scores), view.players);
   const colorOf = (id: string) => PARTY_COLORS[Math.max(0, order.indexOf(id)) % PARTY_COLORS.length];
   const myColor = colorOf(view.meId);
+  // each player's picked sword design, seen by everyone
+  const lookOf = (id: string) => gameLookOf(view.players, 'fruit', id).sword;
   const best = Math.max(0, ...order.map((id) => fv.scores[id] ?? 0));
   const ranked = [...order].sort((a, b) => (fv.scores[b] ?? 0) - (fv.scores[a] ?? 0));
   // me first on the left, the others round the edges
@@ -316,6 +319,7 @@ function FruitTableInner({ view, actions, bubbles, auth, notes = [], fv }: Table
           swordLen={swordSize(room).len}
           meId={view.meId}
           colorOf={colorOf}
+          lookOf={lookOf}
           nameOf={shortName}
           live={item}
           shown={item ? null : shown}

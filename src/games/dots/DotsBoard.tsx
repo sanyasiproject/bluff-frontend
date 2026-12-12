@@ -2,11 +2,14 @@
 import { useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { cx } from '../../lib/cards';
 import { dotsLineAt, dotsLineCount, type DotsView } from '../../types';
+import { boxLookClass } from './looks';
 
 interface Props {
   dv: DotsView;
   colorOf: (id: string) => string;
   initialOf: (id: string) => string;
+  /** each player's box look by id (boxLooks); Solid when missing */
+  looks?: Readonly<Record<string, string>>;
   /** my turn and nothing in flight: lines can be drawn */
   live: boolean;
   myColor: string;
@@ -54,7 +57,7 @@ const lineUnder = (x: number, y: number): number | null => {
   return null;
 };
 
-export function DotsBoard({ dv, colorOf, initialOf, live, myColor, onLine }: Props) {
+export function DotsBoard({ dv, colorOf, initialOf, looks, live, myColor, onLine }: Props) {
   const { size } = dv;
   const n = size + 1;
   const [ghost, setGhost] = useState<number | null>(null);
@@ -72,7 +75,7 @@ export function DotsBoard({ dv, colorOf, initialOf, live, myColor, onLine }: Pro
     const b = Number(k);
     const fresh = dv.last?.closed.includes(b);
     boxes.push(
-      <b key={`b${b}-${fresh ? dv.last?.seq : 0}`} className={cx('dt-box', fresh && 'pop')} style={{ ...at(b % size, Math.floor(b / size), n), ['--c' as string]: colorOf(id) }}>
+      <b key={`b${b}-${fresh ? dv.last?.seq : 0}`} className={cx('dt-box', boxLookClass(looks?.[id]), fresh && 'pop')} style={{ ...at(b % size, Math.floor(b / size), n), ['--c' as string]: colorOf(id) }}>
         {initialOf(id)}
       </b>,
     );

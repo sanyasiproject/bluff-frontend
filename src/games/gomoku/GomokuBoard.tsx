@@ -2,12 +2,15 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPE, type ReactElement } from 'react';
 import { cx } from '../../lib/cards';
 import { reducedMotion } from '../../lib/motion';
+import { StoneBody, StoneLookDefs, type StoneLook } from './designs';
 import { rc, starPoints } from './lib';
 
 interface Props {
   size: number;
   stones: Record<number, string>;
   colorOf: (id: string) => string;
+  /** each player's stone design */
+  lookOf: (id: string) => StoneLook;
   /** the colours that have a gradient, in seat order */
   palette: readonly string[];
   last: { seq: number; at: number } | null;
@@ -16,6 +19,7 @@ interface Props {
   live: boolean;
   ghost: number | null;
   myColor: string;
+  myLook: StoneLook;
   /** only this point may be played (the first stone) */
   only: number | null;
   onTap: (at: number) => void;
@@ -24,7 +28,7 @@ interface Props {
 const PAD = 0.85;
 const MAX_Z = 3;
 
-export function GomokuBoard({ size, stones, colorOf, palette, last, win, live, ghost, myColor, only, onTap }: Props) {
+export function GomokuBoard({ size, stones, colorOf, lookOf, palette, last, win, live, ghost, myColor, myLook, only, onTap }: Props) {
   const vp = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const [view, setView] = useState({ z: 1, x: 0, y: 0 });
@@ -117,15 +121,27 @@ export function GomokuBoard({ size, stones, colorOf, palette, last, win, live, g
   for (let i = 0; i < size; i++) {
     lines.push(<path key={`h${i}`} d={`M0 ${i}H${size - 1}`} />, <path key={`v${i}`} d={`M${i} 0V${size - 1}`} />);
   }
-  const grad = (col: string) => `gm-st-${Math.max(0, palette.indexOf(col))}`;
+  const colIdx = (col: string) => Math.max(0, palette.indexOf(col));
+  const grad = (col: string) => `gm-st-${colIdx(col)}`;
+  // the designs on the board (mine too, for the ghost), so only their gradients are made
+  const used = new Set(Object.values(stones).map(lookOf));
+  if (live) used.add(myLook);
   const stoneEls = Object.entries(stones).map(([k, id]) => {
     const { r, c } = rc(size, +k);
     const fresh = last?.at === +k;
+    const look = lookOf(id);
+    const col = colorOf(id);
     return (
       <g key={k} className={cx('gm-stone', fresh && 'fresh', win?.includes(+k) && 'won')} transform={`translate(${c} ${r})`}>
         <circle r="0.44" cy="0.07" fill="rgba(40,20,0,.45)" className="gm-shadow" />
-        <circle r="0.44" fill={`url(#${grad(colorOf(id))})`} />
-        <ellipse rx="0.2" ry="0.12" cx="-0.13" cy="-0.18" fill="#fff" opacity="0.55" />
+        {look === 'smooth' ? (
+          <>
+            <circle r="0.44" fill={`url(#${grad(col)})`} />
+            <ellipse rx="0.2" ry="0.12" cx="-0.13" cy="-0.18" fill="#fff" opacity="0.55" />
+          </>
+        ) : (
+          <StoneBody id="gmd" look={look} i={colIdx(col)} color={col} r={0.44} seed={+k} />
+        )}
       </g>
     );
   });
@@ -155,6 +171,7 @@ export function GomokuBoard({ size, stones, colorOf, palette, last, win, live, g
                 <stop offset="1" stopColor="#000" stopOpacity="0.55" />
               </radialGradient>
             ))}
+            <StoneLookDefs id="gmd" colors={palette} looks={used} />
           </defs>
           <g className="gm-grid">{lines}</g>
           <path className="gm-edge" d={`M0 0H${size - 1}V${size - 1}H0Z`} />
@@ -168,7 +185,13 @@ export function GomokuBoard({ size, stones, colorOf, palette, last, win, live, g
           {winA && winB && <path key={`w${win!.join()}`} className="gm-strike" d={`M${winA.c} ${winA.r}L${winB.c} ${winB.r}`} pathLength={1} />}
           {ghostPt && live && (
             <g className="gm-ghost" transform={`translate(${ghostPt.c} ${ghostPt.r})`}>
-              <circle r="0.44" fill={myColor} opacity="0.55" />
+              {myLook === 'smooth' ? (
+                <circle r="0.44" fill={myColor} opacity="0.55" />
+              ) : (
+                <g opacity="0.6">
+                  <StoneBody id="gmd" look={myLook} i={colIdx(myColor)} color={myColor} r={0.44} seed={ghost!} />
+                </g>
+              )}
               <circle r="0.56" fill="none" stroke={myColor} strokeWidth="0.07" />
             </g>
           )}

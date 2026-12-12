@@ -20,6 +20,7 @@ import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
 import { GotiChip, GotiDefs, GotiTray } from './GotiArt';
 import { GotiBoard } from './GotiBoard';
+import { gotiLooks } from './designs';
 import { GotiRecap } from './GotiRecap';
 import { DrawAsk, GotiTools } from './GotiTools';
 import { countOf, finished, isCapture, SIDE_COLORS, SIDE_NAMES, STYLE_NAMES } from './lib';
@@ -56,6 +57,8 @@ function GotiInner({ view, actions, bubbles, auth, notes = [], gv }: TableProps 
   const colorOf = (id: string | null | undefined) => SIDE_COLORS[sideOfId(id)];
   const myTurn = playing && !!mySide && gv.turnId === view.meId && !gv.end;
   const people = [...view.players, ...view.leftPlayers];
+  // each side's goti design, as its player picked it (everyone sees it)
+  const looks = gotiLooks(view.players, gv);
   const legal = myTurn && !busy ? gv.legal : [];
   const anyCapture = useMemo(() => gv.legal.some((p) => isCapture(gv.cells, gv.size, p)), [gv.legal, gv.cells]);
   const must = useMemo(() => new Set(myTurn && gv.mustCapture && anyCapture ? gv.legal.map((p) => p[0]) : []), [myTurn, gv.mustCapture, anyCapture, gv.legal]);
@@ -163,6 +166,7 @@ function GotiInner({ view, actions, bubbles, auth, notes = [], gv }: TableProps 
               hops={hops}
               crown={crown}
               won={gv.end && !hops ? (gv.winner ? sideOfId(gv.winner) : 'draw') : null}
+              looks={looks}
               onPiece={(at) => setSel([at])}
               onLand={land}
               onClear={() => setSel([])}
@@ -204,9 +208,9 @@ function GotiInner({ view, actions, bubbles, auth, notes = [], gv }: TableProps 
                 turnText="Thinking"
                 chip
                 chipName={SIDE_NAMES[side]}
-                icon={<GotiChip side={side} />}
+                icon={<GotiChip side={side} look={looks[side]} />}
               >
-                <GotiTray side={side === 'w' ? 'b' : 'w'} n={gv.taken[side]} max={gv.size >= 10 ? 10 : 8} />
+                <GotiTray side={side === 'w' ? 'b' : 'w'} n={gv.taken[side]} max={gv.size >= 10 ? 10 : 8} look={looks[side === 'w' ? 'b' : 'w']} />
                 {gv.drawOffer === id && !gv.end && <span className="gt-offer-pill">🤝 Offers a draw</span>}
               </RailSeat>
             ),
@@ -226,7 +230,7 @@ function GotiInner({ view, actions, bubbles, auth, notes = [], gv }: TableProps 
         leaveWhat="Your opponent wins"
         kickWhat="The game stops"
         watchNote="👀 Watching · you'll play next game"
-        myIcon={mySide ? <GotiChip side={mySide} /> : undefined}
+        myIcon={mySide ? <GotiChip side={mySide} look={looks[mySide]} /> : undefined}
         youAre={mySide ? { color: SIDE_COLORS[mySide], name: SIDE_NAMES[mySide] } : undefined}
         over={
           overReady && (
@@ -238,7 +242,7 @@ function GotiInner({ view, actions, bubbles, auth, notes = [], gv }: TableProps 
               line={(id) => (gv.draw ? `${SIDE_NAMES[sideOfId(id)]} · draw` : `${SIDE_NAMES[sideOfId(id)]} · took ${gv.taken[sideOfId(id)]}`)}
               onNext={() => base.setOverSeen(true)}
             >
-              <GotiRecap gv={gv} />
+              <GotiRecap gv={gv} looks={looks} />
             </PartyOver>
           )
         }

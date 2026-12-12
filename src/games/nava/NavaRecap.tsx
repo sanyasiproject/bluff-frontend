@@ -15,17 +15,17 @@ const END_LINE: Record<NavaEnd, string> = {
   left: '🚪 The other player left',
 };
 
-export function NavaRecap({ nv, name }: { nv: NavaView; name: (id: string) => string }) {
+export function NavaRecap({ nv, name, looks }: { nv: NavaView; name: (id: string) => string; looks: readonly string[] }) {
   const left = (id: string) => (nv.onBoard[id] ?? 0) + (nv.inHand[id] ?? 0);
   return (
     <div className="nv-recap">
-      <MiniBoard gotis={nv.cells} className="nv-recap-board" />
+      <MiniBoard gotis={nv.cells} looks={looks} className="nv-recap-board" />
       <div className="nv-recap-side">
         <p className="label">⭕ Game recap</p>
         <ul>
           {nv.seats.map((id, s) => (
             <li key={id} className={nv.winner === id ? 'won' : undefined}>
-              <NavaChip seat={s} />
+              <NavaChip seat={s} look={looks[s]} />
               <b data-no-translate>{name(id)}</b>
               <span>{`${SEAT_NAMES[s]} · ${left(id)} left · took ${nv.taken[id] ?? 0}`}</span>
             </li>

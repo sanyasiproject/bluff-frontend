@@ -30,6 +30,8 @@ interface Props {
   onTile: (i: number) => void;
   onHold: (i: number) => void;
   onOp: (o: AnkOp) => void;
+  /** my tile design (GAME_LOOKS ank tiles): classic maple when missing; made tiles and the gold / used marks stay */
+  look?: string;
 }
 
 function Tile({ i, v, cls, live, onTile, onHold, k, cap }: { i: number; v: number; cls: string; live: boolean; onTile: (i: number) => void; onHold: (i: number) => void; k: number; cap?: string }) {
@@ -96,7 +98,7 @@ export function AnkSlate(p: Props) {
   const building = p.live && p.pick !== null;
 
   return (
-    <div className={cx('ak-board', p.live && 'live', p.locked && 'locked', hurry && 'hurry', `ph-${p.phase}`)}>
+    <div className={cx('ak-board', p.live && 'live', p.locked && 'locked', hurry && 'hurry', `ph-${p.phase}`, p.look && p.look !== 'classic' && `tl-${p.look}`)}>
       <div className="ak-slate">
         <div className="ak-head">
           <span className="ak-round">

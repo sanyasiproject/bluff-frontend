@@ -24,6 +24,7 @@ import { CHESS_VARIANTS, ChessGame, Position, type ChessMoveInput, type ChessVie
 import { useChessLooks } from './looks';
 import { MoveList } from './MoveList';
 import { PieceSvg } from './pieceArt';
+import { chessFinishes } from './pieceFinish';
 import { Pocket } from './Pocket';
 import { chessSfx } from './sounds';
 import { PERF_NAMES, reasonText, resultTitle, sanKind, sideName, timeText, uciMove } from './texts';
@@ -62,6 +63,8 @@ function ChessTableInner({ view, actions, bubbles, auth, notes = [], cv }: Table
   const base = usePartyBase(view, bubbles, order);
   const { playing, bubbleOf } = base;
   const looks = useChessLooks();
+  // each side's pieces in its player's design, seen by everyone
+  const finish = useMemo(() => chessFinishes(view.players, cv.players), [view.players, cv.players.w, cv.players.b]);
   const myColor: Color | null = cv.players.w === view.meId ? 'w' : cv.players.b === view.meId ? 'b' : null;
   const [flip, setFlip] = useState(false);
   // offline with the board turning off: white stays at the bottom whoever moves
@@ -172,6 +175,7 @@ function ChessTableInner({ view, actions, bubbles, auth, notes = [], cv }: Table
         diff={cv.ratingDiff?.[c] ?? null}
         lead={lead[c]}
         set={looks.set}
+        takenFinish={finish[other(c)]}
         clock={clocks ? clocks[c] : null}
         active={live && cv.turn === c}
         fast={fast}
@@ -184,7 +188,7 @@ function ChessTableInner({ view, actions, bubbles, auth, notes = [], cv }: Table
   };
   const pocket = (c: Color) =>
     pockets && (
-      <Pocket color={c} counts={pockets[c]} set={looks.set} live={canDrop && c === myColor} picked={c === myColor ? drop : null} onPick={setDrop} onDrop={dropAt} />
+      <Pocket color={c} counts={pockets[c]} set={looks.set} finish={finish[c]} live={canDrop && c === myColor} picked={c === myColor ? drop : null} onPick={setDrop} onDrop={dropAt} />
     );
 
   let status = '';
@@ -225,6 +229,7 @@ function ChessTableInner({ view, actions, bubbles, auth, notes = [], cv }: Table
           onPremove={setPremove}
           arrows={arrows}
           looks={looks}
+          finish={finish}
           dropRole={drop}
           onDropDone={() => setDrop(null)}
           boardRef={boardRef}
@@ -253,7 +258,7 @@ function ChessTableInner({ view, actions, bubbles, auth, notes = [], cv }: Table
         leaveWhat="Leaving resigns the game"
         kickWhat="They lose the game"
         watchNote="👀 Watching · the engine's best move is shown"
-        myIcon={myColor ? <span className="ch-you-piece"><PieceSvg role="k" color={myColor} set={looks.set} /></span> : undefined}
+        myIcon={myColor ? <span className="ch-you-piece"><PieceSvg role="k" color={myColor} set={looks.set} finish={finish[myColor]} /></span> : undefined}
         youAre={myColor ? { color: myColor === 'w' ? '#f4efe3' : '#3a3430', name: sideName(myColor) } : undefined}
         over={overReady && <ChessOver view={view} cv={cv} myColor={myColor} onNext={() => base.setOverSeen(true)} onRematch={view.hostId === view.meId && !view.cupMatch ? actions.rematch : undefined} />}
       />

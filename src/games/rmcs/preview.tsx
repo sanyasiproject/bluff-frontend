@@ -1,6 +1,7 @@
-// Dev only (?rmcsPreview=1, =mantri, =raja, =chor, =result, =over, =watch): Raja Mantri on a fake room with a tiny rule engine
+// Dev only (?rmcsPreview=1, =mantri, =raja, =chor, =result, =over, =watch, &look=paper|notebook|parchment|lifafa): Raja Mantri on a fake room with a tiny rule engine;
+// each seat's chit is the next design, starting from `look` for me (all four show; =result opens them)
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { RMCS_OPEN_SEC, RMCS_POINTS, RMCS_ROLES, type GameConfig, type PluggedMove, type PublicPlayer, type RmcsPhase, type RmcsRole, type RmcsRound, type RoomView } from '../../types';
+import { GAME_LOOKS, RMCS_OPEN_SEC, RMCS_POINTS, RMCS_ROLES, type GameConfig, type PluggedMove, type PublicPlayer, type RmcsPhase, type RmcsRole, type RmcsRound, type RoomView } from '../../types';
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
 import { RmcsTable } from './RmcsTable';
@@ -8,9 +9,11 @@ import { RmcsTable } from './RmcsTable';
 const IDS = ['me', 'b1', 'b2', 'b3'];
 const NAMES = ['You', 'Priya', 'Raju', 'Aman'];
 const ROUNDS = 5;
+const CHITS = GAME_LOOKS.rmcs?.[0].looks.map((l) => l.id) ?? [];
+const lookFrom = Math.max(0, CHITS.indexOf(new URLSearchParams(location.search).get('look') ?? ''));
 
 const player = (i: number): PublicPlayer =>
-  ({ id: IDS[i], name: NAMES[i], avatar: null, back: 'classic', table: 'classic', cardCount: 0, handValue: null, connected: true, place: null, registered: false, coins: null, username: null, level: 4 + i, bot: i > 0, ready: true, saza: null }) as PublicPlayer;
+  ({ id: IDS[i], name: NAMES[i], avatar: null, back: 'classic', table: 'classic', cardCount: 0, handValue: null, connected: true, place: null, registered: false, coins: null, username: null, level: 4 + i, bot: i > 0, ready: true, saza: null, look: { chit: CHITS[(lookFrom + i) % CHITS.length] } }) as PublicPlayer;
 
 interface Truth {
   round: number;

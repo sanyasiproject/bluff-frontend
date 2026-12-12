@@ -1,16 +1,19 @@
-// Dev only (?fruitPreview=1, =over, &n=2..4, &rounds=15|25, &lag=ms): Fruit Slice Duel on a fake room with a tiny local server and bots
+// Dev only (?fruitPreview=1, =over, &n=2..4, &rounds=15|25, &lag=ms, &look=0..3): Fruit Slice Duel on a fake room with a tiny local server and bots;
+// each seat holds a different sword design (seat i gets design i + look)
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FruitView, GameConfig, PluggedMove, PublicPlayer, RoomView } from '../../types';
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
 import { newDuel, strikeIn, tickDuel, type DuelSim } from './duelSim';
+import { SWORD_LOOKS } from './swordArt';
 import { FruitTable } from './FruitTable';
 
 const IDS = ['me', 'b1', 'b2', 'b3'];
 const NAMES = ['You', 'Priya', 'Raju', 'Aman'];
 
+const shift = Math.abs(Number(new URLSearchParams(location.search).get('look')) || 0);
 const player = (i: number): PublicPlayer =>
-  ({ id: IDS[i], name: NAMES[i], avatar: null, back: 'classic', table: 'classic', cardCount: 0, handValue: null, connected: true, place: null, registered: false, coins: null, username: null, level: 4 + i, bot: i > 0, ready: true, saza: null }) as PublicPlayer;
+  ({ id: IDS[i], name: NAMES[i], avatar: null, back: 'classic', table: 'classic', cardCount: 0, handValue: null, connected: true, place: null, registered: false, coins: null, username: null, level: 4 + i, bot: i > 0, ready: true, saza: null, look: { sword: SWORD_LOOKS[(i + shift) % SWORD_LOOKS.length] } }) as PublicPlayer;
 
 export function FruitPreview() {
   const q = new URLSearchParams(location.search);

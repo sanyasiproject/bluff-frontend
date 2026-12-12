@@ -1,7 +1,8 @@
-// Dev only (?ultimatePreview=1|mid|over|free): Ultimate Tic-Tac-Toe on a fake room with a tiny rule engine and a greedy bot
+// Dev only (?ultimatePreview=1|mid|over|free, &looks=x,o for the two sides' mark designs): Ultimate Tic-Tac-Toe on a fake room with a tiny rule engine and a greedy bot
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { utttLineOf, utttSendAfter, UTTT_LINES, type UtttBoardState, type UtttMark, type UtttView } from '../../types';
 import { fakeActions, fakeAuth, fakeView } from '../turnkit/fakeRoom';
+import { previewMarkLooks } from './designs';
 import { UtttTable } from './UtttTable';
 
 const open = (v: UtttView, b: number) => v.boards[b] === null && v.cells.slice(b * 9, b * 9 + 9).includes(null);
@@ -64,7 +65,13 @@ export function UtttPreview() {
     return () => window.clearTimeout(t);
   }, [v.last?.seq, v.turnId]);
 
-  const view = useMemo(() => fakeView('uttt', {}, 2, { kind: 'uttt', uttt: v }, !v.turnId, v.winner ? [v.winner] : [], 25_000), [v]);
+  const view = useMemo(() => {
+    const out = fakeView('uttt', {}, 2, { kind: 'uttt', uttt: v }, !v.turnId, v.winner ? [v.winner] : [], 25_000);
+    // a different design per side (me X, the bot O)
+    const looks = previewMarkLooks(location.search, mode);
+    out.players = out.players.map((p, i) => ({ ...p, look: { marks: looks[i] } }));
+    return out;
+  }, [v]);
   const actions = useMemo(
     () =>
       fakeActions((m) => {

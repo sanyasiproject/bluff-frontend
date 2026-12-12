@@ -1,6 +1,6 @@
 // Dev only (?colorwarPreview=1, =mid, =over; &n=2..4, &size=5|7|8|10): Colour Wars on a fake room with the real rule and simple bots
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ColorWarView } from '../../types';
+import { GAME_LOOKS, type ColorWarView, type RoomView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
 import { ColorWarTable } from './ColorWarTable';
 import { applyTap, neighbours, WAVE_MS } from './sim';
@@ -39,6 +39,10 @@ function botCell(v: ColorWarView): number {
   return legal.sort((a, b) => score(b) - score(a))[0];
 }
 
+/** every dot look on show: seat i wears the next design (n=4 shows all four) */
+const DOTS = GAME_LOOKS.colorwar?.[0].looks.map((l) => l.id) ?? [];
+const dressed = (view: RoomView): RoomView => ({ ...view, players: view.players.map((p, i) => ({ ...p, look: { dots: DOTS[(i + 1) % DOTS.length] } })) });
+
 export function ColorWarPreview() {
   const q = new URLSearchParams(location.search);
   const mode = q.get('colorwarPreview') ?? '1';
@@ -63,7 +67,7 @@ export function ColorWarPreview() {
   }, [v.last?.seq, v.turnId]);
 
   const over = !v.turnId;
-  const view = useMemo(() => fakeView('colorwar', { size }, n, { kind: 'colorwar', colorwar: v }, over, v.alive.slice(0, 1), 30_000), [v]);
+  const view = useMemo(() => dressed(fakeView('colorwar', { size }, n, { kind: 'colorwar', colorwar: v }, over, v.alive.slice(0, 1), 30_000)), [v]);
   const actions = useMemo(
     () =>
       fakeActions((m) => {

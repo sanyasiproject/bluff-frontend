@@ -11,6 +11,7 @@ import { prefetchTable } from '../games/tableLoaders';
 import {
   gameInfo,
   isPlugged,
+  levelOf,
   RANK_DIVISIONS,
   rankName,
   type FriendsResponse,
@@ -46,6 +47,7 @@ import { MuteMark } from './MuteButton';
 import { LockChip } from './RoomVote';
 import { liveCount, voiceSelf, watcherMuted } from '../lib/watchTalk';
 import { PresetsButton } from './RoomPresets';
+import { MyLookButton } from './MyLooks';
 
 /** a player's division and tier, small, for lobby rows at a ranked table */
 function RankMini({ rank }: { rank: NonNullable<PublicPlayer['rank']> }) {
@@ -627,6 +629,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
       <div className="lobby-private-row">
         <LockChip view={view} actions={actions} isHost={isHost} />
         {isHost && <PresetsButton view={view} actions={actions} auth={auth} />}
+        <MyLookButton kind={view.config.game} level={auth.user ? levelOf(auth.user.stats) : 1} guest={!auth.user} host={isHost} />
       </div>
       {liveVoice}
       {invite}

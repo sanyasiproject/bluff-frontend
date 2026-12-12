@@ -1,4 +1,4 @@
-// Dev only (?chessPreview=1|watch|over|analysis|rules; &v=variant &me=w|b &time=3+2 &low=1 &mid=1 &seq=Nf3,d5): chess on a fake room, a bot answers with random moves
+// Dev only (?chessPreview=1|watch|over|analysis|rules; &v=variant &me=w|b &time=3+2 &low=1 &mid=1 &seq=Nf3,d5 &looks=white,black piece designs): chess on a fake room, a bot answers with random moves
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { RoomView } from '../../types';
 import { fakeActions, fakeAuth, fakeView } from '../turnkit/fakeRoom';
@@ -6,12 +6,16 @@ import { ChessAnalysis } from './ChessAnalysis';
 import { ChessRules } from './ChessRules';
 import { ChessTable } from './ChessTable';
 import { ChessGame, chessPerfOf, chessSpeedOf, type ChessVariant, type ChessView, type Color } from './lib';
+import { finishOf, type PieceFinishes } from './pieceFinish';
 
 const q = new URLSearchParams(location.search);
 const MODE = q.get('chessPreview') ?? '1';
 const VARIANT = (q.get('v') ?? 'standard') as ChessVariant;
 const ME: Color = q.get('me') === 'b' ? 'b' : 'w';
 const TIME = q.get('time') ?? '3+2';
+// &looks=classic|carved|marble|royal for White, then Black (default: carved, royal)
+const LOOKS = (q.get('looks') ?? 'carved,royal').split(',');
+const FINISH: PieceFinishes = { w: finishOf(LOOKS[0]), b: finishOf(LOOKS[1] ?? LOOKS[0]) };
 const OPENING = ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'c3', 'Nf6', 'd4', 'exd4', 'cxd4', 'Bb4+', 'Nc3', 'Nxe4', 'O-O', 'Bxc3', 'd5', 'Bf6', 'Re1', 'Ne7', 'Rxe4', 'd6', 'Bg5', 'Bxg5', 'Nxg5', 'h6'];
 
 function viewOf(g: ChessGame, clock: ChessView['clock'], extra: Partial<ChessView> = {}): ChessView {
@@ -82,6 +86,7 @@ function TablePreview() {
 
   const view = useMemo(() => {
     const v = fakeView('chess', { variant: VARIANT, time: TIME, rated: 'yes' }, 2, { kind: 'chess', chess: cv }, over || cv.status === 'over', cv.result?.winner ? [cv.players[cv.result.winner]] : []);
+    v.players = v.players.map((p) => ({ ...p, look: { pieces: FINISH[p.id === cv.players.w ? 'w' : 'b'] } }));
     return (watch ? { ...v, meId: 'w1', watchers: [{ id: 'w1', name: 'Watcher' }] } : v) as RoomView;
   }, [cv]);
   const actions = useMemo(
@@ -109,6 +114,7 @@ function AnalysisPreview() {
       names={{ w: 'Meera', b: 'Priya' }}
       result={{ winner: 'w', reason: 'resign' }}
       bottom={ME}
+      finish={FINISH}
       onClose={() => history.back()}
     />
   );

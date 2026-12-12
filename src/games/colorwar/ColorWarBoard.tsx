@@ -2,6 +2,7 @@
 import type { CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
 import { COLORWAR_BURST, type ColorWarCell } from '../../types';
+import { dotLookClass } from './looks';
 
 interface Props {
   size: number;
@@ -17,6 +18,10 @@ interface Props {
   /** the tapped cell, for a pop */
   tapped: number | null;
   colorOf: (id: string) => string;
+  /** each player's dot look by id (dotLooks); Classic when missing */
+  looks?: Readonly<Record<string, string>>;
+  /** the tapper's dot look, for blobs in flight */
+  flyLook?: string;
   /** cells I may tap now */
   legal: Set<number>;
   onTap: (cell: number) => void;
@@ -31,12 +36,13 @@ const SPOTS: Record<number, [number, number][]> = {
   3: [[32, 62], [68, 62], [50, 30]],
 };
 
-export function ColorWarBoard({ size, cells, fly, flyColor, step, flipped, tapped, colorOf, legal, onTap, onZoom }: Props) {
+export function ColorWarBoard({ size, cells, fly, flyColor, step, flipped, tapped, colorOf, looks, flyLook, legal, onTap, onZoom }: Props) {
   const pos = (i: number) => ({ left: `${((i % size) / size) * 100}%`, top: `${(Math.floor(i / size) / size) * 100}%` });
   return (
     <div className={cx('cw-grid', size >= 8 && 'big')} style={{ ['--cw-n' as string]: size } as CSSProperties}>
       {cells.map((c, i) => {
         const col = c.owner ? colorOf(c.owner) : undefined;
+        const lk = !!c.owner && dotLookClass(looks?.[c.owner]);
         const dots = Math.min(c.dots, COLORWAR_BURST - 1);
         const can = legal.has(i);
         return (
@@ -50,7 +56,7 @@ export function ColorWarBoard({ size, cells, fly, flyColor, step, flipped, tappe
           >
             {c.owner &&
               (SPOTS[dots] ?? []).map(([x, y], k) => (
-                <i key={k} className="cw-blob" style={{ left: `${x}%`, top: `${y}%` }} />
+                <i key={k} className={cx('cw-blob', lk)} style={{ left: `${x}%`, top: `${y}%` }} />
               ))}
           </button>
         );
@@ -60,7 +66,7 @@ export function ColorWarBoard({ size, cells, fly, flyColor, step, flipped, tappe
         const dy = Math.floor(to / size) - Math.floor(from / size);
         return (
           <span key={`f${step}-${k}`} className="cw-fly" style={{ ...pos(from), ['--dx' as string]: `${dx * 100}%`, ['--dy' as string]: `${dy * 100}%`, ['--c' as string]: flyColor } as CSSProperties}>
-            <i className="cw-blob" />
+            <i className={cx('cw-blob', dotLookClass(flyLook))} />
           </span>
         );
       })}

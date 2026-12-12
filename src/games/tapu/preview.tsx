@@ -1,6 +1,6 @@
 // Dev only (?tapuPreview=1|mid|over&n=2..4&size=7|8): Tapu on a fake room with a tiny rule engine and random bots
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { tapuMoves, tapuSinkable, tapuStarts, type TapuMoveInput, type TapuView } from '../../types';
+import { GAME_LOOKS, tapuMoves, tapuSinkable, tapuStarts, type RoomView, type TapuMoveInput, type TapuView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
 import { TapuTable } from './TapuTable';
 
@@ -51,6 +51,10 @@ function botTurn(v: TapuView): TapuView {
   return apply(a, { type: 'sink', at: pick(near.length ? near : any) });
 }
 
+/** every pawn look on show: seat i wears the next design (n=4 shows all four) */
+const PAWNS = GAME_LOOKS.tapu?.[0].looks.map((l) => l.id) ?? [];
+const dressed = (view: RoomView): RoomView => ({ ...view, players: view.players.map((p, i) => ({ ...p, look: { pawn: PAWNS[(i + 1) % PAWNS.length] } })) });
+
 export function TapuPreview() {
   const q = new URLSearchParams(location.search);
   const mode = q.get('tapuPreview') ?? '1';
@@ -74,7 +78,7 @@ export function TapuPreview() {
     return () => window.clearTimeout(t);
   }, [v.last?.seq, v.last?.sunk, v.turnId]);
 
-  const view = useMemo(() => fakeView('tapu', { size }, n, { kind: 'tapu', tapu: v }, !v.turnId, v.winner ? [v.winner] : [], 30_000), [v]);
+  const view = useMemo(() => dressed(fakeView('tapu', { size }, n, { kind: 'tapu', tapu: v }, !v.turnId, v.winner ? [v.winner] : [], 30_000)), [v]);
   const actions = useMemo(
     () =>
       fakeActions((m) => {

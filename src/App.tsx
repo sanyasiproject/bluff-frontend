@@ -29,6 +29,8 @@ import { useLandscape } from './lib/useLandscape';
 import { PluggedTable } from './games/registry';
 import { countPlayed, markPlayed } from './games/lastPlayed';
 import { useSendLudoLook } from './games/ludo/looks';
+import { useSendGameLooks } from './lib/gameLooks';
+import { LooksUnlockedPopup } from './components/LooksUnlocked';
 import { isPlugged, levelOf } from './types';
 import { CupAlerts } from './cups/CupAlerts';
 import { CupMatchLobby } from './cups/CupMatchLobby';
@@ -56,8 +58,10 @@ export default function App() {
   const land = useLandscape();
   // the table theme and card back this player picked
   useLook(auth);
-  // my Ludo gotis, dice and board go to the room so everyone sees them
-  useSendLudoLook(view ? roomKey : null, auth.user ? levelOf(auth.user.stats) : 1, actions.ludoLook);
+  // my Ludo gotis, dice and board, and my looks for every other game, go to the room so everyone sees them
+  const myLevel = auth.user ? levelOf(auth.user.stats) : 1;
+  useSendLudoLook(view ? roomKey : null, myLevel, actions.ludoLook);
+  useSendGameLooks(view ? roomKey : null, myLevel, actions.gameLooks);
   const [adminOpen, setAdminOpen] = useState(false);
   // offline on one phone; a saved offline game opens again on start (unless this tab was in an online room)
   const [offline, setOffline] = useState(() => loadGame() !== null && loadTabSession() === null);
@@ -216,6 +220,12 @@ export default function App() {
       {auth.bonus > 0 && !invite && <BonusPopup amount={auth.bonus} streak={auth.user?.loginStreak} onClose={auth.clearBonus} />}
       {/* admin gifts after the daily bonus popup */}
       {auth.gifts.length > 0 && auth.bonus === 0 && !invite && <GiftPopup gifts={auth.gifts} onClose={auth.clearGifts} />}
+      {/* new looks after a level-up: only on Home or in a lobby, after the other pop-ups */}
+      <LooksUnlockedPopup
+        userId={auth.user?.id ?? null}
+        level={auth.user ? myLevel : null}
+        hold={!booted || replaced || offline || adminOpen || cupsOpen || (!!view && view.phase !== 'lobby') || !!invite || auth.bonus > 0 || auth.gifts.length > 0}
+      />
       {/* private rooms: the remove vote over any screen, and the PIN a locked room asks for */}
       <VoteBanner view={replaced ? null : view} actions={actions} />
       <PinPrompt ask={pinAsk} onJoin={(pin) => pinAsk && void actions.join(pinAsk.code, pinAsk.name, pin)} onClose={actions.clearPinAsk} />

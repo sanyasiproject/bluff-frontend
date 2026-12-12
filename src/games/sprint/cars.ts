@@ -1,5 +1,6 @@
-// Sadak Sprint's cars on the straight road: each nudged off a car it would sit right on (drawing only), its powers shown (a shield bubble whose rim runs down, lifted on a jump, turbo flames), its live place on a small badge
-import { alpha, car } from './art';
+// Sadak Sprint's cars on the straight road, each in its seat colour with its owner's design (carArt.ts): each nudged off a car it would sit right on (drawing only), its powers shown (a shield bubble whose rim runs down, lifted on a jump, turbo flames), its live place on a small badge
+import { alpha } from './art';
+import { car } from './carArt';
 import type { Geo, Look, PaintMem } from './paint';
 import type { Frame, Racer } from './useRace';
 
@@ -86,7 +87,8 @@ function drawOne(c: Ctx, g: Geo, s: Spot, look: Look, now: number) {
   c.save();
   c.rotate(ang);
   if (r.ghost) c.globalAlpha = 0.45;
-  car(c, g.carL, g.carW, col, { ghost: r.ghost, flame: r.turbo ? 1.35 : r.boost ? 1 : 0, t });
+  const lk = look.lookOf(r.id);
+  car(c, g.carL, g.carW, col, { ghost: r.ghost, flame: r.turbo ? 1.35 : r.boost ? 1 : 0, t, body: lk.car, decal: lk.decal });
   c.restore();
   if (r.shield > 0) bubble(c, g.carL, g.carW, t, r.ghost ? 0.5 : 1, r.shield);
   c.restore();

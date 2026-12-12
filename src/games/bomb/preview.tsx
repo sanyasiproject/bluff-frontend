@@ -1,8 +1,10 @@
-// Dev only (?bombPreview=1|boom|over&n=2..4&task=sum|bigger|colour|odd|count|arrow): Bomb Pass on a fake room with a hidden fuse and bots
+// Dev only (?bombPreview=1|boom|over&n=2..4&task=sum|bigger|colour|odd|count|arrow&look=0..3): Bomb Pass on a fake room with a hidden fuse and bots;
+// each seat has a different bomb design (seat i gets design i + look), worn by the bomb while they hold it
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PluggedView } from '../../types';
 import type { BombInk, BombTask, BombView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
+import { BOMB_LOOKS } from './BombArt';
 import { BombTable } from './BombTable';
 
 const KINDS = ['sum', 'bigger', 'colour', 'odd', 'count', 'arrow'] as const;
@@ -140,7 +142,11 @@ export function BombPreview() {
   }, [v.holder, v.task?.id, v.phase]);
 
   const over = v.phase === 'over';
-  const view = useMemo(() => fakeView('bomb', { hearts: 3, speed: 'normal' }, n, { kind: 'bomb', bomb: v } as unknown as PluggedView, over, ids.filter((id) => v.places[id] === 1)), [v]);
+  const view = useMemo(() => {
+    const room = fakeView('bomb', { hearts: 3, speed: 'normal' }, n, { kind: 'bomb', bomb: v } as unknown as PluggedView, over, ids.filter((id) => v.places[id] === 1));
+    const shift = Math.abs(Number(q.get('look')) || 0);
+    return { ...room, players: room.players.map((p, i) => ({ ...p, look: { bomb: BOMB_LOOKS[(i + shift) % BOMB_LOOKS.length] } })) };
+  }, [v]);
   const actions = useMemo(
     () =>
       fakeActions((m) => {

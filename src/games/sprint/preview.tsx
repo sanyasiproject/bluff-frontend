@@ -1,10 +1,13 @@
 // Dev only (?sprintPreview=1, =over, &n=2..4, &mode=powers (default) | normal, &len=short|normal|long, &traffic=heavy, &lag=ms): Sadak Sprint on a fake room with a tiny local server and bots that grab cans and press Power
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { SPRINT_COUNTDOWN_MS, sprintTickAt, type PluggedMove, type SprintLength, type SprintMode, type SprintView } from '../../types';
+import { GAME_LOOKS, SPRINT_COUNTDOWN_MS, sprintTickAt, type GameLookChoice, type PluggedMove, type SprintLength, type SprintMode, type SprintView } from '../../types';
 import type { Actions } from '../../useBluff';
 import { fakeAuth, FAKE_IDS, fakeView } from '../turnkit/fakeRoom';
 import { drive, finishedRace, input, newRace, viewOf, type SimRace } from './sim';
 import { SprintTable } from './SprintTable';
+
+/** each bot drives a different car design, so the preview shows them (seat i takes the (i + 1)th of each slot) */
+const botLook = (i: number): GameLookChoice => Object.fromEntries((GAME_LOOKS.sprint ?? []).map((s) => [s.slot, s.looks[(i + 1) % s.looks.length].id]));
 
 /** views go out about 5 times a second, like the backend */
 const PUSH_MS = 200;
@@ -41,10 +44,10 @@ export function SprintPreview() {
     };
   }, []);
 
-  const view = useMemo(
-    () => fakeView('sprint', { mode, length: len, traffic: heavy ? 'heavy' : 'normal' }, n, { kind: 'sprint', sprint: sv }, sv.phase === 'over', ids.filter((id) => sv.places[id] === 1)),
-    [sv],
-  );
+  const view = useMemo(() => {
+    const v = fakeView('sprint', { mode, length: len, traffic: heavy ? 'heavy' : 'normal' }, n, { kind: 'sprint', sprint: sv }, sv.phase === 'over', ids.filter((id) => sv.places[id] === 1));
+    return { ...v, players: v.players.map((p, i) => (p.id === 'me' ? p : { ...p, look: botLook(i) })) };
+  }, [sv]);
   const actions = useMemo(
     () =>
       new Proxy({} as Actions, {

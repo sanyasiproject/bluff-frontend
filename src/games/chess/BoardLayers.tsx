@@ -1,6 +1,7 @@
 // What lies on top of the squares: arrows, the promotion picker, the confirm bar and atomic blasts
 import { useId, type CSSProperties } from 'react';
 import { PieceSvg, type PieceSet } from './pieceArt';
+import type { PieceFinish } from './pieceFinish';
 import { screenOf } from './geometry';
 import type { Color, Move, Role, Square } from './lib';
 
@@ -57,7 +58,7 @@ export function Arrows({ arrows, bottom }: { arrows: Arrow[]; bottom: Color }) {
 const ORDER: Role[] = ['q', 'n', 'r', 'b', 'k'];
 
 /** the pieces a pawn can become, stacked down from the promotion square (up for the far side) */
-export function PromotionPicker({ moves, bottom, color, set, onPick, onCancel }: { moves: Move[]; bottom: Color; color: Color; set: PieceSet; onPick: (m: Move) => void; onCancel: () => void }) {
+export function PromotionPicker({ moves, bottom, color, set, finish, onPick, onCancel }: { moves: Move[]; bottom: Color; color: Color; set: PieceSet; finish?: PieceFinish; onPick: (m: Move) => void; onCancel: () => void }) {
   const to = moves[0].to;
   const [x, y] = screenOf(to, bottom);
   const down = y === 0;
@@ -73,7 +74,7 @@ export function PromotionPicker({ moves, bottom, color, set, onPick, onCancel }:
       >
         {(down ? roles : [...roles].reverse()).map((r) => (
           <button key={r} type="button" className="ch-promo-btn" aria-label={`Promote to ${NAMES[r]}`} onClick={() => onPick(moves.find((m) => m.promotion === r)!)}>
-            <PieceSvg role={r} color={color} set={set} />
+            <PieceSvg role={r} color={color} set={set} finish={finish} />
           </button>
         ))}
       </div>

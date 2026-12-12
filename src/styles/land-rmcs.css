@@ -243,3 +243,113 @@
 .rm-chit-spot.suspect .rm-chit-back {
   box-shadow: 0 0 0 3px #ff8a80, 0 0 18px 6px rgba(255, 90, 90, 0.7), 0 6px 12px rgba(0, 0, 0, 0.45);
 }
+
+/* ---------- chit designs (each player's pick, GAME_LOOKS rmcs chit; Plain paper is the slip above) ----------
+   only the paper changes: the role colours on an open chit (ring, points), the ✓, the gold / red glows stay as they are */
+
+/* Notebook: a page from a school notebook, blue rules, a red margin, spiral holes, the ? circled in blue pen (folded: with its crease) */
+.rm-chit.lk-notebook .rm-chit-face {
+  background:
+    radial-gradient(circle, #2b1a10 0 30%, rgba(43, 26, 16, 0.25) 38%, transparent 46%) 3px 2px / calc(var(--chit-w) * 0.12) calc(var(--chit-w) * 0.1) repeat-x,
+    linear-gradient(90deg, transparent 15%, rgba(229, 57, 53, 0.6) 15% calc(15% + 1.5px), transparent calc(15% + 1.5px)),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--chit-w) * 0.09 - 1px), rgba(70, 120, 210, 0.32) calc(var(--chit-w) * 0.09 - 1px) calc(var(--chit-w) * 0.09)),
+    linear-gradient(160deg, #ffffff 0%, #eef2f9 100%);
+}
+
+.rm-chit.lk-notebook .rm-chit-back {
+  background:
+    linear-gradient(180deg, transparent 47%, rgba(60, 80, 130, 0.22) 49%, rgba(255, 255, 255, 0.7) 51%, transparent 53%),
+    radial-gradient(circle, #2b1a10 0 30%, rgba(43, 26, 16, 0.25) 38%, transparent 46%) 3px 2px / calc(var(--chit-w) * 0.12) calc(var(--chit-w) * 0.1) repeat-x,
+    linear-gradient(90deg, transparent 15%, rgba(229, 57, 53, 0.6) 15% calc(15% + 1.5px), transparent calc(15% + 1.5px)),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--chit-w) * 0.09 - 1px), rgba(70, 120, 210, 0.32) calc(var(--chit-w) * 0.09 - 1px) calc(var(--chit-w) * 0.09)),
+    linear-gradient(160deg, #ffffff 0%, #eef2f9 100%);
+}
+
+.rm-chit.lk-notebook .rm-fold {
+  background: linear-gradient(225deg, transparent 50%, #e3e8f2 50%, #c9d1e2 100%);
+}
+
+.rm-chit.lk-notebook .rm-seal {
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 0 0 2px rgba(35, 71, 168, 0.85);
+  color: #2347a8;
+  font-family: 'Comic Sans MS', 'Chalkboard SE', ui-rounded, system-ui, sans-serif;
+  translate: -50% -50%;
+  rotate: -10deg;
+}
+
+/* Parchment: an old scroll, rolled at both ends, tied with twine and a wax seal */
+.rm-chit.lk-parchment .rm-chit-back,
+.rm-chit.lk-parchment .rm-chit-face {
+  background:
+    radial-gradient(130% 150% at 50% 50%, transparent 52%, rgba(122, 72, 22, 0.38) 100%),
+    radial-gradient(circle at 24% 28%, rgba(150, 95, 35, 0.18) 0 5%, transparent 6%),
+    radial-gradient(circle at 78% 72%, rgba(150, 95, 35, 0.15) 0 7%, transparent 8%),
+    radial-gradient(circle at 62% 18%, rgba(150, 95, 35, 0.12) 0 3%, transparent 4%),
+    linear-gradient(135deg, #f7e7bd 0%, #ead096 55%, #d9b874 100%);
+}
+
+.rm-chit.lk-parchment .rm-chit-back::before,
+.rm-chit.lk-parchment .rm-chit-back::after {
+  content: '';
+  position: absolute;
+  top: -5%;
+  bottom: -5%;
+  width: 12%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #a87638 0%, #f2dba5 40%, #d9b874 65%, #8a5a26 100%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+.rm-chit.lk-parchment .rm-chit-back::before {
+  left: -3%;
+}
+
+.rm-chit.lk-parchment .rm-chit-back::after {
+  right: -3%;
+}
+
+.rm-chit.lk-parchment .rm-fold {
+  left: 8%;
+  right: 8%;
+  top: 50%;
+  width: auto;
+  height: max(2px, calc(var(--chit-w) * 0.03));
+  border-radius: 0;
+  background: repeating-linear-gradient(90deg, #6e4318 0 3px, #a8763a 3px 6px);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+  translate: 0 -50%;
+}
+
+.rm-chit.lk-parchment .rm-seal {
+  border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%;
+  background: radial-gradient(circle at 35% 30%, #d84a3a, #8a1a10 72%);
+  box-shadow: 0 0 0 2px rgba(120, 20, 10, 0.5), 0 1px 3px rgba(0, 0, 0, 0.45), inset 0 0 0 3px rgba(255, 255, 255, 0.12);
+}
+
+/* Lifafa: an airmail envelope, red and navy border, the flap sealed with red wax; open, the letter with its flap crease and a stamp */
+.rm-chit.lk-lifafa .rm-chit-back {
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1px), rgba(30, 40, 80, 0.34) 50%, transparent calc(50% + 1px)) 0 0 / 50% 64% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 1px), rgba(30, 40, 80, 0.34) 50%, transparent calc(50% + 1px)) 100% 0 / 50% 64% no-repeat,
+    linear-gradient(170deg, #fffdf8 0%, #efe9dc 100%) 50% 50% / calc(100% - 10px) calc(100% - 10px) no-repeat,
+    repeating-linear-gradient(135deg, #d63a3a 0 7px, #fffdf8 7px 10px, #1f3170 10px 17px, #fffdf8 17px 20px);
+}
+
+.rm-chit.lk-lifafa .rm-fold {
+  display: none;
+}
+
+.rm-chit.lk-lifafa .rm-seal {
+  top: 64%;
+  width: 30%;
+}
+
+.rm-chit.lk-lifafa .rm-chit-face {
+  background:
+    linear-gradient(#a3283a, #7e1a2a) calc(100% - 8px) 8px / 15% 17% no-repeat,
+    linear-gradient(#fff, #fff) calc(100% - 6px) 6px / calc(15% + 4px) calc(17% + 4px) no-repeat,
+    linear-gradient(to top right, transparent calc(50% - 1px), rgba(30, 40, 80, 0.2) 50%, transparent calc(50% + 1px)) 0 0 / 50% 24% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 1px), rgba(30, 40, 80, 0.2) 50%, transparent calc(50% + 1px)) 100% 0 / 50% 24% no-repeat,
+    linear-gradient(170deg, #fffdf8 0%, #efe9dc 100%);
+}

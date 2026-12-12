@@ -20,7 +20,7 @@ export function TurnTrack({ step, mine }: { step: 'move' | 'sink'; mine: boolean
 }
 
 /** the game in numbers beside the island as it ended */
-export function TapuRecap({ tv, colors, nameOf }: { tv: TapuView; colors: readonly string[]; nameOf: (id: string) => string }) {
+export function TapuRecap({ tv, colors, looks, nameOf }: { tv: TapuView; colors: readonly string[]; looks?: readonly string[]; nameOf: (id: string) => string }) {
   const sunk = tv.tiles.filter((t) => !t).length;
   const left = tv.tiles.length - sunk;
   const firstOut = tv.out[0];
@@ -28,7 +28,7 @@ export function TapuRecap({ tv, colors, nameOf }: { tv: TapuView; colors: readon
   return (
     <div className="tp-recap">
       <div className="tp-recap-map" aria-hidden>
-        <TapuBoard mini size={tv.size} tiles={tv.tiles} pieces={tv.pieces} colors={colors} champ={champ} />
+        <TapuBoard mini size={tv.size} tiles={tv.tiles} pieces={tv.pieces} colors={colors} looks={looks} champ={champ} />
       </div>
       <div className="tp-recap-side">
         <ul className="tp-recap-stats">

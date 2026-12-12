@@ -7,6 +7,7 @@ import '../../styles/land-party-rails.css';
 import '../../styles/land-ank.css';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
+import { gameLookOf } from '../../lib/gameLooks';
 import { unlockSpeech } from '../../lib/speech';
 import type { AnkOp, AnkView } from '../../types';
 import type { TableProps } from '../registry';
@@ -178,6 +179,7 @@ function AnkInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps &
             onTile={build.tapTile}
             onHold={build.hold}
             onOp={build.tapOp}
+            look={gameLookOf(view.players, 'ank', view.meId).tiles}
           />
         </div>
       </div>

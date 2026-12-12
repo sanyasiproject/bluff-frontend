@@ -1,6 +1,7 @@
-// Dev only (?bingoPreview=1|play|over|watch&n=2..4): Bingo on a fake room with a tiny rule engine and random bots
+// Dev only (?bingoPreview=1|play|over|watch&n=2..4&look=ink|star|heart|fire|cycle): Bingo on a fake room with a tiny rule engine and random bots;
+// `look` is my marker (cycle: the next one every 4 s)
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BINGO_GOAL, BINGO_MAX, bingoDoneLines, bingoFill, bingoPartialOk, type BingoMoveInput, type BingoView, type PluggedMove } from '../../types';
+import { BINGO_GOAL, BINGO_MAX, bingoDoneLines, bingoFill, bingoPartialOk, GAME_LOOKS, type BingoMoveInput, type BingoView, type PluggedMove } from '../../types';
 import type { Actions } from '../../useBluff';
 import { FAKE_IDS, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
 import { BingoTable } from './BingoTable';
@@ -39,6 +40,20 @@ function call(g: Game, who: string, num: number, auto = false): Game {
   return { ...g, v: { ...v, called, lines, last, turnId: after[1], callEndsAt: Date.now() + CALL_SEC * 1000 } };
 }
 
+const MARKERS = GAME_LOOKS.bingo?.[0].looks.map((l) => l.id) ?? [];
+
+/** my marker from &look=, or every design in turn with &look=cycle */
+function usePreviewMarker(): string | null {
+  const want = new URLSearchParams(location.search).get('look');
+  const [k, setK] = useState(0);
+  useEffect(() => {
+    if (want !== 'cycle') return;
+    const t = window.setInterval(() => setK((x) => x + 1), 4000);
+    return () => window.clearInterval(t);
+  }, [want]);
+  return want === 'cycle' ? MARKERS[k % MARKERS.length] : want;
+}
+
 const randomUncalled = (g: Game) => {
   const open = Array.from({ length: BINGO_MAX }, (_, i) => i + 1).filter((n) => !g.v.called.includes(n));
   return open[rnd(open.length)];
@@ -65,6 +80,7 @@ export function BingoPreview() {
   });
   const ref = useRef(g);
   ref.current = g;
+  const marker = usePreviewMarker();
 
   // bots get ready after a moment; the setup ends at its time
   useEffect(() => {
@@ -114,7 +130,8 @@ export function BingoPreview() {
 
   const view = useMemo(() => {
     const fv = fakeView('bingo', { setup: SETUP_SEC }, watch ? n + 1 : n, { kind: 'bingo', bingo: seen(g, 'me') }, g.v.phase === 'over', g.v.winner ? [g.v.winner] : []);
-    return watch ? { ...fv, players: fv.players.filter((p) => p.id !== 'me') } : fv;
-  }, [g]);
+    const dressed = { ...fv, players: fv.players.map((p) => (p.id === 'me' && marker ? { ...p, look: { marker } } : p)) };
+    return watch ? { ...dressed, players: dressed.players.filter((p) => p.id !== 'me') } : dressed;
+  }, [g, marker]);
   return <BingoTable view={view} actions={actions} bubbles={[]} auth={fakeAuth()} notes={[]} />;
 }

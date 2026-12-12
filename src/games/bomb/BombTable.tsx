@@ -8,6 +8,7 @@ import '../../styles/land-bomb.css';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNow } from '../../lib/useNow';
 import { cx } from '../../lib/cards';
+import { gameLookOf } from '../../lib/gameLooks';
 import { confetti } from '../../lib/motion';
 import { unlockSpeech } from '../../lib/speech';
 import type { BombView } from '../../types';
@@ -161,7 +162,7 @@ function BombInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps 
         {live && holder && (
           <div className="bp-bomb-at" style={{ left: `${hx}%`, top: `${hy}%` }}>
             <div ref={bombRef} className={cx('bp-bomb', `heat-${bv.heat}`, fx.wrong && 'shaking')}>
-              <BombArt heat={bv.heat} />
+              <BombArt heat={bv.heat} look={gameLookOf(view.players, 'bomb', holder).bomb} />
             </div>
           </div>
         )}

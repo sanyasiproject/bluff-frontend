@@ -24,6 +24,7 @@ import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
 import { NavaChip, NavaDefs, NavaTaken, NavaTray } from './NavaArt';
 import { NavaBoard } from './NavaBoard';
+import { navaLooks } from './designs';
 import { NavaMedal, type MedalKind } from './NavaMedal';
 import { NavaRecap } from './NavaRecap';
 import { NavaTools } from './NavaTools';
@@ -58,6 +59,8 @@ function NavaInner({ view, actions, bubbles, auth, notes = [], nv }: TableProps 
   const seatOf = (id: string | null | undefined) => Math.max(0, nv.seats.indexOf(id ?? ''));
   const mySeat = me && nv.seats.includes(view.meId) ? nv.seats.indexOf(view.meId) : null;
   const colorOf = (id: string | null | undefined) => SEAT_COLORS[seatOf(id)];
+  // each seat's goti design, as its player picked it (everyone sees it)
+  const looks = navaLooks(view.players, nv);
   const myTurn = playing && mySeat !== null && nv.turnId === view.meId && !nv.end;
   const legal = myTurn && !busy ? nv.legal : NONE;
   const people = [...view.players, ...view.leftPlayers];
@@ -190,6 +193,7 @@ function NavaInner({ view, actions, bubbles, auth, notes = [], nv }: TableProps 
               fresh={fresh}
               standing={standing}
               won={won}
+              looks={looks}
               onPick={setSel}
               onPlace={(to) => void send({ type: 'place', to })}
               onMove={(from, to) => (setSel(null), void send({ type: 'move', from, to }))}
@@ -235,19 +239,19 @@ function NavaInner({ view, actions, bubbles, auth, notes = [], nv }: TableProps 
                 skin={cx('nv-seat', `nv-s${seat}`)}
                 chip
                 chipName={SEAT_NAMES[seat]}
-                icon={<NavaChip seat={seat} />}
+                icon={<NavaChip seat={seat} look={looks[seat]} />}
               >
                 <div className="nv-seat-extra">
                   {hand > 0 && (
                     <span className="nv-hand-row">
                       <small>{`${hand} to place`}</small>
-                      <NavaTray seat={seat} n={hand} />
+                      <NavaTray seat={seat} n={hand} look={looks[seat]} />
                     </span>
                   )}
                   {canFly(nv, id) && !nv.end && <span className="nv-fly-pill">✈️ Flying</span>}
                   <span className="nv-took">
                     <small>{`🎯 Took ${took}`}</small>
-                    <NavaTaken seat={1 - seat} n={took} />
+                    <NavaTaken seat={1 - seat} n={took} look={looks[1 - seat]} />
                   </span>
                 </div>
               </RailSeat>
@@ -268,7 +272,7 @@ function NavaInner({ view, actions, bubbles, auth, notes = [], nv }: TableProps 
         leaveWhat="Your opponent wins"
         kickWhat="The game stops"
         watchNote="👀 Watching · you'll play next game"
-        myIcon={mySeat !== null ? <NavaChip seat={mySeat} /> : undefined}
+        myIcon={mySeat !== null ? <NavaChip seat={mySeat} look={looks[mySeat]} /> : undefined}
         youAre={mySeat !== null ? { color: SEAT_COLORS[mySeat], name: SEAT_NAMES[mySeat] } : undefined}
         over={
           overReady && (
@@ -280,7 +284,7 @@ function NavaInner({ view, actions, bubbles, auth, notes = [], nv }: TableProps 
               line={(id) => (nv.draw ? `${SEAT_NAMES[seatOf(id)]} · draw` : `${SEAT_NAMES[seatOf(id)]} · took ${nv.taken[id] ?? 0}`)}
               onNext={() => base.setOverSeen(true)}
             >
-              <NavaRecap nv={nv} name={name} />
+              <NavaRecap nv={nv} name={name} looks={looks} />
             </PartyOver>
           )
         }

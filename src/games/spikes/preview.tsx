@@ -1,6 +1,6 @@
 // Dev only (?spikesPreview=1, =over, &n=2..4, &size=5|6|8|10, &speed=fast, &lag=ms, &shift=ms between crate shifts): Spike Attack on a fake room with a tiny local server and bots
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { GameConfig, PluggedMove, PublicPlayer, RoomView, SpikesView } from '../../types';
+import { GAME_LOOKS, type GameConfig, type PluggedMove, type PublicPlayer, type RoomView, type SpikesView } from '../../types';
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
 import { botGoal, moveIn, newSpikes, SHIFT, stepToward, tick, wanderSpot } from './sim';
@@ -10,8 +10,11 @@ const IDS = ['me', 'b1', 'b2', 'b3'];
 const NAMES = ['You', 'Priya', 'Raju', 'Aman'];
 const PUSH_MS = 80;
 
+/** every figure look on show: seat i wears the next design (n=4 shows all four) */
+const FIGS = GAME_LOOKS.spikes?.[0].looks.map((l) => l.id) ?? [];
+
 const player = (i: number): PublicPlayer =>
-  ({ id: IDS[i], name: NAMES[i], avatar: null, back: 'classic', table: 'classic', cardCount: 0, handValue: null, connected: true, place: null, registered: false, coins: null, username: null, level: 4 + i, bot: i > 0, ready: true, saza: null }) as PublicPlayer;
+  ({ id: IDS[i], name: NAMES[i], avatar: null, back: 'classic', table: 'classic', cardCount: 0, handValue: null, connected: true, place: null, registered: false, coins: null, username: null, level: 4 + i, bot: i > 0, ready: true, saza: null, look: { player: FIGS[(i + 1) % FIGS.length] } }) as PublicPlayer;
 
 export function SpikesPreview() {
   const q = new URLSearchParams(location.search);

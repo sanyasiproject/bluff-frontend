@@ -12,10 +12,12 @@ interface Props {
   sv: SpikesView;
   order: string[];
   colorOf: (id: string) => string;
+  /** each player's figure look by id (figureLooks) */
+  looks?: Readonly<Record<string, string>>;
   onNext: () => void;
 }
 
-export function SpikesOver({ view, sv, order, colorOf, onNext }: Props) {
+export function SpikesOver({ view, sv, order, colorOf, looks, onNext }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const people = [...view.players, ...view.leftPlayers.map((p) => ({ ...p, avatar: null, bot: false }))];
   const who = (id: string) => people.find((p) => p.id === id);
@@ -59,7 +61,7 @@ export function SpikesOver({ view, sv, order, colorOf, onNext }: Props) {
             return (
               <li key={id} className={cx('lu-step', `at-${Math.min(4, i + 1)}`, won(id) && 'won')} style={{ '--lu-col': colorOf(id), '--i': i } as CSSProperties}>
                 <span className="lu-step-who">
-                  <Banda seat={i0(id)} color={colorOf(id)} mood={won(id) && !view.stopped ? 'cheer' : (sv.lives[id] ?? 0) > 0 ? 'idle' : 'out'} className="sp-pod" />
+                  <Banda seat={i0(id)} look={looks?.[id]} color={colorOf(id)} mood={won(id) && !view.stopped ? 'cheer' : (sv.lives[id] ?? 0) > 0 ? 'idle' : 'out'} className="sp-pod" />
                 </span>
                 <b data-no-translate>{name(id)}</b>
                 <span className="lu-step-medal">{MEDALS[place - 1] ?? `${place}th`}</span>

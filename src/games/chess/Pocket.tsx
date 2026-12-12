@@ -3,6 +3,7 @@ import { useState, type CSSProperties, type PointerEvent as ReactPointerEvent } 
 import { cx } from '../../lib/cards';
 import type { Color, Role } from './lib';
 import { PieceSvg, type PieceSet } from './pieceArt';
+import type { PieceFinish } from './pieceFinish';
 
 const ROLES: Role[] = ['p', 'n', 'b', 'r', 'q'];
 
@@ -10,6 +11,8 @@ interface Props {
   color: Color;
   counts: Partial<Record<string, number>>;
   set: PieceSet;
+  /** the design of this side's pieces */
+  finish?: PieceFinish;
   /** my pocket on my turn (or premove time) */
   live: boolean;
   picked: Role | null;
@@ -18,7 +21,7 @@ interface Props {
   onDrop: (r: Role, x: number, y: number) => void;
 }
 
-export function Pocket({ color, counts, set, live, picked, onPick, onDrop }: Props) {
+export function Pocket({ color, counts, set, finish, live, picked, onPick, onDrop }: Props) {
   const [drag, setDrag] = useState<{ role: Role; x: number; y: number; moved: boolean; sx: number; sy: number } | null>(null);
   const down = (r: Role) => (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (!live || !(counts[r] ?? 0)) return;
@@ -55,14 +58,14 @@ export function Pocket({ color, counts, set, live, picked, onPick, onDrop }: Pro
             onPointerUp={up(r)}
             onPointerCancel={() => setDrag(null)}
           >
-            <PieceSvg role={r} color={color} set={set} />
+            <PieceSvg role={r} color={color} set={set} finish={finish} />
             {n > 0 && <b>{n}</b>}
           </button>
         );
       })}
       {drag?.moved && (
         <span className="ch-ghost ch-pk-ghost" style={{ left: drag.x, top: drag.y } as CSSProperties}>
-          <PieceSvg role={drag.role} color={color} set={set} />
+          <PieceSvg role={drag.role} color={color} set={set} finish={finish} />
         </span>
       )}
     </div>

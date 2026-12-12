@@ -8,6 +8,7 @@ import { kingSquare, placePieces, screenOf, squareAtPoint, type Placed } from '.
 import { Position, type Color, type Move, type Role, type Square } from './lib';
 import { boardThemeOf, type ChessLooks } from './looks';
 import { PieceSvg } from './pieceArt';
+import { PLAIN_FINISHES, type PieceFinishes } from './pieceFinish';
 
 interface Props {
   pos: Position;
@@ -20,6 +21,8 @@ interface Props {
   onPremove?: (m: Move | null) => void;
   arrows?: Arrow[];
   looks: ChessLooks;
+  /** each side's piece design (its player's pick) */
+  finish?: PieceFinishes;
   /** a pocket piece picked for a crazyhouse drop */
   dropRole?: Role | null;
   onDropDone?: () => void;
@@ -56,7 +59,7 @@ function targetsOf(pos: Position, moves: Move[], from: Square): Map<Square, Move
   return out;
 }
 
-export function ChessBoard({ pos, bottom, lastMove, mover = null, onMove, premove, onPremove, arrows = [], looks, dropRole, onDropDone, glyph, boardRef, className }: Props) {
+export function ChessBoard({ pos, bottom, lastMove, mover = null, onMove, premove, onPremove, arrows = [], looks, finish = PLAIN_FINISHES, dropRole, onDropDone, glyph, boardRef, className }: Props) {
   const [sel, setSel] = useState<Square | null>(null);
   const [drag, setDrag] = useState<{ sq: Square; x: number; y: number; size: number } | null>(null);
   const [promo, setPromo] = useState<Move[] | null>(null);
@@ -198,7 +201,7 @@ export function ChessBoard({ pos, bottom, lastMove, mover = null, onMove, premov
             className={cx('ch-piece', glide && 'glide', drag?.sq === p.sq && 'lifted')}
             style={{ transform: `translate(${x * 100}%, ${y * 100}%)` } as CSSProperties}
           >
-            <PieceSvg role={p.piece.role} color={p.piece.color} set={looks.set} />
+            <PieceSvg role={p.piece.role} color={p.piece.color} set={looks.set} finish={finish[p.piece.color]} />
           </span>
         );
       })}
@@ -208,11 +211,11 @@ export function ChessBoard({ pos, bottom, lastMove, mover = null, onMove, premov
       })()}
       <Arrows arrows={arrows} bottom={bottom} />
       {blast && <Blast key={blast.key} sq={blast.sq} bottom={bottom} />}
-      {promo && <PromotionPicker moves={promo} bottom={bottom} color={mover ?? 'w'} set={looks.set} onPick={commit} onCancel={() => (setPromo(null), setSel(null))} />}
+      {promo && <PromotionPicker moves={promo} bottom={bottom} color={mover ?? 'w'} set={looks.set} finish={finish[mover ?? 'w']} onPick={commit} onCancel={() => (setPromo(null), setSel(null))} />}
       {pending && <ConfirmBar onYes={() => (onMove?.(pending), setPending(null))} onNo={() => setPending(null)} />}
       {drag && board[drag.sq] && (
         <span className="ch-ghost" style={{ width: drag.size * 1.15, height: drag.size * 1.15, left: drag.x, top: drag.y } as CSSProperties}>
-          <PieceSvg role={board[drag.sq]!.role} color={board[drag.sq]!.color} set={looks.set} />
+          <PieceSvg role={board[drag.sq]!.role} color={board[drag.sq]!.color} set={looks.set} finish={finish[board[drag.sq]!.color]} />
         </span>
       )}
     </div>

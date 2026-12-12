@@ -2,6 +2,7 @@
 import { useState, type CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
 import { utttSendAfter, type UtttBoardState, type UtttMark } from '../../types';
+import { markArt } from './designs';
 
 interface Props {
   cells: (UtttMark | null)[];
@@ -9,6 +10,8 @@ interface Props {
   /** boards the player to move may use */
   active: number[];
   colorOf: (mark: UtttMark) => string;
+  /** each side's design (GAME_LOOKS uttt `marks`) */
+  lookOf: (mark: UtttMark) => string;
   last: { seq: number; board: number; cell: number } | null;
   /** the big line of three boards */
   win: number[] | null;
@@ -17,8 +20,16 @@ interface Props {
   onPlace: (board: number, cell: number) => void;
 }
 
-/** a hand-drawn X or O filling its box */
-export function Mark({ mark, color, fresh, big }: { mark: 'X' | 'O'; color: string; fresh?: boolean; big?: boolean }) {
+/** a hand-drawn X or O filling its box, in the player's design (Clean: the marker drawing below) */
+export function Mark({ mark, color, fresh, big, look, chip }: { mark: 'X' | 'O'; color: string; fresh?: boolean; big?: boolean; look?: string; chip?: boolean }) {
+  const art = markArt(mark, look, chip ? 16 : big ? 11 : 13);
+  if (art) {
+    return (
+      <svg className={cx('ut-dmark', `ut-${look}`, fresh && 'fresh', big && 'big')} viewBox="0 0 100 100" style={{ color, ['--c' as string]: color } as CSSProperties} aria-label={mark}>
+        {art}
+      </svg>
+    );
+  }
   return (
     <svg className={cx('ut-mark', fresh && 'fresh', big && 'big')} viewBox="0 0 100 100" style={{ ['--c' as string]: color } as CSSProperties} aria-label={mark}>
       {mark === 'X' ? (
@@ -36,7 +47,7 @@ export function Mark({ mark, color, fresh, big }: { mark: 'X' | 'O'; color: stri
 /** board centres on the big grid, in percent */
 const centre = (b: number) => ({ x: ((b % 3) + 0.5) * (100 / 3), y: (Math.floor(b / 3) + 0.5) * (100 / 3) });
 
-export function UtttBoard({ cells, boards, active, colorOf, last, win, live, myMark, onPlace }: Props) {
+export function UtttBoard({ cells, boards, active, colorOf, lookOf, last, win, live, myMark, onPlace }: Props) {
   const [aim, setAim] = useState<{ board: number; cell: number } | null>(null);
   const free = active.length > 1;
   const target = aim ? utttSendAfter(cells, boards, aim.board, aim.cell, myMark) : undefined;
@@ -71,13 +82,13 @@ export function UtttBoard({ cells, boards, active, colorOf, last, win, live, myM
                     if (playable && !who) onPlace(b, c);
                   }}
                 >
-                  {who && <Mark key={fresh ? `f${last?.seq}` : 'm'} mark={who} color={colorOf(who)} fresh={fresh} />}
+                  {who && <Mark key={fresh ? `f${last?.seq}` : 'm'} mark={who} color={colorOf(who)} look={lookOf(who)} fresh={fresh} />}
                 </button>
               );
             })}
             {owner && owner !== 'draw' && (
               <span className="ut-stamp">
-                <Mark mark={owner} color={colorOf(owner)} fresh={last?.board === b} big />
+                <Mark mark={owner} color={colorOf(owner)} look={lookOf(owner)} fresh={last?.board === b} big />
               </span>
             )}
           </div>

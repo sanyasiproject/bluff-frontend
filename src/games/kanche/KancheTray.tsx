@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, type CSSProperties, type PointerEvent as React
 import { cx } from '../../lib/cards';
 import { reducedMotion } from '../../lib/motion';
 import { KANCHE_EMPTY, KANCHE_GREY, KANCHE_PILLAR, type KancheDir } from '../../types';
-import { fuseLinks, inwardOf, kancheHex, KANCHE_SYMBOLS, type TiltPreview } from './lib';
+import { fuseLinks, inwardOf, kancheHex, KANCHE_SYMBOLS, marbleLookClass, type TiltPreview } from './lib';
 
 export interface TrayRoll {
   seq: number;
@@ -44,6 +44,8 @@ interface Props {
   mini?: boolean;
   /** cells to ring (the worked example's drop) */
   marks?: number[];
+  /** each colour's marble look (marbleLooks); plain Glass when missing */
+  looks?: readonly string[];
 }
 
 /** pixels from the screen's side edge where swipes are left to the phone's back gesture */
@@ -52,7 +54,7 @@ const EDGE_DEAD = 24;
 const TIP_MS = 640;
 const TIP: Record<KancheDir, string> = { up: 'rotateX(9deg)', down: 'rotateX(-9deg)', left: 'rotateY(-9deg)', right: 'rotateY(9deg)' };
 
-export function KancheTray({ size, cells, locked, khatra, placed, edges, roll, ghost, lean, over, canSwipe, onTapCell, onLean, onSwipe, mine = -9, lastDrop = null, mini, marks }: Props) {
+export function KancheTray({ size, cells, locked, khatra, placed, edges, roll, ghost, lean, over, canSwipe, onTapCell, onLean, onSwipe, mine = -9, lastDrop = null, mini, marks, looks }: Props) {
   const tiltRef = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; far: number; dir: KancheDir | null; swipe: boolean } | null>(null);
@@ -127,7 +129,7 @@ export function KancheTray({ size, cells, locked, khatra, placed, edges, roll, g
   const marble = (i: number, c: number, extra: { ghost?: boolean; key: string; style?: CSSProperties; cls?: (string | false | undefined)[] }) => (
     <span
       key={extra.key}
-      className={cx('kc-m', c === KANCHE_GREY ? 'grey' : `sym-${KANCHE_SYMBOLS[c] ?? 'dot'}`, extra.ghost && 'ghost', ...(extra.cls ?? []))}
+      className={cx('kc-m', c === KANCHE_GREY ? 'grey' : `sym-${KANCHE_SYMBOLS[c] ?? 'dot'}`, c !== KANCHE_GREY && marbleLookClass(looks?.[c]), extra.ghost && 'ghost', ...(extra.cls ?? []))}
       style={{ ...pos(i), ['--c' as string]: kancheHex(c), ...extra.style } as CSSProperties}
       aria-hidden
     >

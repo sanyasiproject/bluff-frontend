@@ -1,4 +1,4 @@
-// A Raja Mantri chit: a folded paper slip that unfolds into a role card (big emoji, name, points)
+// A Raja Mantri chit: a folded paper slip that unfolds into a role card (big emoji, name, points), in its owner's chit design
 import { cx } from '../../lib/cards';
 import { RMCS_EMOJI, RMCS_NAMES, RMCS_POINTS, type RmcsRole } from '../../types';
 
@@ -17,15 +17,17 @@ interface Props {
   label: string;
   onTap?: () => void;
   chitRef?: (el: HTMLElement | null) => void;
+  /** the owner's chit design (GAME_LOOKS rmcs): paper, notebook, parchment or lifafa; only the paper changes, never the role colours */
+  look?: string;
 }
 
-export function Chit({ role, open, peeked, points, live, big, label, onTap, chitRef }: Props) {
+export function Chit({ role, open, peeked, points, live, big, label, onTap, chitRef, look }: Props) {
   const shown = open && role;
   return (
     <button
       type="button"
       ref={chitRef}
-      className={cx('rm-chit', shown && 'open', peeked && !shown && 'peeked', live && 'live', big && 'big', role && `r-${role}`)}
+      className={cx('rm-chit', shown && 'open', peeked && !shown && 'peeked', live && 'live', big && 'big', role && `r-${role}`, look && look !== 'paper' && `lk-${look}`)}
       aria-label={shown ? `${label}: ${RMCS_NAMES[role]}` : label}
       disabled={!onTap}
       onClick={onTap}

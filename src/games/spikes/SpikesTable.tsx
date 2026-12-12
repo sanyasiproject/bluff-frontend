@@ -7,7 +7,7 @@ import '../../styles/land-spikes-walls.css';
 import '../../styles/land-spikes-temple.css';
 import '../../styles/land-spikes-shift.css';
 import '../../styles/land-spikes-banda.css';
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { LevelUp } from '../../components/LevelUp';
 import { LiveVoiceButtons, LiveVoiceNotice } from '../../components/LiveVoice';
 import { GameOver } from '../../components/Overlays';
@@ -28,7 +28,7 @@ import { LudoMenus, type LudoPanel } from '../ludo/LudoMenus';
 import type { TableProps } from '../registry';
 import { colorName, YouAreBanner } from '../turnkit/ColorMark';
 import { Arena } from './Arena';
-import { Banda } from './Banda';
+import { Banda, figureLooks } from './Banda';
 import { Joystick, joyVector, type JoyState } from './Joystick';
 import { useMotion } from './motion';
 import { SpikesOver } from './SpikesOver';
@@ -79,6 +79,8 @@ function SpikesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
   const bubbleOf = (id: string) => [...fresh].reverse().find((b) => b.from === id) ?? null;
   const order = seatOrder(Object.keys(sv.lives), view.players);
   const colorOf = (id: string) => PARTY_COLORS[Math.max(0, order.indexOf(id)) % PARTY_COLORS.length];
+  // each player's figure look, as they picked it (everyone sees it); worked out only when the players change
+  const looks = useMemo(() => figureLooks(view.players, order), [view.players, order.join()]);
   const initialOf = (id: string) => (people.find((p) => p.id === id)?.name ?? '?').trim().charAt(0).toUpperCase() || '?';
   const shortName = (id: string) => {
     const n = (people.find((p) => p.id === id)?.name ?? '?').trim().split(/\s+/)[0];
@@ -281,7 +283,7 @@ function SpikesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
         color={colorOf(id)}
         mine={id === view.meId}
         out={(sv.lives[id] ?? 0) <= 0 && sv.phase !== 'countdown'}
-        icon={<Banda seat={Math.max(0, order.indexOf(id))} color={colorOf(id)} mood={(sv.lives[id] ?? 0) <= 0 && sv.phase !== 'countdown' ? 'out' : 'idle'} className="cm-banda" />}
+        icon={<Banda seat={Math.max(0, order.indexOf(id))} look={looks[id]} color={colorOf(id)} mood={(sv.lives[id] ?? 0) <= 0 && sv.phase !== 'countdown' ? 'out' : 'idle'} className="cm-banda" />}
         lead={playing && sv.phase === 'play' && alive.length === 1 && alive[0] === id}
         bubble={bubbleOf(id)}
         onTap={p && p.id !== view.meId ? () => setTarget(p.id) : undefined}
@@ -300,7 +302,7 @@ function SpikesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
       <div className="ar-seats ar-left sp-seats">{leftSeats.map((id) => seatOf(id))}</div>
       <div className="ar-seats ar-right sp-seats sp-right">{rightSeats.map((id) => seatOf(id))}</div>
       <div ref={arenaRef} className="sp-stage" onAnimationEnd={(e) => e.currentTarget.classList.remove('sp-shake')}>
-        <Arena sv={sv} now={clock.now} order={order} colorOf={colorOf} initialOf={initialOf} nameOf={shortName} meId={view.meId} posOf={posOf} onStrike={() => spikesSfx.strike()} onThud={() => spikesSfx.thud()} onHit={onHit} onTick={onTick} />
+        <Arena sv={sv} now={clock.now} order={order} colorOf={colorOf} looks={looks} initialOf={initialOf} nameOf={shortName} meId={view.meId} posOf={posOf} onStrike={() => spikesSfx.strike()} onThud={() => spikesSfx.thud()} onHit={onHit} onTick={onTick} />
       </div>
       {me && view.phase !== 'over' && myLives > 0 && <Joystick joy={joy} />}
       {count !== null && playing && (
@@ -338,10 +340,10 @@ function SpikesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
         </div>
       </header>
       <LiveVoiceNotice />
-      {view.players.some((p) => p.id === view.meId) && <YouAreBanner on={view.phase === 'playing'} color={colorOf(view.meId)} name={colorName(colorOf(view.meId))} icon={<Banda seat={Math.max(0, order.indexOf(view.meId))} color={colorOf(view.meId)} className="cm-banda" />} />}
+      {view.players.some((p) => p.id === view.meId) && <YouAreBanner on={view.phase === 'playing'} color={colorOf(view.meId)} name={colorName(colorOf(view.meId))} icon={<Banda seat={Math.max(0, order.indexOf(view.meId))} look={looks[view.meId]} color={colorOf(view.meId)} className="cm-banda" />} />}
       {!me && <p className="lu-watch-note">{watchNoteFor(view, "👀 Watching · you'll play next game")}</p>}
 
-      {view.phase === 'over' && podium && !overSeen && <SpikesOver view={view} sv={sv} order={order} colorOf={colorOf} onNext={() => setOverSeen(true)} />}
+      {view.phase === 'over' && podium && !overSeen && <SpikesOver view={view} sv={sv} order={order} colorOf={colorOf} looks={looks} onNext={() => setOverSeen(true)} />}
       {view.phase === 'over' && overSeen && <GameOver view={view} onLobby={actions.toLobby} onRematch={isHost ? actions.rematch : undefined} startLevel={startLevel.current} />}
       {levelUp !== null && overSeen && <LevelUp level={levelUp} from={startLevel.current} onClose={() => setLevelUp(null)} />}
       {target && view.players.find((p) => p.id === target) && (

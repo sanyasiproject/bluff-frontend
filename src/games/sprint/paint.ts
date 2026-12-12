@@ -21,6 +21,8 @@ export interface Look {
   items: readonly SprintItem[];
   length: number;
   colorOf: (id: string) => string;
+  /** each player's car design (GAME_LOOKS sprint: car and decal) */
+  lookOf: (id: string) => { car?: string; decal?: string };
   meId: string;
   reduced: boolean;
   /** road items my car took or knocked, with when (performance ms) */

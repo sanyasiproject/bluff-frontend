@@ -7,6 +7,7 @@ import { retryImport } from "../../lib/lazyRetry";
 import { confetti, reducedMotion } from "../../lib/motion";
 import type { RoomView } from "../../types";
 import type { ChessView, Color } from "./lib";
+import { chessFinishes } from "./pieceFinish";
 import { reasonText, resultTitle, sideName } from "./texts";
 
 const ChessAnalysis = lazy(
@@ -156,6 +157,7 @@ export function ChessOver({ view, cv, myColor, onNext, onRematch }: Props) {
             names={{ w: nameOf("w"), b: nameOf("b") }}
             result={cv.result}
             bottom={myColor ?? "w"}
+            finish={chessFinishes(view.players, cv.players)}
             onClose={() => setAnalyse(false)}
           />
         </Suspense>

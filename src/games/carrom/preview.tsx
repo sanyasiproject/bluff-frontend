@@ -1,8 +1,10 @@
-// Dev only (?carromPreview=1|queen|over&n=2..4&mode=classic|freestyle): Carrom on a fake room, shots run through the shared library, bots shoot at coins
+// Dev only (?carromPreview=1|queen|over&n=2..4&mode=classic|freestyle&look=0..3): Carrom on a fake room, shots run through the shared library, bots shoot at coins;
+// each seat has a different striker design (seat i gets design i + look), shown on that player's shots
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PluggedView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
 import { CarromTable } from './CarromTable';
+import { STRIKER_LOOKS } from './strikerArt';
 import { CARROM_RULES, CARROM_SIDES, dirToLocal, launchOf, simulate, startCoins, strikerSpot, type CarromShotView, type CarromView } from './lib';
 
 function shoot(v: CarromView, ids: string[], x: number, dx: number, dy: number, power: number): CarromView {
@@ -63,7 +65,11 @@ export function CarromPreview() {
   }, [v.last?.seq, v.turnId]);
 
   const over = !v.turnId;
-  const view = useMemo(() => fakeView('carrom', { mode: game, length: 'quick' }, n, { kind: 'carrom', carrom: v } as unknown as PluggedView, over, over ? [ids[0]] : []), [v]);
+  const view = useMemo(() => {
+    const room = fakeView('carrom', { mode: game, length: 'quick' }, n, { kind: 'carrom', carrom: v } as unknown as PluggedView, over, over ? [ids[0]] : []);
+    const shift = Math.abs(Number(q.get('look')) || 0);
+    return { ...room, players: room.players.map((p, i) => ({ ...p, look: { striker: STRIKER_LOOKS[(i + shift) % STRIKER_LOOKS.length] } })) };
+  }, [v]);
   const actions = useMemo(
     () =>
       fakeActions((m) => {

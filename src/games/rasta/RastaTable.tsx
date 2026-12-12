@@ -22,6 +22,7 @@ import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
 import { pathOf, placeIn, stepsText, wallCost, wallWhy } from './lib';
 import { RastaBoard, type PathHint } from './RastaBoard';
+import { rastaLooks } from './pawnArt';
 import { RastaRecap } from './RastaRecap';
 import { Bricks, RastaTools } from './RastaTools';
 import { rastaSfx } from './sounds';
@@ -53,6 +54,8 @@ function RastaInner({ view, actions, bubbles, auth, notes = [], rv }: TableProps
   const overReady = useOverReady(view);
   const people = [...view.players, ...view.leftPlayers];
   const colors = rv.seats.map((_, i) => PARTY_COLORS[i % PARTY_COLORS.length]);
+  // each seat's pawn look, as its player picked it (everyone sees it)
+  const looks = rastaLooks(view.players, rv.seats);
   const seatOf = (id: string | null | undefined) => rv.seats.indexOf(id ?? '');
   const colorOf = (id: string | null | undefined) => colors[Math.max(0, seatOf(id))];
   const mySeat = me ? seatOf(view.meId) : -1;
@@ -205,6 +208,7 @@ function RastaInner({ view, actions, bubbles, auth, notes = [], rv }: TableProps
             <RastaBoard
               v={rv}
               colors={colors}
+              looks={looks}
               rot={rot}
               mine={mySeat}
               live={live}

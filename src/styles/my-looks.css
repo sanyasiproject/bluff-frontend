@@ -1,0 +1,270 @@
+/* ---------- My looks: design tiles per game slot, the Profile page (game cards side by side), the lobby's 🎨 My look button and sheet, the "New looks unlocked" pop-up ---------- */
+
+.ml-slots {
+  display: grid;
+  gap: 8px;
+}
+
+.ml-slot-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+.ml-slot-head small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* four designs side by side: emoji, name, the gold ring on my pick */
+.ml-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ml-tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 4px 5px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1.15;
+}
+
+.ml-tile b {
+  overflow: hidden;
+  max-width: 100%;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ml-tile small {
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.ml-tile.on {
+  background: rgba(246, 196, 83, 0.12);
+  box-shadow: inset 0 0 0 2px var(--gold), 0 0 10px rgba(246, 196, 83, 0.3);
+}
+
+/* locked: dimmed, still tappable to say its level */
+.ml-tile.locked {
+  opacity: 0.5;
+}
+
+.ml-tile.locked .ml-emoji {
+  filter: grayscale(0.8);
+}
+
+.ml-emoji {
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.ml-note {
+  margin: 4px 0 0;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  animation: ml-in 0.2s ease-out backwards;
+}
+
+.ml-guest {
+  margin: 6px 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(246, 196, 83, 0.1);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ml-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ml-level {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: rgba(246, 196, 83, 0.16);
+  color: var(--gold);
+  font-size: 12px;
+}
+
+/* the Profile page: game cards side by side, catalog order */
+.ml-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
+}
+
+.ml-game {
+  padding: 8px 10px 10px;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+.ml-game h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.ml-link {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+}
+
+/* the lobby's small button */
+.ml-btn {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* the looks sheets: over everything in the room, as tall as the screen allows; only the middle scrolls */
+.ml-sheet-bd {
+  z-index: 320;
+}
+
+.sheet.ml-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: calc(100dvh - 16px);
+  overflow: hidden;
+}
+
+.sheet.ml-sheet > h3,
+.sheet.ml-sheet > .btn {
+  flex: none;
+  margin: 0;
+}
+
+.ml-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* the pop-up's list: emoji, name and game, Use now */
+.ml-new {
+  display: grid;
+  gap: 6px;
+  max-height: 52dvh;
+  margin: 4px 0 8px;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.ml-new li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ml-new-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.ml-new-text small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ml-unlocked h3 {
+  margin: 0 0 4px;
+}
+
+@keyframes ml-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* phones sideways: tighter */
+@media (orientation: landscape) and (max-height: 430px) {
+  .ml-games {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 8px;
+  }
+
+  .ml-emoji {
+    font-size: 19px;
+  }
+
+  .ml-new {
+    max-height: 46dvh;
+  }
+
+  .sheet.ml-sheet {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+
+  .sheet.ml-sheet > h3 {
+    font-size: 16px;
+  }
+
+  .sheet.ml-sheet > .btn {
+    min-height: 36px;
+    padding-block: 6px;
+  }
+
+  .ml-sheet .ml-tile {
+    padding: 4px 3px;
+  }
+
+  .ml-sheet .ml-slot-head {
+    margin-bottom: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ml-note {
+    animation: none;
+  }
+}

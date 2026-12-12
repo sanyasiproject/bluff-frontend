@@ -1,6 +1,7 @@
-// Dev only (?wordhuntPreview=1|play|reveal|over&n=2..4&grid=4|5&time=sec): Word Grid Hunt on a fake room, a tiny word list and bots
+// Dev only (?wordhuntPreview=1|play|reveal|over&n=2..4&grid=4|5&time=sec&look=classic|wood|kagaz|neon|cycle): Word Grid Hunt on a fake room,
+// a tiny word list and bots; `look` is my tile design (cycle: the next one every 4 s)
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { wordHuntMinLen, wordHuntPoints, wordHuntTouches, wordHuntWordOf, type WordHuntRevealWord, type WordHuntView } from '../../types';
+import { GAME_LOOKS, wordHuntMinLen, wordHuntPoints, wordHuntTouches, wordHuntWordOf, type WordHuntRevealWord, type WordHuntView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
 import { WordHuntTable } from './WordHuntTable';
 
@@ -27,6 +28,20 @@ function solve(grid: string[], size: number, min: number): string[] {
   };
   for (let t = 0; t < grid.length; t++) go([t]);
   return [...out];
+}
+
+const TILES = GAME_LOOKS.wordhunt?.[0].looks.map((l) => l.id) ?? [];
+
+/** my tile design from &look=, or every design in turn with &look=cycle */
+function usePreviewTiles(): string | null {
+  const want = new URLSearchParams(location.search).get('look');
+  const [k, setK] = useState(0);
+  useEffect(() => {
+    if (want !== 'cycle') return;
+    const t = window.setInterval(() => setK((x) => x + 1), 4000);
+    return () => window.clearInterval(t);
+  }, [want]);
+  return want === 'cycle' ? TILES[k % TILES.length] : want;
 }
 
 interface World { v: WordHuntView; real: string[]; found: Record<string, string[]>; all: string[]; seq: number }
@@ -77,6 +92,7 @@ export function WordHuntPreview() {
   });
   const ref = useRef(w);
   ref.current = w;
+  const tiles = usePreviewTiles();
 
   // the round clock: countdown → play → reveal → next round
   useEffect(() => {
@@ -109,7 +125,10 @@ export function WordHuntPreview() {
     const top = Math.max(...ids.map((id) => w.v.scores[id]));
     return ids.filter((id) => w.v.scores[id] === top);
   })();
-  const view = useMemo(() => fakeView('wordhunt', { grid: size, time: sec }, n, { kind: 'wordhunt', wordhunt: w.v }, w.v.phase === 'over', winners), [w]);
+  const view = useMemo(() => {
+    const fv = fakeView('wordhunt', { grid: size, time: sec }, n, { kind: 'wordhunt', wordhunt: w.v }, w.v.phase === 'over', winners);
+    return { ...fv, players: fv.players.map((p) => (p.id === 'me' && tiles ? { ...p, look: { tiles } } : p)) };
+  }, [w, tiles]);
   // the word move goes through gameMoveQuiet; the verdict comes back in lastTry
   const actions = useMemo(() => {
     const base = fakeActions(() => false);

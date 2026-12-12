@@ -11,6 +11,8 @@ interface Props {
   now: () => number;
   order: string[];
   colorOf: (id: string) => string;
+  /** each player's figure look by id (figureLooks); Classic when missing */
+  looks?: Readonly<Record<string, string>>;
   initialOf: (id: string) => string;
   /** a short name for the tag under each player */
   nameOf: (id: string) => string;
@@ -54,7 +56,7 @@ const dustAt = (n: number, dir: SpikeDir, line: number, r: number) =>
 const easeOut = (k: number) => 1 - (1 - k) ** 3;
 const DIRS: SpikeDir[] = ['left', 'right', 'top', 'bottom'];
 
-export function Arena({ sv, now, order, colorOf, initialOf, nameOf, meId, posOf, onStrike, onThud, onHit, onTick }: Props) {
+export function Arena({ sv, now, order, colorOf, looks, initialOf, nameOf, meId, posOf, onStrike, onThud, onHit, onTick }: Props) {
   const [frame, setFrame] = useState(0);
   const flown = useRef(new Set<number>());
   const seenStrikes = useRef(new Set<number>(sv.strikes.map((s) => s.id)));
@@ -285,7 +287,7 @@ export function Arena({ sv, now, order, colorOf, initialOf, nameOf, meId, posOf,
               </span>
             )}
             <span className="sp-fig">
-              <Banda seat={Math.max(0, order.indexOf(id))} mood={mood} />
+              <Banda seat={Math.max(0, order.indexOf(id))} look={looks?.[id]} mood={mood} />
               <b data-no-translate>{initialOf(id)}</b>
             </span>
             {danger && <em className="sp-me-count">{Math.max(1, Math.ceil(myLeft / 1000))}</em>}

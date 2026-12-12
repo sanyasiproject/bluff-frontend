@@ -7,6 +7,7 @@ import '../../styles/land-party-rails.css';
 import '../../styles/land-sea.css';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
+import { gameLookOf } from '../../lib/gameLooks';
 import { sfx } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
 import { useNow } from '../../lib/useNow';
@@ -116,6 +117,8 @@ function SeaInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps &
   const tips = ['Tap a mini sea on a card to aim at that player', 'A hit or a sink fires again', 'Sink a ship to earn a power'];
   const lastFor = (id: string) => (fresh && fresh.target === id ? fresh : null);
   const radarsOn = (id: string) => bv.radars.filter((r) => r.target === id);
+  // each player's ships wear their picked design, on every sea that shows them
+  const shipsOf = (id: string) => gameLookOf(view.players, 'seabattle', id).ships;
   const hoverCell = aim.hover ? `${SEA_COLS[aim.hover[0]]}${aim.hover[1] + 1}` : null;
 
   return (
@@ -123,10 +126,11 @@ function SeaInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps &
       <div className="lu-room sb-room" aria-hidden />
       <div className="lu-stage pt-stage sb-stage">
         {placing && me ? (
-          <Placement ships={ships} onShips={placeShips} locked={!!bv.ready[meId]} />
+          <Placement ships={ships} onShips={placeShips} locked={!!bv.ready[meId]} look={shipsOf(meId)} />
         ) : (
           <SeaGrid
             board={bv.seas[big] ?? { shots: [], ships: [], afloat: [] }}
+            look={shipsOf(big)}
             radars={radarsOn(big)}
             fx={lastFor(big)}
             over={ended}
@@ -181,7 +185,7 @@ function SeaInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps &
               >
                 {!placing && sea && (
                   <button className="sb-mini" aria-label={`Aim at ${name(id)}'s sea`} onClick={() => setTarget(id)} disabled={id === meId && myTurn}>
-                    <SeaGrid board={sea} small over={ended} radars={radarsOn(id)} fx={lastFor(id)} />
+                    <SeaGrid board={sea} small over={ended} look={shipsOf(id)} radars={radarsOn(id)} fx={lastFor(id)} />
                     {shotAt && <i className="sb-arrow">🎯</i>}
                   </button>
                 )}
@@ -207,7 +211,7 @@ function SeaInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps &
         over={
           overReady && (
             <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={(id) => `🚢 ${bv.seas[id]?.afloat.length ?? 0} ships afloat`} onNext={() => base.setOverSeen(true)}>
-              <SeaFleets bv={bv} ids={order} name={name} colorOf={colorOf} meId={meId} />
+              <SeaFleets bv={bv} ids={order} name={name} colorOf={colorOf} lookOf={shipsOf} meId={meId} />
             </PartyOver>
           )
         }

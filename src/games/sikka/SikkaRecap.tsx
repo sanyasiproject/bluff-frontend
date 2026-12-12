@@ -1,5 +1,6 @@
 // Sikka Line recap beside the podium: the final stand with the line struck through, and how the game ended
 import { PARTY_COLORS, type SikkaView } from '../../types';
+import type { CoinLook } from './designs';
 import { MiniStand } from './SikkaArt';
 
 /** which way a made line runs, from its first two cells */
@@ -8,11 +9,11 @@ export function lineWay(win: readonly number[], cols: number): 'across' | 'down'
   return d === 1 ? 'across' : d === cols ? 'down' : 'diagonally';
 }
 
-export function SikkaRecap({ sv, names }: { sv: SikkaView; names: (ids: string[]) => string }) {
+export function SikkaRecap({ sv, names, looks }: { sv: SikkaView; names: (ids: string[]) => string; looks?: readonly (CoinLook | undefined)[] }) {
   const lined = sv.win && sv.win.length > 1 && sv.winners.length > 0;
   return (
     <div className="sk-recap">
-      <MiniStand id="skend" cols={sv.cols} rows={sv.rows} cells={sv.cells} palette={PARTY_COLORS} win={sv.win} label="The final board" />
+      <MiniStand id="skend" cols={sv.cols} rows={sv.rows} cells={sv.cells} palette={PARTY_COLORS} looks={looks} win={sv.win} label="The final board" />
       <ul>
         {lined ? (
           <li>

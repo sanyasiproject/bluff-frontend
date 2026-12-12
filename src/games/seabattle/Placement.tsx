@@ -27,9 +27,11 @@ interface Props {
   ships: SeaShip[];
   onShips: (ships: SeaShip[]) => void;
   locked: boolean;
+  /** my ship design */
+  look?: string;
 }
 
-export function Placement({ ships, onShips, locked }: Props) {
+export function Placement({ ships, onShips, locked, look }: Props) {
   const [drag, setDrag] = useState<{ i: number; dx: number; dy: number; moved: boolean; id: number; from: SeaShip } | null>(null);
   const live = useRef(ships);
   live.current = ships;
@@ -76,7 +78,7 @@ export function Placement({ ships, onShips, locked }: Props) {
       overlay={
         <g>
           {ships.map((s, i) => (
-            <Ship key={i} ship={s} bad={bad.has(i)} className={drag?.i === i ? 'lifted' : undefined} />
+            <Ship key={i} ship={s} bad={bad.has(i)} look={look} className={drag?.i === i ? 'lifted' : undefined} />
           ))}
           {!locked && <rect x="0" y="0" width={SEA_SIZE} height={SEA_SIZE} fill="transparent" className="sb-drag-area" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />}
         </g>

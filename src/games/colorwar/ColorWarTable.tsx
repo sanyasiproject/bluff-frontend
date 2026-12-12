@@ -19,6 +19,7 @@ import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat, ShareBar } from '../turnkit/RailSeat';
 import { ColorWarBoard } from './ColorWarBoard';
+import { dotLooks } from './looks';
 import { replay, WAVE_MS } from './sim';
 import { colorwarSfx } from './sounds';
 import { useTimeouts } from '../../lib/useTimeouts';
@@ -53,6 +54,8 @@ function ColorWarTableInner({ view, actions, bubbles, auth, notes = [], cw }: Ta
   const tm = useTimeouts();
   const base = usePartyBase(view, bubbles, order);
   const { me, playing, name, colorOf, cornerOf, bubbleOf, show } = base;
+  // each player's dot look, as they picked it (everyone sees it)
+  const looks = dotLooks(view.players, order);
   const [busy, setBusy] = useState(false);
   const [anim, setAnim] = useState<Anim | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -241,6 +244,8 @@ function ColorWarTableInner({ view, actions, bubbles, auth, notes = [], cw }: Ta
               flipped={anim?.flipped ?? new Set()}
               tapped={anim?.tapped ?? null}
               colorOf={colorOf}
+              looks={looks}
+              flyLook={cw.last ? looks[cw.last.playerId] : undefined}
               legal={legal}
               onTap={(c) => void tap(c)}
               onZoom={smallCells && myTurn && zoom === null ? zoomAt : undefined}

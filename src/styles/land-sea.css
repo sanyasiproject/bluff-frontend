@@ -99,6 +99,16 @@
   to { opacity: 1; }
 }
 
+/* picked ship designs (GAME_LOOKS seabattle 'ships'): Wooden, Pirate, Shahi hulls (Navy grey is the plain ship above);
+   the sunk and clash cues win over every design, and a sunk ship's sails and trim fade */
+.sb-ship.lk-wood .sb-hull { fill: #b0743f; stroke: #4e2c12; }
+.sb-ship.lk-pirate .sb-hull { fill: #4a3b35; stroke: #e0b44a; }
+.sb-ship.lk-royal .sb-hull { fill: #f3e7c9; stroke: #b8862a; }
+.sb-ship.sunk.sunk .sb-hull { fill: #3e4b52; stroke: #263238; }
+.sb-ship.bad.bad .sb-hull { fill: #ef5350; stroke: #b71c1c; }
+.sb-ship.sunk .sb-deco { opacity: 0.3; }
+.sb-ship.bad .sb-deco { opacity: 0.55; }
+
 .sb-ship.sinking {
   animation: sb-sink 1.4s ease-in both;
   transform-box: fill-box;

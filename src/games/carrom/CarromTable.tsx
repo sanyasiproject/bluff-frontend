@@ -7,6 +7,7 @@ import '../../styles/land-party-rails.css';
 import '../../styles/land-carrom.css';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
+import { gameLookOf } from '../../lib/gameLooks';
 import { confettiAt } from '../../lib/motion';
 import { sfx } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
@@ -16,10 +17,11 @@ import { useOverHold } from '../../lib/overHold';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
-import { CarromBoardArt, Coin, CoinDefs, VIEWBOX } from './CarromBoard';
+import { CarromBoardArt, Coin, CoinDefs, Striker, VIEWBOX } from './CarromBoard';
 import { COIN_NAME, localTime, sideOf, TEAM_COLORS, teamOf } from './calls';
 import { CARROM, CARROM_FOUL_TEXT, coinsToView, colorOfId, strikerSpot, toView, type CarromShotView, type CarromView } from './lib';
 import { ShotDock, ShotOverlay, strikerAt, useShotControls } from './shotKit';
+import { StrikerDefs } from './strikerArt';
 import { carromSfx } from './sounds';
 import { useShotPlayback } from './useShotPlayback';
 
@@ -147,6 +149,8 @@ function CarromInner({ view, actions, bubbles, auth, notes = [], dv }: TableProp
 
   // the striker resting on the next player's baseline (mine is drawn by the aim)
   const rest = !rolling && dv.turnId && dv.turnId !== view.meId ? toView(mySide, ...strikerSpot(sideOf(dv, dv.turnId), 0.5)) : null;
+  // the striker wears the design of the player whose shot it is: the shot rolling now, else whoever's turn it is
+  const strikerOf = (id: string | null | undefined) => gameLookOf(view.players, 'carrom', id).striker;
 
   return (
     <main className={cx('table lu-table pt-table pr-wide cr-table', myTurn && 'pt-my-turn')} style={{ ['--turn-col' as string]: dv.turnId ? seatColor(dv.turnId) : '#fff' } as CSSProperties}>
@@ -155,19 +159,20 @@ function CarromInner({ view, actions, bubbles, auth, notes = [], dv }: TableProp
         <div ref={boardRef} className={cx('cr-mount', myTurn && !busy && 'live')} {...shot.handlers}>
           <svg ref={svgRef} className="cr-svg" viewBox={VIEWBOX} role="img" aria-label="Carrom board">
             <CoinDefs />
+            <StrikerDefs />
             <CarromBoardArt />
             {rolling
               ? rolling.map((p) => {
                   const [vx, vy] = toView(mySide, p.x, p.y);
-                  return <Coin key={p.id} kind={p.c} x={vx} y={vy} r={p.c === 's' ? CARROM.strikerR : CARROM.coinR} />;
+                  return p.c === 's' ? <Striker key={p.id} look={strikerOf(dv.last?.playerId)} x={vx} y={vy} r={CARROM.strikerR} /> : <Coin key={p.id} kind={p.c} x={vx} y={vy} r={CARROM.coinR} />;
                 })
               : coinsView.map((c) => <Coin key={c.id} kind={c.c} x={c.x} y={c.y} r={CARROM.coinR} />)}
-            {rest && <Coin kind="s" x={rest[0]} y={rest[1]} r={CARROM.strikerR} />}
+            {rest && <Striker look={strikerOf(dv.turnId)} x={rest[0]} y={rest[1]} r={CARROM.strikerR} />}
             {!rolling && me && dv.turnId === view.meId && playing && (
               <g className={myTurn && !busy ? 'cr-aim live' : 'cr-aim'}>
                 {myTurn && !busy && <ShotOverlay c={shot} />}
                 <g className={shot.blocked ? 'cr-striker bad' : 'cr-striker'}>
-                  <Coin kind="s" x={strikerAt(shot.aim.x).x} y={strikerAt(shot.aim.x).y} r={CARROM.strikerR} />
+                  <Striker look={strikerOf(view.meId)} x={strikerAt(shot.aim.x).x} y={strikerAt(shot.aim.x).y} r={CARROM.strikerR} />
                 </g>
               </g>
             )}

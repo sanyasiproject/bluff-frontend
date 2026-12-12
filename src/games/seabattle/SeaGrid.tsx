@@ -21,12 +21,14 @@ interface Props {
   labels?: boolean;
   live?: boolean;
   className?: string;
+  /** the sea's owner's ship design (GAME_LOOKS seabattle 'ships') */
+  look?: string;
   onCell?: (x: number, y: number) => void;
   onHover?: (cell: [number, number] | null) => void;
   overlay?: ReactNode;
 }
 
-export function SeaGrid({ board, ships, radars = [], fx, over, small, labels = !small, live, className, onCell, onHover, overlay }: Props) {
+export function SeaGrid({ board, ships, radars = [], fx, over, small, labels = !small, live, className, look, onCell, onHover, overlay }: Props) {
   const cells: ReactNode[] = [];
   for (let i = 0; i < SEA_SIZE * SEA_SIZE; i++) {
     const s = board.shots[i];
@@ -86,7 +88,7 @@ export function SeaGrid({ board, ships, radars = [], fx, over, small, labels = !
       )}
       {shown.map((s, i) => {
         const sunk = 'sunk' in s && (s as { sunk: boolean }).sunk;
-        return <Ship key={`${s.x}-${s.y}-${s.len}-${i}`} ship={s} sunk={sunk} afloat={over && !sunk && !ships} className={fx?.cells.some((c) => c.sunk) && sunk ? 'sinking' : undefined} />;
+        return <Ship key={`${s.x}-${s.y}-${s.len}-${i}`} ship={s} sunk={sunk} afloat={over && !sunk && !ships} look={look} className={fx?.cells.some((c) => c.sunk) && sunk ? 'sinking' : undefined} />;
       })}
       {cells}
       {radars.map((r, i) => (

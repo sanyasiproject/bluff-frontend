@@ -5,7 +5,7 @@ import { MEDALS } from '../../lib/common';
 import { bingoDoneLines, type BingoView } from '../../types';
 import { BingoGrid } from './BingoGrid';
 
-export function BingoReveal({ bv, ids, name, meId }: { bv: BingoView; ids: string[]; name: (id: string) => string; meId: string }) {
+export function BingoReveal({ bv, ids, name, meId, marker }: { bv: BingoView; ids: string[]; name: (id: string) => string; meId: string; marker?: string }) {
   const called = new Set(bv.called);
   const shown = ids.filter((id) => bv.grids[id]);
   if (!shown.length) return null;
@@ -27,7 +27,7 @@ export function BingoReveal({ bv, ids, name, meId }: { bv: BingoView; ids: strin
                 {id === meId ? <b>You</b> : <b data-no-translate>{name(id)}</b>}
                 <small>{won ? 'BINGO!' : lines === 1 ? '1 line' : `${lines} lines`}</small>
               </figcaption>
-              <BingoGrid grid={grid} called={called} done={done} lit={lines} glow={won} small />
+              <BingoGrid grid={grid} called={called} done={done} lit={lines} glow={won} small marker={id === meId ? marker : undefined} />
             </figure>
           );
         })}

@@ -8,6 +8,7 @@ import '../../styles/land-darts.css';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTurnEndsAt } from '../../components/TurnTimer';
 import { cx } from '../../lib/cards';
+import { gameLookOf } from '../../lib/gameLooks';
 import { confetti, confettiAt } from '../../lib/motion';
 import { sfx } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
@@ -180,7 +181,7 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
             <DartBoard />
             {thud && <span key={`t${thud.key}`} className="da-impact" style={{ left: toPct(thud.x), top: toPct(-thud.y) }} aria-hidden />}
             {dv.thrown.map((d, i) => (
-              <StuckDart key={d.seq} x={d.x} y={d.y} color={colorOf(d.playerId)} fresh={d.seq === last?.seq} dead={bust} tilt={(i - 1) * 9} />
+              <StuckDart key={d.seq} x={d.x} y={d.y} color={colorOf(d.playerId)} look={gameLookOf(view.players, 'darts', d.playerId).flights} fresh={d.seq === last?.seq} dead={bust} tilt={(i - 1) * 9} />
             ))}
             {pop && pop.tone === 'bull' && <span key={`b${pop.key}`} className="da-burst" style={{ left: toPct(pop.x), top: toPct(-pop.y) }} aria-hidden />}
             {pop && (

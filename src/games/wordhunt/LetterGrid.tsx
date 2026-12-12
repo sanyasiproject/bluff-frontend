@@ -20,12 +20,14 @@ interface Props {
   onPath: (path: number[]) => void;
   onDone: (path: number[]) => void;
   onTile?: (n: number) => void;
+  /** my tile design (GAME_LOOKS wordhunt tiles): classic maple when missing; the drag, found and wrong colours stay */
+  look?: string;
 }
 
 /** a tile is picked when the finger is inside this share of its width, so diagonals don't clip neighbours */
 const INNER = 0.35;
 
-export function LetterGrid({ grid, size, live, hidden, flash, onPath, onDone, onTile }: Props) {
+export function LetterGrid({ grid, size, live, hidden, flash, onPath, onDone, onTile, look }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [path, setPath] = useState<number[]>([]);
   const dragging = useRef(false);
@@ -95,7 +97,7 @@ export function LetterGrid({ grid, size, live, hidden, flash, onPath, onDone, on
   return (
     <div
       ref={box}
-      className={cx('wh-grid', `n${size}`, live && 'live', hidden && 'hidden')}
+      className={cx('wh-grid', `n${size}`, live && 'live', hidden && 'hidden', look && look !== 'classic' && `lk-${look}`)}
       style={{ ['--n' as string]: size } as CSSProperties}
       onPointerDown={down}
       onPointerMove={move}

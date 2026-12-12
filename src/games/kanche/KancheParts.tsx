@@ -3,12 +3,14 @@ import type { CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
 import { KANCHE_DIRS, KANCHE_GREY, type KancheDir, type KancheView } from '../../types';
 import { KancheTray } from './KancheTray';
-import { DIR_ARROW, kancheColourName, kancheHex, KANCHE_SYMBOLS, lockedOf } from './lib';
+import { DIR_ARROW, kancheColourName, kancheHex, KANCHE_SYMBOLS, lockedOf, marbleLookClass } from './lib';
 
-/** a small marble with its colour-blind mark, for chips and banners */
-export function MiniMarble({ colour }: { colour: number }) {
+/** a small marble with its colour-blind mark and its owner's look, for chips and banners */
+export function MiniMarble({ colour, look }: { colour: number; look?: string }) {
+  const lk = colour !== KANCHE_GREY && marbleLookClass(look);
   return (
-    <i className={cx('kc-mini', colour === KANCHE_GREY ? 'grey' : `sym-${KANCHE_SYMBOLS[colour] ?? 'dot'}`)} style={{ ['--c' as string]: kancheHex(colour) } as CSSProperties} aria-hidden>
+    <i className={cx('kc-mini', colour === KANCHE_GREY ? 'grey' : `sym-${KANCHE_SYMBOLS[colour] ?? 'dot'}`, lk)} style={{ ['--c' as string]: kancheHex(colour) } as CSSProperties} aria-hidden>
+      {lk && <i className="kc-swirl" />}
       <i className="kc-sym" />
     </i>
   );
@@ -57,7 +59,7 @@ export function TiltHandles({ pick, live, gift, onTap }: { pick: KancheDir | nul
 }
 
 /** chips over the tray's top right: LOCK +n (mine), GIFT +n Colour (someone else's) */
-export function GiftChips({ byColour, mine }: { byColour: Record<number, number>; mine: number }) {
+export function GiftChips({ byColour, mine, looks }: { byColour: Record<number, number>; mine: number; looks?: readonly string[] }) {
   const gifts = Object.entries(byColour)
     .map(([c, n]) => [Number(c), n] as const)
     .filter(([c, n]) => c !== mine && c !== KANCHE_GREY && n > 0);
@@ -68,7 +70,7 @@ export function GiftChips({ byColour, mine }: { byColour: Record<number, number>
       {own > 0 && <span className="kc-chip good">{`🔒 LOCK +${own}`}</span>}
       {gifts.map(([c, n]) => (
         <span key={c} className="kc-chip gift">
-          <MiniMarble colour={c} />
+          <MiniMarble colour={c} look={looks?.[c]} />
           {`GIFT +${n} ${kancheColourName(c)}`}
         </span>
       ))}
@@ -117,13 +119,14 @@ export function SeatRows({ kv, id }: { kv: KancheView; id: string }) {
 }
 
 /** game over: the Kancha King, the final tray (locked groups bright) and each player's self / gifted / biggest group */
-export function KancheRecap({ kv, ranking, name, king }: { kv: KancheView; ranking: string[]; name: (id: string) => string; king: string | null }) {
+export function KancheRecap({ kv, ranking, name, king, looks }: { kv: KancheView; ranking: string[]; name: (id: string) => string; king: string | null; looks?: readonly string[] }) {
   const colour = (id: string) => (kv.gone.includes(id) ? KANCHE_GREY : Math.max(0, kv.seats.indexOf(id)));
+  const marble = (id: string) => <MiniMarble colour={colour(id)} look={looks?.[colour(id)]} />;
   return (
     <div className="kc-recap">
       {king && (
         <p className="kc-king">
-          <MiniMarble colour={colour(king)} />
+          {marble(king)}
           <span>{`👑 Kancha King: ${name(king)}`}</span>
         </p>
       )}
@@ -141,6 +144,7 @@ export function KancheRecap({ kv, ranking, name, king }: { kv: KancheView; ranki
             ghost={null}
             lean={null}
             over
+            looks={looks}
             canSwipe={false}
             onTapCell={() => undefined}
             onLean={() => undefined}
@@ -150,7 +154,7 @@ export function KancheRecap({ kv, ranking, name, king }: { kv: KancheView; ranki
         <ul className="kc-recap-rows">
           {ranking.map((id) => (
             <li key={id}>
-              <MiniMarble colour={colour(id)} />
+              {marble(id)}
               <b data-no-translate>{name(id)}</b>
               <strong>{`🔒 ${kv.score[id] ?? 0}`}</strong>
               <small>{`${kv.selfLocked[id] ?? 0} self · ${kv.gifted[id] ?? 0} gifted · biggest ${kv.biggest[id] ?? 0}`}</small>

@@ -31,6 +31,7 @@ import { useTimeouts } from '../../lib/useTimeouts';
 import { useOverHold } from '../../lib/overHold';
 import { serverNow } from '../../lib/serverClock';
 import { BUBBLE_MS } from '../../lib/common';
+import { gameLookOf } from '../../lib/gameLooks';
 
 /** me at the near side, then round the table */
 const SPOTS = ['b', 'l', 't', 'r'];
@@ -305,6 +306,7 @@ function RmcsTableInner({ view, actions, bubbles, auth, notes = [], rv }: TableP
               label={mine ? (myClosed ? 'Tap to open your chit' : 'Your chit') : iAmMantri && suspects.includes(id) ? `${name(id)}: is this the Chor?` : `${name(id)}'s chit`}
               onTap={mine && myClosed ? openMine : live ? () => guess(id) : undefined}
               chitRef={(el) => chitEls.current.set(id, el)}
+              look={gameLookOf(view.players, 'rmcs', id).chit}
             />
             {mine && myClosed && <span className="rm-hint">👆 Tap to open</span>}
             {iAmMantri && suspects.includes(id) && <span className="rm-hint chor">Chor? Tap!</span>}

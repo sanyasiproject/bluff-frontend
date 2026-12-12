@@ -19,6 +19,7 @@ import { colorName } from '../turnkit/ColorMark';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
+import { coinLead, coinOwners, useCoinLooks } from './designs';
 import { wasBlock, winningCols } from './lib';
 import { SikkaBoard, sikkaFallMs, sikkaRatio } from './SikkaBoard';
 import { SikkaRecap } from './SikkaRecap';
@@ -53,6 +54,11 @@ function SikkaInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps
   const partnerOf = (id: string) => sv.teams?.find((t) => t.includes(id))?.find((x) => x !== id) ?? null;
   const best = (id: string) => sv.best[id] ?? 0;
   const together = (ids: string[]) => ids.map(name).join(' & ');
+  // each player's own coin design (seen by everyone); the colour and its mark never change
+  const pickOf = useCoinLooks(view.players);
+  // in Jodi a team's coins all wear its first partner's design, so every phone shows the same
+  const lookOf = (id: string | null | undefined) => pickOf(coinLead(sv, id));
+  const cellLooks = coinOwners(sv).map((id) => (id ? lookOf(id) : undefined));
 
   // each coin: a rattle down the slot and a clink; then a block, a threat or the winning line
   const lastSeq = useRef(sv.last?.seq ?? null);
@@ -141,7 +147,10 @@ function SikkaInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps
       ))}
     </span>
   );
-  const coinIcon = (id: string) => <i className="sk-chip-coin" style={{ ['--c' as string]: colorOf(id) } as CSSProperties} />;
+  const coinIcon = (id: string) => {
+    const look = lookOf(id);
+    return <i className={cx('sk-chip-coin', look !== 'plain' && look)} style={{ ['--c' as string]: colorOf(id) } as CSSProperties} />;
+  };
 
   return (
     <main
@@ -157,6 +166,8 @@ function SikkaInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps
               rows={sv.rows}
               cells={sv.cells}
               palette={PARTY_COLORS}
+              looks={cellLooks}
+              myLook={lookOf(view.meId)}
               last={sv.last ? { seq: sv.last.seq, col: sv.last.col, row: sv.last.row } : null}
               win={sv.win}
               live={myTurn && !busy}
@@ -225,7 +236,7 @@ function SikkaInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps
               line={(id) => (sv.draw ? 'draw' : winners.includes(id) && sv.win ? `${sv.win.length} in a row` : `longest line ${best(id)}`)}
               onNext={() => base.setOverSeen(true)}
             >
-              <SikkaRecap sv={sv} names={together} />
+              <SikkaRecap sv={sv} names={together} looks={cellLooks} />
             </PartyOver>
           )
         }

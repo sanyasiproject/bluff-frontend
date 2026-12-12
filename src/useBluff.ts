@@ -23,6 +23,7 @@ import {
   type GiftReceived,
   type InviteEvent,
   type LudoLookChoice,
+  type GameLooks,
   type PlayerPlays,
   type PluggedMove,
   type Rank,
@@ -604,6 +605,8 @@ export function useBluff() {
       gameMoveQuiet: (move: PluggedMove) => request('game:move', move).then(() => true, () => false),
       /** my Ludo looks for the room (gotis and dice everyone sees, the board when I'm host); quiet on older servers */
       ludoLook: (look: LudoLookChoice) => request('ludo:look', look).catch(() => undefined),
+      /** my looks for every game (GAME_LOOKS); the room shows each player's for its game; quiet on older servers */
+      gameLooks: (looks: GameLooks) => request('game:looks', looks).catch(() => undefined),
       shuffleTeams: () => run(() => request('room:teams')),
       moveToSlot: (slot: number) => run(() => request('room:slot', { slot })),
       askSwap: (memberId: string) => run(() => request('room:swap', { memberId })),

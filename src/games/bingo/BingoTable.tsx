@@ -8,6 +8,7 @@ import '../../styles/land-bingo.css';
 import '../../styles/land-bingo-fx.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../../lib/cards';
+import { gameLookOf } from '../../lib/gameLooks';
 import { confettiAt } from '../../lib/motion';
 import { sfx } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
@@ -71,6 +72,8 @@ function BingoInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps
   const local = (t: number | null | undefined) => toLocal(t, gotAt, bv.now);
   const setup = bv.phase === 'setup';
   const watching = !me || !bv.mine;
+  // my marker on my own card (only I see it)
+  const marker = gameLookOf(view.players, 'bingo', view.meId).marker;
   const iAmReady = !!bv.ready[view.meId];
   const myTurn = playing && bv.phase === 'play' && bv.turnId === view.meId && !!me;
   const called = useMemo(() => new Set(bv.called), [bv.called]);
@@ -239,6 +242,7 @@ function BingoInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps
             live={live}
             placing={placing}
             glow={bv.phase === 'over' && bv.winner === view.meId}
+            marker={watching ? undefined : marker}
             className={cx(myTurn && 'my-turn', setup && 'arranging', watching && 'watch')}
             onCell={(i) => (setup ? onSetupCell(i) : void onPlayCell(i))}
           />
@@ -323,7 +327,7 @@ function BingoInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps
               line={(id) => (id === bv.winner ? 'BINGO!' : lineWord(linesOf(id)))}
               onNext={() => base.setOverSeen(true)}
             >
-              <BingoReveal bv={bv} ids={order} name={name} meId={view.meId} />
+              <BingoReveal bv={bv} ids={order} name={name} meId={view.meId} marker={marker} />
             </PartyOver>
           )
         }

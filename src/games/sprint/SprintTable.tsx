@@ -12,7 +12,8 @@ import { unlockAudio } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
 import { useNow } from '../../lib/useNow';
 import { useTimeouts } from '../../lib/useTimeouts';
-import { SPRINT_LENGTHS, type SprintHeld, type SprintInput, type SprintView } from '../../types';
+import { levelOf, SPRINT_LENGTHS, type GameLookChoice, type SprintHeld, type SprintInput, type SprintView } from '../../types';
+import { gameLookOf, useGameLook } from '../../lib/gameLooks';
 import { useServerClock } from '../fruit/clock';
 import type { TableProps } from '../registry';
 import { useOverReady, usePartyBase, useSeatOrder } from '../turnkit/base';
@@ -130,7 +131,14 @@ function SprintInner({ view, actions, bubbles, auth, notes = [], sv }: TableProp
   const rankSig = useRef('');
   const [, setRankSig] = useState('');
 
-  const look: Look = { items: race.items, length: sv.length, colorOf, meId, reduced, took: race.driver.took };
+  // everyone's car design (mine from this phone at once, the others' from the room)
+  const myLook = useGameLook('sprint', auth.user ? levelOf(auth.user.stats) : 1);
+  const looks = useMemo(() => {
+    const m = new Map<string, GameLookChoice>(order.map((id) => [id, gameLookOf(view.players, 'sprint', id)]));
+    m.set(meId, myLook);
+    return m;
+  }, [view.players, order.join(), meId, myLook]);
+  const look: Look = { items: race.items, length: sv.length, colorOf, lookOf: (id) => looks.get(id) ?? {}, meId, reduced, took: race.driver.took };
 
   // every frame: km/h (gold on Gas, blue on Nitro or Turbo), my powers, the nitro tank, the Power button, the race path dots, the pop over my car, the nitro whoosh and the engine follow the race
   const onFrame = (f: Frame, g: Geo) => {

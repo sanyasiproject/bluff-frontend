@@ -19,6 +19,7 @@ import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat, ShareBar } from '../turnkit/RailSeat';
 import { DotsBoard } from './DotsBoard';
+import { boxLooks } from './looks';
 import { dotsSfx } from './sounds';
 
 const BOX_ICONS = ['⭐', '💎', '🔥', '🍀'];
@@ -48,6 +49,8 @@ function DotsTableInner({ view, actions, bubbles, auth, notes = [], dv }: TableP
   const people = [...view.players, ...view.leftPlayers];
   // each player's boxes carry their own little icon
   const iconOf = (id: string) => BOX_ICONS[Math.max(0, order.indexOf(id)) % BOX_ICONS.length];
+  // each player's box pattern, as they picked it (everyone sees it)
+  const looks = boxLooks(view.players, order);
   const total = dv.size * dv.size;
   const closed = Object.keys(dv.boxes).length;
 
@@ -106,7 +109,7 @@ function DotsTableInner({ view, actions, bubbles, auth, notes = [], dv }: TableP
       <div className="lu-stage pt-stage">
         <div className="lu-plane pt-plane">
           <div ref={boardRef} className="dt-paper">
-            <DotsBoard dv={dv} colorOf={colorOf} initialOf={iconOf} live={myTurn && !busy} myColor={colorOf(view.meId)} onLine={(l) => void draw(l)} />
+            <DotsBoard dv={dv} colorOf={colorOf} initialOf={iconOf} looks={looks} live={myTurn && !busy} myColor={colorOf(view.meId)} onLine={(l) => void draw(l)} />
           </div>
         </div>
         <div className="dt-share">

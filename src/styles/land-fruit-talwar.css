@@ -166,7 +166,23 @@
 
 .fd-cut .fd-halves::before { rotate: calc(-1 * var(--cut, 0deg)); }
 
+/* picked sword designs: Sona's tip twinkles, Bijli's sparks crackle (opacity only) */
+.fd-talwar .fd-twinkle { animation: fd-twinkle 1.6s ease-in-out infinite alternate; }
+.fd-talwar .fd-zip { animation: fd-zip 0.5s steps(2) infinite; }
+
+@keyframes fd-twinkle {
+  from { opacity: 0.15; }
+  to { opacity: 1; }
+}
+
+@keyframes fd-zip {
+  from { opacity: 1; }
+  to { opacity: 0.2; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .fd-talwar .fd-twinkle,
+  .fd-talwar .fd-zip { animation: none; }
   .fd-sword.strike .fd-blade,
   .fd-sword.strike.ret .fd-blade,
   .fd-sword.slice .fd-blade,

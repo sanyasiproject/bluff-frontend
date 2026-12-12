@@ -6,7 +6,7 @@ import { Icon } from '../art/icons';
 import { cx } from '../lib/cards';
 import { compactCoins } from '../lib/coins';
 import { inviteLink, inviteMessage, inviteText } from '../lib/invite';
-import { APP_NAME, gameInfo, type PublicPlayer, type RoomView } from '../types';
+import { APP_NAME, gameInfo, levelOf, type PublicPlayer, type RoomView } from '../types';
 import type { Auth } from '../useAuth';
 import type { Actions } from '../useBluff';
 import { AccountCorner } from './AccountCorner';
@@ -14,6 +14,7 @@ import { Avatar } from './Avatar';
 import { LevelBadge } from './LevelBadge';
 import { LiveMark, LiveVoiceButtons, LiveVoiceNotice } from './LiveVoice';
 import { SettingsDrawer, summaryBits, type LobbyTab } from './LobbySettings';
+import { MyLookButton } from './MyLooks';
 import { Backdrop } from './Overlays';
 import { QuickChat } from './QuickChat';
 import { SeasonStrip } from './SeasonStrip';
@@ -249,6 +250,8 @@ export function LobbyRoom(props: Props) {
               )}
             </div>
             {isHost && <PresetsButton view={view} actions={actions} auth={auth} />}
+            {/* my look in this game (everyone sees it at the table) */}
+            <MyLookButton kind={view.config.game} level={auth.user ? levelOf(auth.user.stats) : 1} guest={!auth.user} host={isHost} className="room-gear ghost" />
             {isHost && teamGame && slots.every(Boolean) && (
               <button type="button" className="room-gear ghost" onClick={() => void actions.shuffleTeams()}>
                 🔀 Shuffle teams

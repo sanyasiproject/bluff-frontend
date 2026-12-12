@@ -1,9 +1,12 @@
-// Dev only (not wired to a URL; mount with mountGotiPreview): Goti Kood on a fake room, a tiny classic rule engine and a random bot; ?gotiPreview=rules shows the rules sheet
+// Dev only (?gotiPreview=1|cap|king|mid|over&looks=gem,crown, or mount with mountGotiPreview): Goti Kood on a fake room, a tiny classic rule engine and a random bot;
+// White (me) and Black (the bot) wear the designs in &looks (default Gem and Raja); ?gotiPreview=looks shows every design, ?gotiPreview=rules the rules sheet
+import '../../styles/land-goti.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { gotiStartCells, type GotiMoveInput, type GotiPiece, type GotiSide, type GotiView } from '../../types';
+import { GAME_LOOKS, gotiStartCells, type GotiMoveInput, type GotiPiece, type GotiSide, type GotiView } from '../../types';
 import { fakeActions, fakeAuth, fakeView } from '../turnkit/fakeRoom';
 import { RulesSheet } from '../RulesSheet';
+import { GotiCoin, GotiDefs } from './GotiArt';
 import { GotiTable } from './GotiTable';
 import { jumpedBetween, sideOf } from './lib';
 
@@ -89,7 +92,43 @@ function setup(mode: string): GotiView {
 
 export function GotiPreview() {
   const mode = new URLSearchParams(location.search).get('gotiPreview') ?? '1';
+  if (mode === 'looks') return <GotiLooksSheet />;
   return mode === 'rules' ? <RulesSheet game="goti" onDone={() => {}} onClose={() => {}} /> : <GotiGame mode={mode} />;
+}
+
+/** the seats' designs from &looks=white,black (default Gem and Raja) */
+const previewLooks = (): string[] => {
+  const q = (new URLSearchParams(location.search).get('looks') ?? '').split(',');
+  return [q[0] || 'gem', q[1] || 'crown'];
+};
+
+/** every design: White and Black, a man and a king at board size, then at chip size */
+function GotiLooksSheet() {
+  const sides: GotiSide[] = ['w', 'b'];
+  return (
+    <div style={{ position: 'fixed', inset: 0, overflow: 'auto', padding: 16, display: 'flex', flexWrap: 'wrap', gap: 18, alignContent: 'flex-start', background: '#5d3a1e', color: '#fff', font: '14px system-ui' }}>
+      <GotiDefs />
+      {(GAME_LOOKS.goti?.[0].looks ?? []).map((l) => (
+        <div key={l.id} style={{ display: 'grid', gap: 8, justifyItems: 'center', padding: 10, borderRadius: 12, background: '#8a5a2b' }}>
+          <b>{`${l.emoji} ${l.name} · level ${l.level}`}</b>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {sides.flatMap((side) => [false, true].map((king) => (
+              <span key={`${side}${king}`} style={{ width: 48, height: 48 }}>
+                <GotiCoin side={side} king={king} look={l.id} />
+              </span>
+            )))}
+          </div>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {sides.flatMap((side) => [false, true].map((king) => (
+              <span key={`${side}${king}`} style={{ width: 18, height: 18 }}>
+                <GotiCoin side={side} king={king} look={l.id} />
+              </span>
+            )))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function GotiGame({ mode }: { mode: string }) {
@@ -106,7 +145,11 @@ function GotiGame({ mode }: { mode: string }) {
     const t = window.setTimeout(() => setV((s) => (s.turnId === 'b1' ? apply(s, pick(s.legal)) : s)), 1200);
     return () => window.clearTimeout(t);
   }, [v.last?.seq, v.turnId]);
-  const view = useMemo(() => fakeView('goti', { style: 'classic', force: true }, 2, { kind: 'goti', goti: v }, !!v.end, v.winner ? [v.winner] : [], 30_000), [v]);
+  const view = useMemo(() => {
+    const rv = fakeView('goti', { style: 'classic', force: true }, 2, { kind: 'goti', goti: v }, !!v.end, v.winner ? [v.winner] : [], 30_000);
+    const looks = previewLooks();
+    return { ...rv, players: rv.players.map((p, i) => ({ ...p, look: { pieces: looks[i] } })) };
+  }, [v]);
   const actions = useMemo(
     () =>
       fakeActions((m) => {

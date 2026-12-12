@@ -1,9 +1,12 @@
-// Dev only (?navaPreview=1|mid|fly|take|btake|over&flying=0&two=1&pause=1): Navakankari on a fake room with a tiny engine and a random bot
+// Dev only (?navaPreview=1|mid|fly|take|btake|over&flying=0&two=1&pause=1&looks=shell,gem): Navakankari on a fake room with a tiny engine and a random bot;
+// Light (me) and Dark (the bot) wear the designs in &looks (default Seep and Gem); ?navaPreview=looks shows every design
+import '../../styles/land-nava.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { NAVA_GOTIS, NAVA_POINTS, NAVA_QUIET_LIMIT, navaMillsAt, navaMoves, navaRemovable, type NavaMoveInput, type NavaView } from '../../types';
+import { GAME_LOOKS, NAVA_GOTIS, NAVA_POINTS, NAVA_QUIET_LIMIT, navaMillsAt, navaMoves, navaRemovable, type NavaMoveInput, type NavaView } from '../../types';
 import { fakeActions, fakeAuth, fakeView } from '../turnkit/fakeRoom';
 import { RulesSheet } from '../RulesSheet';
+import { NavaCoin, NavaDefs } from './NavaArt';
 import { NavaTable } from './NavaTable';
 
 const IDS = ['me', 'b1'];
@@ -113,7 +116,45 @@ function start(mode: string, flying: boolean): NavaView {
   return v;
 }
 
+/** the seats' designs from &looks=light,dark (default Seep and Gem) */
+const previewLooks = (): string[] => {
+  const q = (new URLSearchParams(location.search).get('looks') ?? '').split(',');
+  return [q[0] || 'shell', q[1] || 'gem'];
+};
+
+/** every design: Light and Dark at board size, then at tray size */
+function NavaLooksSheet() {
+  return (
+    <div style={{ position: 'fixed', inset: 0, overflow: 'auto', padding: 16, display: 'flex', flexWrap: 'wrap', gap: 18, alignContent: 'flex-start', background: '#3b1a10', color: '#fff', font: '14px system-ui' }}>
+      <NavaDefs />
+      {(GAME_LOOKS.nava?.[0].looks ?? []).map((l) => (
+        <div key={l.id} style={{ display: 'grid', gap: 8, justifyItems: 'center', padding: 10, borderRadius: 12, background: '#7a4a24' }}>
+          <b>{`${l.emoji} ${l.name} · level ${l.level}`}</b>
+          <div style={{ display: 'flex', gap: 8 }}>
+            {[0, 1].map((seat) => (
+              <span key={seat} style={{ width: 48, height: 48 }}>
+                <NavaCoin seat={seat} look={l.id} />
+              </span>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {[0, 1].map((seat) => (
+              <span key={seat} style={{ width: 16, height: 16 }}>
+                <NavaCoin seat={seat} look={l.id} />
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function NavaPreview() {
+  return new URLSearchParams(location.search).get('navaPreview') === 'looks' ? <NavaLooksSheet /> : <NavaGame />;
+}
+
+function NavaGame() {
   const q = new URLSearchParams(location.search);
   const mode = q.get('navaPreview') ?? '1';
   const flying = q.get('flying') !== '0';
@@ -128,7 +169,11 @@ export function NavaPreview() {
     return () => window.clearTimeout(t);
   }, [v.last?.seq, v.turnId, v.step]);
 
-  const view = useMemo(() => fakeView('nava', { flying, doubleMill: two ? 2 : 1 }, 2, { kind: 'nava', nava: v }, !!v.end, v.winner ? [v.winner] : [], 30_000), [v]);
+  const view = useMemo(() => {
+    const rv = fakeView('nava', { flying, doubleMill: two ? 2 : 1 }, 2, { kind: 'nava', nava: v }, !!v.end, v.winner ? [v.winner] : [], 30_000);
+    const looks = previewLooks();
+    return { ...rv, players: rv.players.map((p, i) => ({ ...p, look: { gotis: looks[i] } })) };
+  }, [v]);
   const actions = useMemo(
     () =>
       fakeActions((m) => {

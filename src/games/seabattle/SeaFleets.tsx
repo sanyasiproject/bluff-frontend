@@ -11,10 +11,12 @@ interface Props {
   ids: string[];
   name: (id: string) => string;
   colorOf: (id: string) => string;
+  /** each player's ship design */
+  lookOf: (id: string) => string;
   meId: string;
 }
 
-export function SeaFleets({ bv, ids, name, colorOf, meId }: Props) {
+export function SeaFleets({ bv, ids, name, colorOf, lookOf, meId }: Props) {
   const shown = ids.filter((id) => bv.seas[id]);
   if (!shown.length) return null;
   const order = [...shown].sort((a, b) => (bv.places[a] ?? 99) - (bv.places[b] ?? 99));
@@ -33,7 +35,7 @@ export function SeaFleets({ bv, ids, name, colorOf, meId }: Props) {
                 <i className="sb-fleet-dot" aria-hidden />
                 {id === meId ? <b>You</b> : <b data-no-translate>{name(id)}</b>}
               </figcaption>
-              <SeaGrid board={sea} small over />
+              <SeaGrid board={sea} small over look={lookOf(id)} />
               <small>{left ? `🚢 ${left} ship${left === 1 ? '' : 's'} left` : '🌊 All sunk'}</small>
             </figure>
           );

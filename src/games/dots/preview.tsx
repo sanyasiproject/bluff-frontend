@@ -1,6 +1,6 @@
 // Dev only (?dotsPreview=1, =late, =over; &n=2..4, &size=4|5|6|8|10): Dots and Boxes on a fake room with a tiny rule engine and bots
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { dotsBoxesOf, dotsBoxLines, dotsLineCount, type DotsView } from '../../types';
+import { dotsBoxesOf, dotsBoxLines, dotsLineCount, GAME_LOOKS, type DotsView, type RoomView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
 import { DotsTable } from './DotsTable';
 
@@ -29,6 +29,10 @@ function botLine(v: DotsView): number {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+/** every box look on show: seat i wears the next design (n=4 shows all four) */
+const BOXES = GAME_LOOKS.dots?.[0].looks.map((l) => l.id) ?? [];
+const dressed = (view: RoomView): RoomView => ({ ...view, players: view.players.map((p, i) => ({ ...p, look: { boxes: BOXES[(i + 1) % BOXES.length] } })) });
+
 export function DotsPreview() {
   const q = new URLSearchParams(location.search);
   const mode = q.get('dotsPreview') ?? '1';
@@ -53,7 +57,7 @@ export function DotsPreview() {
 
   const over = !v.turnId;
   const top = Math.max(...ids.map((id) => v.scores[id]));
-  const view = useMemo(() => fakeView('dots', { size }, n, { kind: 'dots', dots: v }, over, ids.filter((id) => v.scores[id] === top), 30_000), [v]);
+  const view = useMemo(() => dressed(fakeView('dots', { size }, n, { kind: 'dots', dots: v }, over, ids.filter((id) => v.scores[id] === top), 30_000)), [v]);
   const actions = useMemo(
     () =>
       fakeActions((m) => {

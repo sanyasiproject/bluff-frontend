@@ -1,7 +1,9 @@
-// Dev only (?gomokuPreview=1|mid|over&n=2..4): Five in a Row on a fake room with a tiny rule engine and greedy bots
+// Dev only (?gomokuPreview=1|mid|over&n=2..4&look=smooth|glass|pebble|pearl): Five in a Row on a fake room with a tiny rule engine and greedy bots;
+// each seat shows the next stone design, starting from `look` for me
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { gomokuCentre, gomokuSizeOf, type GomokuView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
+import { STONE_LOOKS } from './designs';
 import { GomokuTable } from './GomokuTable';
 import { longestOf, nearEmpty, runAt } from './lib';
 
@@ -77,7 +79,12 @@ export function GomokuPreview() {
     return () => window.clearTimeout(t);
   }, [g.last?.seq, g.turnId]);
 
-  const view = useMemo(() => fakeView('gomoku', {}, n, { kind: 'gomoku', gomoku: toView(g, ids) }, !g.turnId, g.winner ? [g.winner] : [], 30_000), [g]);
+  const view = useMemo(() => {
+    const fv = fakeView('gomoku', {}, n, { kind: 'gomoku', gomoku: toView(g, ids) }, !g.turnId, g.winner ? [g.winner] : [], 30_000);
+    // every seat a different design, so all of them show
+    const from = Math.max(0, STONE_LOOKS.indexOf(q.get('look') as never));
+    return { ...fv, players: fv.players.map((p, i) => ({ ...p, look: { stones: STONE_LOOKS[(from + i) % STONE_LOOKS.length] } })) };
+  }, [g]);
   const actions = useMemo(
     () =>
       fakeActions((m) => {

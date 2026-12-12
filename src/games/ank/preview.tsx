@@ -1,6 +1,7 @@
-// Dev only (?ankPreview=1|play|reveal|over&n=2..4&time=s): Ank Nishana on a fake room with a tiny round runner and bots
+// Dev only (?ankPreview=1|play|reveal|over&n=2..4&time=s&look=classic|wood|slate|gold|cycle): Ank Nishana on a fake room with a tiny round runner and bots;
+// `look` is my tile design (cycle: the next one every 4 s)
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ANK_LARGE, ANK_SMALL, ankApply, ankPoints, ankRun, type AnkAnswer, type AnkOp, type AnkStep, type AnkView } from '../../types';
+import { ANK_LARGE, ANK_SMALL, ankApply, ankPoints, ankRun, GAME_LOOKS, type AnkAnswer, type AnkOp, type AnkStep, type AnkView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
 import { AnkTable } from './AnkTable';
 
@@ -29,6 +30,20 @@ function deal(): { nums: number[]; target: number; best: AnkStep[] } {
   }
 }
 
+const TILES = GAME_LOOKS.ank?.[0].looks.map((l) => l.id) ?? [];
+
+/** my tile design from &look=, or every design in turn with &look=cycle */
+function usePreviewTiles(): string | null {
+  const want = new URLSearchParams(location.search).get('look');
+  const [k, setK] = useState(0);
+  useEffect(() => {
+    if (want !== 'cycle') return;
+    const t = window.setInterval(() => setK((x) => x + 1), 4000);
+    return () => window.clearInterval(t);
+  }, [want]);
+  return want === 'cycle' ? TILES[k % TILES.length] : want;
+}
+
 function startRound(v: AnkView, round: number, now: number): AnkView {
   return { ...v, round, phase: 'countdown', nums: [], target: 0, startsAt: now + 3000, endsAt: now + 3000 + v.time * 1000, nextAt: null, mine: null, locked: {}, reveal: null };
 }
@@ -49,6 +64,7 @@ export function AnkPreview() {
   });
   const ref = useRef(v);
   ref.current = v;
+  const tiles = usePreviewTiles();
 
   const answerOf = (s: AnkView, steps: AnkStep[], idx: number, now: number): AnkAnswer => {
     const value = ankRun(s.nums, steps).values[idx];
@@ -102,7 +118,10 @@ export function AnkPreview() {
     return () => window.clearInterval(t);
   }, []);
 
-  const view = useMemo(() => fakeView('ank', { time }, n, { kind: 'ank', ank: v }, v.phase === 'over', v.winner ? [v.winner] : []), [v]);
+  const view = useMemo(() => {
+    const fv = fakeView('ank', { time }, n, { kind: 'ank', ank: v }, v.phase === 'over', v.winner ? [v.winner] : []);
+    return { ...fv, players: fv.players.map((p) => (p.id === 'me' && tiles ? { ...p, look: { tiles } } : p)) };
+  }, [v, tiles]);
   const actions = useMemo(
     () =>
       fakeActions((m) => {

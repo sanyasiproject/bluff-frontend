@@ -1,6 +1,7 @@
 // The carrom board drawn in board units (0..1 playing area): dark wooden frame, birch surface, net pockets, baselines and the centre design
 import { memo } from 'react';
 import { CARROM } from './lib';
+import { StrikerBody, strikerLook } from './strikerArt';
 
 export const FRAME = 0.085;
 export const VIEWBOX = `${-FRAME} ${-FRAME} ${1 + 2 * FRAME} ${1 + 2 * FRAME}`;
@@ -127,6 +128,18 @@ export function Coin({ kind, x, y, r }: { kind: string; x: number; y: number; r:
       <circle r={r * 0.42} fill="none" stroke={RING[kind]} strokeWidth={r * 0.07} opacity="0.6" />
       {kind === 's' && <circle r={r * 0.16} fill={RING.s} opacity="0.6" />}
       <ellipse cx={-r * 0.32} cy={-r * 0.42} rx={r * 0.42} ry={r * 0.22} fill="#fff" opacity="0.6" transform={`rotate(-30 ${-r * 0.32} ${-r * 0.42})`} />
+    </g>
+  );
+}
+
+/** the striker in the design of the player whose shot it is (GAME_LOOKS carrom 'striker'; classic = the coin above, kind s) */
+export function Striker({ look, x, y, r }: { look?: string; x: number; y: number; r: number }) {
+  const l = strikerLook(look);
+  if (l === 'classic') return <Coin kind="s" x={x} y={y} r={r} />;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle cx={r * 0.12} cy={r * 0.2} r={r} fill="#000" opacity="0.35" />
+      <StrikerBody look={l} r={r} />
     </g>
   );
 }

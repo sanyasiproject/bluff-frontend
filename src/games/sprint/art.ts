@@ -1,4 +1,4 @@
-// Sadak Sprint canvas drawings, seen from above and facing right: cars, cones, oil, potholes, power cans, bushes and flags (no images)
+// Sadak Sprint canvas drawings, seen from above and facing right: cones, oil, potholes, power cans and bushes (no images; cars in carArt.ts)
 import type { SprintPower } from '../../types';
 
 type Ctx = CanvasRenderingContext2D;
@@ -32,109 +32,6 @@ export const alpha = (s: string, a: number): string => {
   const [r, g, b] = hex(s);
   return `rgba(${r},${g},${b},${a})`;
 };
-
-export interface CarLook {
-  ghost?: boolean;
-  /** flame strength: 1 on nitro, a bit more on turbo */
-  flame?: number;
-  initial?: string;
-  /** seconds, for the flicker */
-  t: number;
-}
-
-/** a little race car centred on the origin, L long and W wide */
-export function car(c: Ctx, L: number, W: number, color: string, o: CarLook) {
-  const hl = L / 2;
-  const hw = W / 2;
-  if (o.flame) flame(c, -hl, W, o.flame, o.t);
-  if (!o.ghost) {
-    c.fillStyle = 'rgba(0,0,0,.32)';
-    rr(c, -hl + 3, -hw + W * 0.16, L, W, W * 0.38);
-    c.fill();
-  }
-  // wheels poking out at the sides
-  c.fillStyle = '#14141a';
-  const ww = L * 0.2;
-  const wh = W * 0.2;
-  for (const x of [-hl + L * 0.13, hl - L * 0.34]) {
-    rr(c, x, -hw - wh * 0.3, ww, wh, wh * 0.45);
-    c.fill();
-    rr(c, x, hw - wh * 0.7, ww, wh, wh * 0.45);
-    c.fill();
-  }
-  const g = c.createLinearGradient(0, -hw, 0, hw);
-  g.addColorStop(0, shade(color, 0.38));
-  g.addColorStop(0.5, color);
-  g.addColorStop(1, shade(color, -0.38));
-  c.fillStyle = g;
-  rr(c, -hl, -hw, L, W, W * 0.4);
-  c.fill();
-  c.lineWidth = o.ghost ? 1.6 : 1.2;
-  c.strokeStyle = o.ghost ? 'rgba(255,255,255,.95)' : 'rgba(0,0,0,.5)';
-  if (o.ghost) c.setLineDash([5, 3]);
-  c.stroke();
-  c.setLineDash([]);
-  // racing stripe
-  c.fillStyle = 'rgba(255,255,255,.3)';
-  c.fillRect(-hl + 3, -W * 0.08, L - 6, W * 0.16);
-  // windscreen at the front, rear window, roof between
-  c.fillStyle = '#1a2333';
-  c.beginPath();
-  c.moveTo(hl * 0.1, -hw * 0.78);
-  c.quadraticCurveTo(hl * 0.66, 0, hl * 0.1, hw * 0.78);
-  c.lineTo(-hl * 0.06, hw * 0.68);
-  c.lineTo(-hl * 0.06, -hw * 0.68);
-  c.closePath();
-  c.fill();
-  c.fillStyle = 'rgba(255,255,255,.28)';
-  c.fillRect(hl * 0.18, -hw * 0.5, hl * 0.06, hw * 0.5);
-  c.fillStyle = shade(color, 0.12);
-  rr(c, -hl * 0.52, -hw * 0.64, hl * 0.48, W * 0.64, W * 0.16);
-  c.fill();
-  c.fillStyle = '#1a2333';
-  rr(c, -hl * 0.76, -hw * 0.6, hl * 0.2, W * 0.6, 3);
-  c.fill();
-  // headlights and tail lights
-  c.fillStyle = '#fff7c2';
-  rr(c, hl - L * 0.07, -hw * 0.86, L * 0.06, W * 0.22, 2);
-  c.fill();
-  rr(c, hl - L * 0.07, hw * 0.86 - W * 0.22, L * 0.06, W * 0.22, 2);
-  c.fill();
-  c.fillStyle = '#ff3d3d';
-  c.fillRect(-hl + 1, -hw * 0.8, L * 0.035, W * 0.2);
-  c.fillRect(-hl + 1, hw * 0.8 - W * 0.2, L * 0.035, W * 0.2);
-  if (o.initial) {
-    c.fillStyle = '#fff';
-    c.font = `900 ${Math.max(9, Math.round(W * 0.42))}px system-ui, sans-serif`;
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.lineWidth = 3;
-    c.strokeStyle = 'rgba(0,0,0,.45)';
-    c.strokeText(o.initial, -hl * 0.28, 1);
-    c.fillText(o.initial, -hl * 0.28, 1);
-  }
-}
-
-/** a flickering nitro flame behind a car's tail at x */
-function flame(c: Ctx, x: number, W: number, k: number, t: number) {
-  const len = W * (1.1 + 0.35 * Math.sin(t * 47) + 0.2 * Math.sin(t * 83)) * k;
-  c.save();
-  c.globalCompositeOperation = 'lighter';
-  for (const [s, col] of [
-    [1, 'rgba(255,90,30,.75)'],
-    [0.7, 'rgba(255,200,60,.85)'],
-    [0.4, 'rgba(150,220,255,.95)'],
-  ] as const) {
-    c.fillStyle = col;
-    c.beginPath();
-    c.moveTo(x + 2, -W * 0.3 * s);
-    c.quadraticCurveTo(x - len * s * 0.6, -W * 0.22 * s, x - len * s, 0);
-    c.quadraticCurveTo(x - len * s * 0.6, W * 0.22 * s, x + 2, W * 0.3 * s);
-    c.closePath();
-    c.fill();
-  }
-  c.restore();
-}
 
 /** a traffic cone from above, s across */
 export function cone(c: Ctx, s: number) {

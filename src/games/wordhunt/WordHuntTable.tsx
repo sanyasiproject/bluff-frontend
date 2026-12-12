@@ -7,6 +7,7 @@ import '../../styles/land-party-rails.css';
 import '../../styles/land-wordhunt.css';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
+import { gameLookOf } from '../../lib/gameLooks';
 import { reducedMotion } from '../../lib/motion';
 import { unlockSpeech } from '../../lib/speech';
 import { wordHuntWordOf, type WordHuntVerdict, type WordHuntView } from '../../types';
@@ -175,6 +176,7 @@ function WordHuntInner({ view, actions, bubbles, auth, notes = [], wv }: TablePr
               onPath={(path) => setDrag(wordHuntWordOf(wv.grid, path))}
               onDone={(path) => void done(path)}
               onTile={(n) => wordSfx.tile(n)}
+              look={gameLookOf(view.players, 'wordhunt', view.meId).tiles}
             />
             {wv.phase === 'countdown' && count > 0 && (
               <span key={count} className="wh-count">

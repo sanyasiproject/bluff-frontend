@@ -26,6 +26,8 @@ interface Props {
   standing: number[][];
   /** the winner's seat once over (-1 draw), else null */
   won: number | null;
+  /** each seat's goti design */
+  looks: readonly string[];
   onPick: (p: number | null) => void;
   onPlace: (p: number) => void;
   onMove: (from: number, to: number) => void;
@@ -52,7 +54,7 @@ function Bar({ m, className }: { m: number[]; className: string }) {
   return <rect className={cx(className, flat ? 'flat' : 'up')} x={x0} y={y0} width={flat ? Math.abs(b.x - a.x) + 0.4 : 0.4} height={flat ? 0.4 : Math.abs(b.y - a.y) + 0.4} rx="0.2" />;
 }
 
-export function NavaBoard({ cells, place, moves, risk, canTake, sel, flying, last, takenSeat, fresh, standing, won, onPick, onPlace, onMove, onRemove, children }: Props) {
+export function NavaBoard({ cells, place, moves, risk, canTake, sel, flying, last, takenSeat, fresh, standing, won, looks, onPick, onPlace, onMove, onRemove, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ from: number; x0: number; y0: number; dx: number; dy: number; moved: boolean } | null>(null);
   const placeSet = new Set(place);
@@ -178,7 +180,7 @@ export function NavaBoard({ cells, place, moves, risk, canTake, sel, flying, las
             )}
             style={style}
           >
-            <NavaCoin seat={s} />
+            <NavaCoin seat={s} look={looks[s]} />
           </span>
         );
       })}
@@ -192,7 +194,7 @@ export function NavaBoard({ cells, place, moves, risk, canTake, sel, flying, las
         ))}
       {goneAt !== null && takenSeat !== null && cells[goneAt] < 0 && (
         <span key={`l${seq}`} className="nv-piece lift" style={at(goneAt)} aria-hidden>
-          <NavaCoin seat={takenSeat} />
+          <NavaCoin seat={takenSeat} look={looks[takenSeat]} />
         </span>
       )}
       {children}

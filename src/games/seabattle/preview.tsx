@@ -1,8 +1,10 @@
-// Dev only (?seaPreview=1|battle|over&n=2..4&powers=off): Sea Battle on a fake room (hidden fleets kept here, per-player views, every fleet shown at the end), bots fire at random
+// Dev only (?seaPreview=1|battle|over&n=2..4&powers=off&look=0..3): Sea Battle on a fake room (hidden fleets kept here, per-player views, every fleet shown at the end), bots fire at random;
+// each seat has a different ship design (seat i gets design i + look): =over shows every fleet in its owner's design
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { seaRandomFleet, seaShipCells, SEA_POWERS, SEA_SIZE, type PluggedView, type SeaMoveInput, type SeaPower, type SeaShip, type SeaShotView, type SeaView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
 import { SeaTable } from './SeaTable';
+import { SHIP_LOOKS } from './Ship';
 
 interface World {
   phase: SeaView['phase'];
@@ -123,7 +125,11 @@ export function SeaPreview() {
     return () => window.clearTimeout(t);
   }, [w.last?.seq, w.turn, w.phase]);
 
-  const view = useMemo(() => fakeView('seabattle', { powers: powers ? 'on' : 'off' }, n, { kind: 'seabattle', seabattle: viewOf(w, ids, powers) } as unknown as PluggedView, w.phase === 'over', ids.filter((id) => w.places[id] === 1)), [w]);
+  const view = useMemo(() => {
+    const room = fakeView('seabattle', { powers: powers ? 'on' : 'off' }, n, { kind: 'seabattle', seabattle: viewOf(w, ids, powers) } as unknown as PluggedView, w.phase === 'over', ids.filter((id) => w.places[id] === 1));
+    const shift = Math.abs(Number(new URLSearchParams(location.search).get('look')) || 0);
+    return { ...room, players: room.players.map((p, i) => ({ ...p, look: { ships: SHIP_LOOKS[(i + shift) % SHIP_LOOKS.length] } })) };
+  }, [w]);
   const actions = useMemo(
     () =>
       fakeActions((m) => {

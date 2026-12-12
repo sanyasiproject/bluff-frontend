@@ -207,3 +207,25 @@
     animation: none;
   }
 }
+
+/* ---------- box looks (each player's pick, seen by everyone): a pattern over the player's colour on the boxes they close; lines stay plain solid ---------- */
+.dt-box.bl-stripes {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 45%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0 9%, transparent 9% 20%),
+    var(--c);
+}
+
+.dt-box.bl-polka {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 45%),
+    radial-gradient(circle closest-side, rgba(255, 255, 255, 0.45) 0 40%, transparent 50%) 0 0 / 33.34% 33.34%,
+    var(--c);
+}
+
+.dt-box.bl-checks {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 45%),
+    conic-gradient(rgba(0, 0, 0, 0.17) 0 25%, transparent 0 50%, rgba(0, 0, 0, 0.17) 0 75%, transparent 0) 0 0 / 50% 50%,
+    var(--c);
+}

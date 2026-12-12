@@ -1,7 +1,9 @@
-// Dev only (?sikkaPreview=1|mid|over&n=2..4&line=4|5&jodi=1): Sikka Line on a fake room with a tiny rule engine and greedy bots
+// Dev only (?sikkaPreview=1|mid|over&n=2..4&line=4|5&jodi=1&look=plain|anna|star|mohur): Sikka Line on a fake room with a tiny rule
+// engine and greedy bots; each seat shows the next coin design, starting from `look` for me (in Jodi a team wears its first partner's design)
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sikkaDropRow, sikkaSizeOf, type SikkaView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
+import { COIN_LOOKS } from './designs';
 import { runAt, winningCols } from './lib';
 import { SikkaTable } from './SikkaTable';
 
@@ -95,7 +97,10 @@ export function SikkaPreview() {
 
   const view = useMemo(() => {
     const fv = fakeView('sikka', { line }, n, { kind: 'sikka', sikka: g.v }, !g.v.turnId, g.v.winners, 30_000);
-    return jodi ? { ...fv, config: { ...fv.config, teams: true } } : fv;
+    // every seat a different design, so all of them show
+    const from = Math.max(0, COIN_LOOKS.indexOf(q.get('look') as never));
+    const players = fv.players.map((p, i) => ({ ...p, look: { coin: COIN_LOOKS[(from + i) % COIN_LOOKS.length] } }));
+    return jodi ? { ...fv, players, config: { ...fv.config, teams: true } } : { ...fv, players };
   }, [g]);
   const actions = useMemo(
     () =>

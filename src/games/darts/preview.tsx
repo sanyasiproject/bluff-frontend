@@ -1,8 +1,10 @@
-// Dev only (?dartsPreview=1, =finish, =over; &n=2..4, &start=301|501): Darts on a fake room with the real scoring and bots
+// Dev only (?dartsPreview=1, =finish, =over; &n=2..4, &start=301|501, &look=0..3): Darts on a fake room with the real scoring and bots;
+// each seat throws a different flight design (seat i gets design i + look)
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { dartScore, DART_NUMBERS, DART_RINGS, DARTS_PER_TURN, type DartsView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
 import { DartsTable } from './DartsTable';
+import { FLIGHT_LOOKS } from './flights';
 
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
 
@@ -82,7 +84,11 @@ export function DartsPreview() {
   }, [v.last?.seq, v.turnId, v.thrown.length]);
 
   const over = !v.turnId;
-  const view = useMemo(() => fakeView('darts', { start }, n, { kind: 'darts', darts: v }, over, ids.filter((id) => v.places[id] === 1), 30_000), [v]);
+  const view = useMemo(() => {
+    const room = fakeView('darts', { start }, n, { kind: 'darts', darts: v }, over, ids.filter((id) => v.places[id] === 1), 30_000);
+    const shift = Math.abs(Number(q.get('look')) || 0);
+    return { ...room, players: room.players.map((p, i) => ({ ...p, look: { flights: FLIGHT_LOOKS[(i + shift) % FLIGHT_LOOKS.length] } })) };
+  }, [v]);
   const actions = useMemo(
     () =>
       fakeActions((m) => {

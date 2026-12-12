@@ -25,6 +25,7 @@ import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
 import { movesBySeat } from './island';
 import { TapuBoard, TapuGoti, type TapuGone, type TapuTrail } from './TapuBoard';
+import { tapuLooks } from './pawnArt';
 import { TapuRecap, TurnTrack } from './TapuParts';
 import { tapuSfx } from './sounds';
 
@@ -59,6 +60,8 @@ function TapuInner({ view, actions, bubbles, auth, notes = [], tv }: TableProps 
   const seatOf = (id: string | null | undefined) => tv.seats.indexOf(id ?? '');
   const mySeat = seatOf(view.meId);
   const colors = tv.seats.map((id) => colorOf(id));
+  // each seat's pawn look, as its player picked it (everyone sees it)
+  const looks = tapuLooks(view.players, tv.seats);
   const moves = useMemo(() => movesBySeat(tv.tiles, tv.pieces, tv.size), [tv.tiles, tv.pieces, tv.size]);
   const isOut = (id: string) => tv.out.includes(id) || (tv.pieces[seatOf(id)] ?? -1) < 0;
   const movesOf = (id: string) => (isOut(id) ? 0 : (moves[seatOf(id)] ?? 0));
@@ -178,7 +181,7 @@ function TapuInner({ view, actions, bubbles, auth, notes = [], tv }: TableProps 
   const active = view.phase === 'over' ? -1 : seatOf(tv.turnId);
   const placeOf = (id: string) => tv.places[id] ?? (id === tv.winner ? 1 : order.length);
   const overLine = (id: string) => (id === tv.winner ? 'Last one moving' : leftIds.includes(id) ? 'Left the game' : 'Stuck');
-  const gotiIcon = (id: string) => <TapuGoti seat={Math.max(0, seatOf(id))} color={colorOf(id)} className="chip" />;
+  const gotiIcon = (id: string) => <TapuGoti seat={Math.max(0, seatOf(id))} color={colorOf(id)} look={looks[seatOf(id)]} className="chip" />;
 
   return (
     <main className={cx('table lu-table pt-table pr-wide tp-table', myTurn && 'pt-my-turn', myTurn && `tp-${tv.step}`)} style={{ ['--turn-col' as string]: tv.turnId ? colorOf(tv.turnId) : '#fff' } as CSSProperties}>
@@ -190,6 +193,7 @@ function TapuInner({ view, actions, bubbles, auth, notes = [], tv }: TableProps 
             tiles={tv.tiles}
             pieces={tv.pieces}
             colors={colors}
+            looks={looks}
             steps={steps}
             sinkable={sinkable}
             reach={reach}
@@ -262,7 +266,7 @@ function TapuInner({ view, actions, bubbles, auth, notes = [], tv }: TableProps 
         over={
           overReady && (
             <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={overLine} onNext={() => base.setOverSeen(true)}>
-              {!view.stopped && <TapuRecap tv={tv} colors={colors} nameOf={name} />}
+              {!view.stopped && <TapuRecap tv={tv} colors={colors} looks={looks} nameOf={name} />}
             </PartyOver>
           )
         }

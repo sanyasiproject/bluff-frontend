@@ -18,6 +18,7 @@ import { useOverReady, usePartyBase, useSeatOrder } from '../turnkit/base';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
+import { useStoneLooks } from './designs';
 import { GomokuBoard } from './GomokuBoard';
 import { longestOf, runAt } from './lib';
 import { gomokuSfx } from './sounds';
@@ -52,6 +53,12 @@ function GomokuInner({ view, actions, bubbles, auth, notes = [], gv }: TableProp
   const overReady = useOverReady(view);
   const myTurn = playing && gv.turnId === view.meId && !!me;
   const people = [...view.players, ...view.leftPlayers];
+  // each player's own stone design (seen by everyone); the seat colour never changes
+  const lookOf = useStoneLooks(view.players);
+  const chipStone = (id: string) => {
+    const look = lookOf(id);
+    return <i className={cx('gm-chip-stone', look !== 'smooth' && look)} style={{ ['--c' as string]: colorOf(id) } as CSSProperties} />;
+  };
   // point → player id, from the seat numbers on the board
   const stones = useMemo(() => {
     const out: Record<number, string> = {};
@@ -141,12 +148,14 @@ function GomokuInner({ view, actions, bubbles, auth, notes = [], gv }: TableProp
               size={gv.size}
               stones={stones}
               colorOf={colorOf}
+              lookOf={lookOf}
               palette={PARTY_COLORS}
               last={gv.last ? { seq: gv.last.seq, at: gv.last.at } : null}
               win={gv.line}
               live={myTurn && !busy}
               ghost={ghost}
               myColor={colorOf(view.meId)}
+              myLook={lookOf(view.meId)}
               only={only}
               onTap={tap}
             />
@@ -180,7 +189,7 @@ function GomokuInner({ view, actions, bubbles, auth, notes = [], gv }: TableProp
                 label="longest line"
                 turnText="Thinking"
                 chip
-                icon={<i className="gm-chip-stone" style={{ ['--c' as string]: colorOf(id) } as CSSProperties} />}
+                icon={chipStone(id)}
               />
             ),
           };
@@ -199,7 +208,7 @@ function GomokuInner({ view, actions, bubbles, auth, notes = [], gv }: TableProp
         leaveWhat="Your stones stay on the board"
         kickWhat="Their stones stay on the board"
         watchNote="👀 Watching · you'll play next game"
-        myIcon={<i className="gm-chip-stone" style={{ ['--c' as string]: colorOf(view.meId) } as CSSProperties} />}
+        myIcon={chipStone(view.meId)}
         over={overReady && <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={(id) => (gv.draw ? 'draw' : id === winner ? `${Math.max(5, longest(id))} in a row` : `longest line ${longest(id)}`)} onNext={() => base.setOverSeen(true)} />}
       />
     </main>

@@ -19,6 +19,7 @@ import { PartyOver } from '../turnkit/PartyOver';
 import { Rails, RailSeat } from '../turnkit/RailSeat';
 import { utttSfx } from './sounds';
 import { Mark, UtttBoard } from './UtttBoard';
+import { useMarkLooks } from './designs';
 import { useTimeouts } from '../../lib/useTimeouts';
 
 const BOARD_NAMES = ['top-left', 'top', 'top-right', 'left', 'centre', 'right', 'bottom-left', 'bottom', 'bottom-right'];
@@ -49,6 +50,8 @@ function UtttInner({ view, actions, bubbles, auth, notes = [], uv }: TableProps 
   const people = [...view.players, ...view.leftPlayers];
   const markOf = (id: string): UtttMark => (id === uv.o ? 'O' : 'X');
   const markColor = (m: UtttMark) => colorOf(m === 'X' ? uv.x : uv.o);
+  // each side's mark design, seen by everyone
+  const looks = useMarkLooks(view.players, uv.x, uv.o);
   const won = (id: string) => uv.boards.filter((s) => s === markOf(id)).length;
   const freeMove = uv.moves > 0 && uv.active.length > 1;
 
@@ -104,7 +107,7 @@ function UtttInner({ view, actions, bubbles, auth, notes = [], uv }: TableProps 
   const placeOf = (id: string) => (uv.winner ? (id === uv.winner ? 1 : 2) : 1);
   const icon = (id: string) => (
     <span className="ut-chip">
-      <Mark mark={markOf(id)} color={colorOf(id)} />
+      <Mark mark={markOf(id)} color={colorOf(id)} look={looks[markOf(id)]} chip />
     </span>
   );
 
@@ -119,6 +122,7 @@ function UtttInner({ view, actions, bubbles, auth, notes = [], uv }: TableProps 
               boards={uv.boards}
               active={uv.active}
               colorOf={markColor}
+              lookOf={(m) => looks[m]}
               last={uv.last}
               win={uv.line}
               live={myTurn && !busy}

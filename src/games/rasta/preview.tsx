@@ -1,6 +1,6 @@
 // Dev only (?rastaPreview=1|mid|over&n=2|4): Rasta Rok on a fake room, rules from the shared helpers, bots walk their shortest path
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { rastaAtGoal, rastaCanWall, rastaDist, rastaOpen, rastaSideOf, rastaStart, rastaSteps, rastaWallsOf, type RastaMoveInput, type RastaView } from '../../types';
+import { GAME_LOOKS, rastaAtGoal, rastaCanWall, rastaDist, rastaOpen, rastaSideOf, rastaStart, rastaSteps, rastaWallsOf, type RastaMoveInput, type RastaView, type RoomView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeView } from '../turnkit/fakeRoom';
 import { RastaTable } from './RastaTable';
 
@@ -48,6 +48,10 @@ function botMove(v: RastaView): RastaMoveInput {
   return { type: 'step', to: steps[0] };
 }
 
+/** every pawn look on show: seat i wears the next design (n=4 shows all four) */
+const PAWNS = GAME_LOOKS.rasta?.[0].looks.map((l) => l.id) ?? [];
+const dressed = (view: RoomView): RoomView => ({ ...view, players: view.players.map((p, i) => ({ ...p, look: { pawn: PAWNS[(i + 1) % PAWNS.length] } })) });
+
 export function RastaPreview() {
   const q = new URLSearchParams(location.search);
   const mode = q.get('rastaPreview') ?? '1';
@@ -75,7 +79,7 @@ export function RastaPreview() {
     return () => window.clearTimeout(t);
   }, [v.last?.seq, v.turnId]);
 
-  const view = useMemo(() => fakeView('rasta', {}, n, { kind: 'rasta', rasta: v }, !!v.end, v.winner ? [v.winner] : [], 30_000), [v]);
+  const view = useMemo(() => dressed(fakeView('rasta', {}, n, { kind: 'rasta', rasta: v }, !!v.end, v.winner ? [v.winner] : [], 30_000)), [v]);
   const actions = useMemo(
     () =>
       fakeActions((m) => {

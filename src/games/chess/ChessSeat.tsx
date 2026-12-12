@@ -7,6 +7,7 @@ import type { ChatBubble } from '../../useBluff';
 import { clockText } from './clock';
 import type { Color, Role } from './lib';
 import { PieceSvg, type PieceSet } from './pieceArt';
+import type { PieceFinish } from './pieceFinish';
 
 interface Props {
   player: PublicPlayer | undefined;
@@ -19,6 +20,8 @@ interface Props {
   diff?: number | null;
   lead: { roles: Role[]; plus: number };
   set: PieceSet;
+  /** the design of the pieces this side took (the other side's) */
+  takenFinish?: PieceFinish;
   clock: number | null;
   /** whose clock is running */
   active: boolean;
@@ -34,7 +37,7 @@ interface Props {
 
 export const ratingText = (r: { r: number; prov: boolean }) => `${Math.round(r.r)}${r.prov ? '?' : ''}`;
 
-export function ChessSeat({ player, name, color, rating, botLevel, diff, lead, set, clock, active, fast, mine, bubble, checks, onTap, children }: Props) {
+export function ChessSeat({ player, name, color, rating, botLevel, diff, lead, set, takenFinish, clock, active, fast, mine, bubble, checks, onTap, children }: Props) {
   const low = clock !== null && clock < 10_000;
   const style = { '--side': color === 'w' ? '#f4efe3' : '#2a2623' } as CSSProperties;
   const head = (
@@ -54,7 +57,7 @@ export function ChessSeat({ player, name, color, rating, botLevel, diff, lead, s
         <span className="ch-lead" aria-label={lead.plus ? `${lead.plus} points ahead` : undefined}>
           {lead.roles.map((r, i) => (
             <i key={i} className={cx('ch-cap', r)}>
-              <PieceSvg role={r} color={color === 'w' ? 'b' : 'w'} set={set} />
+              <PieceSvg role={r} color={color === 'w' ? 'b' : 'w'} set={set} finish={takenFinish} />
             </i>
           ))}
           {lead.plus > 0 && <small>+{lead.plus}</small>}
