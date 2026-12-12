@@ -1,6 +1,6 @@
-// Dev only (?sprintPreview=1, =over, &n=2..4, &len=short|normal|long, &traffic=heavy, &lag=ms): Sadak Sprint on a fake room with a tiny local server and bots
+// Dev only (?sprintPreview=1, =over, &n=2..4, &mode=powers (default) | normal, &len=short|normal|long, &traffic=heavy, &lag=ms): Sadak Sprint on a fake room with a tiny local server and bots that grab cans and press Power
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { SPRINT_COUNTDOWN_MS, sprintTickAt, type PluggedMove, type SprintLength, type SprintView } from '../../types';
+import { SPRINT_COUNTDOWN_MS, sprintTickAt, type PluggedMove, type SprintLength, type SprintMode, type SprintView } from '../../types';
 import type { Actions } from '../../useBluff';
 import { fakeAuth, FAKE_IDS, fakeView } from '../turnkit/fakeRoom';
 import { drive, finishedRace, input, newRace, viewOf, type SimRace } from './sim';
@@ -15,10 +15,12 @@ export function SprintPreview() {
   const n = Math.min(4, Math.max(2, Number(q.get('n') ?? 4) || 4));
   const len = (['short', 'normal', 'long'].includes(q.get('len') ?? '') ? q.get('len') : 'short') as SprintLength;
   const heavy = q.get('traffic') === 'heavy';
+  // Super powers by default, so the preview shows cans and the Power button
+  const mode: SprintMode = q.get('mode') === 'normal' ? 'normal' : 'powers';
   const lag = Math.max(0, Number(q.get('lag') ?? 60) || 0);
   const ids = FAKE_IDS.slice(0, n);
   const race = useRef<SimRace | null>(null);
-  if (!race.current) race.current = over ? finishedRace(ids, len, heavy, Date.now()) : newRace(ids, len, heavy, Date.now() + SPRINT_COUNTDOWN_MS + 1200, ids.slice(1));
+  if (!race.current) race.current = over ? finishedRace(ids, len, heavy, mode, Date.now()) : newRace(ids, len, heavy, mode, Date.now() + SPRINT_COUNTDOWN_MS + 1200, ids.slice(1));
   const [sv, setSv] = useState<SprintView>(() => viewOf(race.current!, Date.now()));
 
   // the server's clock: bots step 20 times a second, views go out every 200 ms and arrive `lag` later
@@ -40,7 +42,7 @@ export function SprintPreview() {
   }, []);
 
   const view = useMemo(
-    () => fakeView('sprint', { length: len, traffic: heavy ? 'heavy' : 'normal' }, n, { kind: 'sprint', sprint: sv }, sv.phase === 'over', ids.filter((id) => sv.places[id] === 1)),
+    () => fakeView('sprint', { mode, length: len, traffic: heavy ? 'heavy' : 'normal' }, n, { kind: 'sprint', sprint: sv }, sv.phase === 'over', ids.filter((id) => sv.places[id] === 1)),
     [sv],
   );
   const actions = useMemo(

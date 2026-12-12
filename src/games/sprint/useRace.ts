@@ -1,6 +1,6 @@
-// Sadak Sprint's race on this phone: the road and its bends from the seed, my driver and the ghosts fed by each view; frame() moves everything on (and ranks it) for the next paint
+// Sadak Sprint's race on this phone: the straight road from the seed, my driver and the ghosts fed by each view; frame() moves everything on (and ranks it) for the next paint
 import { useMemo, useRef } from 'react';
-import { SPRINT_CRUISE, SPRINT_HZ, SPRINT_LANES, sprintBends, sprintTickAt, sprintTrack, type SprintItem, type SprintView } from '../../types';
+import { SPRINT_GAS, SPRINT_HZ, SPRINT_JUMP_STEPS, SPRINT_LANES, SPRINT_SHIELD_STEPS, sprintTickAt, sprintTrack, type SprintCarView, type SprintHeld, type SprintItem, type SprintView } from '../../types';
 import type { ServerClock } from '../fruit/clock';
 import { Driver, Ghosts, type DriveEvents, type HitKind, type Send } from './drive';
 import { fromView, liveRanks, startOf } from './lib';
@@ -21,7 +21,22 @@ export interface Racer {
   hitKind: HitKind | null;
   finish: number | null;
   ghost: boolean;
+  /** powers on now: the shield's time left (0..1, 0 = none), height in the air (0..1, Jump), free top speed (Turbo) */
+  shield: number;
+  air: number;
+  turbo: boolean;
 }
+
+/** a car's powers `e` steps after its state: the Jump's height follows an arc over its steps, the shield runs down */
+const powersOf = (c: Pick<SprintCarView, 'shield' | 'jump' | 'turbo' | 'spin' | 'finish'>, e: number) => {
+  const k = Math.max(0, e);
+  const left = Math.min(SPRINT_JUMP_STEPS, c.jump - k);
+  return {
+    shield: c.shield > 0 ? Math.max(0.02, Math.min(1, (c.shield - k) / SPRINT_SHIELD_STEPS)) : 0,
+    air: left > 0 ? Math.sin(Math.PI * (1 - left / SPRINT_JUMP_STEPS)) : 0,
+    turbo: c.turbo - k > 0 && c.spin === 0 && c.finish === null,
+  };
+};
 
 export interface Frame {
   /** race steps since the start (fractional), 0 during the countdown */
@@ -32,27 +47,28 @@ export interface Frame {
   /** everyone else */
   cars: Racer[];
   fuel: number;
-  /** everyone's live place 1..n (the badges, the map and the seats all show this) */
+  /** my kept power for the Power button, and Gas held */
+  held: SprintHeld | null;
+  gas: boolean;
+  /** everyone's live place 1..n (the car badges and the standings list both show this) */
   rank: Record<string, number>;
 }
 
 export interface Race {
   items: SprintItem[];
-  /** the road centre's sideways shift at d (lane widths; drawing only) */
-  bend: (d: number) => number;
   driver: Driver;
   frame(dt: number): Frame;
-  /** change my controls now (null keeps one); false when nothing changed or I can't drive */
-  control(lane: number | null, boost: boolean | null): boolean;
+  /** change my controls now (left out: kept; use: press Power); false when nothing changed or I can't drive */
+  control(ch: { lane?: number; boost?: boolean; gas?: boolean; use?: boolean }): boolean;
 }
 
 /** `mine`: I have a car in this race; `order`: the seats, for ties in the live places */
 export function useRace(sv: SprintView, meId: string, mine: boolean, clock: ServerClock, send: Send, ev: DriveEvents, order: string[]): Race {
-  const items = useMemo(() => sprintTrack(sv.seed, sv.length, sv.traffic === 'heavy'), [sv.seed, sv.length, sv.traffic]);
-  const bend = useMemo(() => sprintBends(sv.seed, sv.length), [sv.seed, sv.length]);
-  const key = `${sv.seed}:${sv.length}:${sv.traffic}:${sv.startsAt}`;
+  // Normal races have no cans
+  const items = useMemo(() => sprintTrack(sv.seed, sv.length, sv.traffic === 'heavy', sv.mode === 'powers'), [sv.seed, sv.length, sv.traffic, sv.mode]);
+  const key = `${sv.seed}:${sv.length}:${sv.traffic}:${sv.mode}:${sv.startsAt}`;
   const box = useRef<{ key: string; driver: Driver; ghosts: Ghosts; check: SprintView | null; checkAt: number; seen: number; settled: boolean } | null>(null);
-  if (!box.current || box.current.key !== key) box.current = { key, driver: new Driver(items, sv.length, startOf(sv, meId)), ghosts: new Ghosts(), check: null, checkAt: 0, seen: -1, settled: false };
+  if (!box.current || box.current.key !== key) box.current = { key, driver: new Driver(items, sv.length, startOf(sv, meId), sv.mode), ghosts: new Ghosts(), check: null, checkAt: 0, seen: -1, settled: false };
   const b = box.current;
   const st = useRef({ sv, mine, send, ev, order });
   st.current = { sv, mine, send, ev, order };
@@ -93,17 +109,19 @@ export function useRace(sv: SprintView, meId: string, mine: boolean, clock: Serv
       const p = d.drawn(v.phase === 'over' ? 0 : tf - d.car.tick);
       const w = d.wanted();
       const c = d.car;
+      const live = v.phase !== 'over' && tf > 0;
       me = {
         id: meId,
         d: p.d,
         x: p.x,
         speed: c.speed,
-        boost: v.phase !== 'over' && tf > 0 && w.boost && c.fuel > 0 && c.spin === 0 && c.finish === null,
+        boost: live && w.boost && c.fuel > 0 && c.spin === 0 && c.finish === null && c.turbo === 0,
         spin: c.spin,
         hitAt: d.hit?.at ?? -1e9,
         hitKind: d.hit?.kind ?? null,
         finish: c.finish,
         ghost: false,
+        ...powersOf(c, live ? tf - c.tick : 0),
       };
     }
     const cars: Racer[] = [];
@@ -111,16 +129,18 @@ export function useRace(sv: SprintView, meId: string, mine: boolean, clock: Serv
       if (me && id === meId) continue;
       const g = b.ghosts.pos(id, tf);
       if (!g) continue;
-      cars.push({ id, d: g.d, x: g.x, speed: g.c.speed, boost: g.c.speed > SPRINT_CRUISE + 6, spin: g.c.spin, hitAt: g.hitAt, hitKind: null, finish: g.c.finish, ghost: !!me });
+      const pw = powersOf(g.c, v.phase === 'over' ? 0 : tf - g.c.tick);
+      cars.push({ id, d: g.d, x: g.x, speed: g.c.speed, boost: !pw.turbo && g.c.speed > SPRINT_GAS + 6, spin: g.c.spin, hitAt: g.hitAt, hitKind: null, finish: g.c.finish, ghost: !!me, ...pw });
     }
     b.ghosts.ease(dt);
     const cam = me ? me.d : cars.reduce((m, c) => Math.max(m, c.d), 0);
     const all = me ? [me, ...cars] : cars;
     const rank = liveRanks(seats, (id) => all.find((r) => r.id === id) ?? v.cars[id] ?? null);
-    return { tf, cam, me, cars, fuel: me ? d.car.fuel : 0, rank };
+    const driving = !!me && v.phase !== 'over' && tf > 0 && me.finish === null;
+    return { tf, cam, me, cars, fuel: me ? d.car.fuel : 0, held: me ? d.car.power : null, gas: driving && d.wanted().gas, rank };
   };
 
-  const control = (lane: number | null, boost: boolean | null): boolean => {
+  const control = (ch: { lane?: number; boost?: boolean; gas?: boolean; use?: boolean }): boolean => {
     const { sv: v, mine: on, send: post, ev: events } = st.current;
     const d = b.driver;
     if (!on || !v.cars[meId] || v.phase === 'over' || d.car.finish !== null) return false;
@@ -128,12 +148,15 @@ export function useRace(sv: SprintView, meId: string, mine: boolean, clock: Serv
     d.advance(t, t - d.car.tick > QUIET_GAP ? undefined : events);
     if (d.car.finish !== null) return false;
     const w = d.wanted();
-    const nl = Math.max(0, Math.min(SPRINT_LANES - 1, lane ?? w.lane));
-    const nb = boost ?? w.boost;
-    if (nl === w.lane && nb === w.boost) return false;
-    d.input(t, nl, nb, post);
+    const lane = Math.max(0, Math.min(SPRINT_LANES - 1, ch.lane ?? w.lane));
+    const boost = ch.boost ?? w.boost;
+    const gas = ch.gas ?? w.gas;
+    // Power only does something with a power kept
+    const use = !!ch.use && d.car.power !== null;
+    if (lane === w.lane && boost === w.boost && gas === w.gas && !use) return false;
+    d.input({ tick: t, lane, boost, gas, use }, post);
     return true;
   };
 
-  return { items, bend, driver: b.driver, frame, control };
+  return { items, driver: b.driver, frame, control };
 }

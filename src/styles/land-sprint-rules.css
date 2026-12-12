@@ -1,10 +1,11 @@
-/* ---------- Sadak Sprint rules: four little roads with captions, the short lines, the controls ---------- */
+/* ---------- Sadak Sprint rules: little roads with numbered captions (three in a Normal race, four with Super powers), the short lines, the controls ---------- */
 
 .sr-pics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 10px;
   margin: 4px 0 12px;
+  counter-reset: sr-pic;
 }
 
 .sr-pic {
@@ -32,6 +33,11 @@
   font-size: 13px;
   font-weight: 700;
   line-height: 1.25;
+  counter-increment: sr-pic;
+}
+
+.sr-pic figcaption > span::before {
+  content: counter(sr-pic) ' · ';
 }
 
 .sr-pic figcaption small {
@@ -57,7 +63,9 @@
 
 @media (orientation: landscape) and (max-height: 420px) {
   .sr-pics {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
     gap: 6px;
   }
 

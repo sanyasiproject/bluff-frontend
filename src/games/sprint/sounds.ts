@@ -1,4 +1,5 @@
-// Sadak Sprint sounds made with Web Audio (no files): a soft engine hum, countdown beeps, hits, the oil skid, nitro, cans and the finish
+// Sadak Sprint sounds made with Web Audio (no files): a soft engine hum, countdown beeps, hits, the oil skid, nitro, cans, the Power button's powers, the shield's ping and the finish
+import type { SprintHeld } from '../../types';
 import { audio, noise, tone } from '../fruit/sounds';
 
 let eng: { c: AudioContext; a: OscillatorNode; b: OscillatorNode; gain: GainNode } | null = null;
@@ -28,10 +29,30 @@ export const sprintSfx = {
     noise(c, 0, 0.7, 0.3, 'bandpass', 2600, 900);
     tone(c, 950, 0, 0.6, 'square', 0.025, 620);
   },
-  /** a nitro can: a rising sparkle */
+  /** a can picked up: a rising sparkle */
   can() {
     const c = audio();
     if (c) [880, 1175, 1568].forEach((f, i) => tone(c, f, i * 0.05, 0.18, 'sine', 0.07));
+  },
+  /** the Power button: a shield hum, a jump boing or a turbo roar */
+  use(kind: SprintHeld) {
+    const c = audio();
+    if (!c) return;
+    if (kind === 'shield') {
+      tone(c, 330, 0, 0.4, 'triangle', 0.07, 660);
+      tone(c, 990, 0.05, 0.3, 'sine', 0.03);
+    } else if (kind === 'jump') tone(c, 200, 0, 0.32, 'sine', 0.1, 900);
+    else {
+      noise(c, 0, 0.6, 0.4, 'bandpass', 250, 2800);
+      tone(c, 90, 0, 0.5, 'sawtooth', 0.04, 220);
+    }
+  },
+  /** my shield takes a knock: a glassy ping */
+  block() {
+    const c = audio();
+    if (!c) return;
+    tone(c, 1760, 0, 0.25, 'sine', 0.07, 1320);
+    noise(c, 0, 0.12, 0.25, 'highpass', 3000, 3000);
   },
   /** nitro on: a whoosh */
   nitro() {

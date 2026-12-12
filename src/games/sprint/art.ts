@@ -1,4 +1,5 @@
-// Sadak Sprint canvas drawings, seen from above and facing right: cars, cones, oil, potholes, nitro cans, bushes and flags (no images)
+// Sadak Sprint canvas drawings, seen from above and facing right: cars, cones, oil, potholes, power cans, bushes and flags (no images)
+import type { SprintPower } from '../../types';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -34,7 +35,7 @@ export const alpha = (s: string, a: number): string => {
 
 export interface CarLook {
   ghost?: boolean;
-  /** nitro flame strength 0..1 */
+  /** flame strength: 1 on nitro, a bit more on turbo */
   flame?: number;
   initial?: string;
   /** seconds, for the flicker */
@@ -211,39 +212,70 @@ export function pit(c: Ctx, w: number, h: number) {
   c.stroke();
 }
 
-/** a nitro can with a soft pulsing glow, s tall */
-export function can(c: Ctx, s: number, t: number, glow = true) {
+/** each power can's look: its icon, token colour and glow (r,g,b) */
+const POWER: Record<SprintPower, { icon: string; col: string; glow: string }> = {
+  nitro: { icon: '⛽', col: '#1565c0', glow: '64,196,255' },
+  shield: { icon: '🛡️', col: '#00796b', glow: '100,255,218' },
+  jump: { icon: '🦘', col: '#7b1fa2', glow: '234,128,252' },
+  turbo: { icon: '🚀', col: '#d84315', glow: '255,171,64' },
+};
+const tokens = new Map<string, HTMLCanvasElement>();
+
+/** a power token drawn once per size (3× for sharp screens): a round coin in its colour, white rim, its emoji */
+function token(kind: SprintPower, s: number): HTMLCanvasElement {
+  const k = 3;
+  const pad = 3;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = Math.ceil((s + pad * 2) * k);
+  const c = cv.getContext('2d')!;
+  c.scale(k, k);
+  c.translate(s / 2 + pad, s / 2 + pad);
+  const p = POWER[kind];
+  const r = s / 2;
+  c.fillStyle = 'rgba(0,0,0,.35)';
+  c.beginPath();
+  c.arc(1.5, 2, r, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = '#fff';
+  c.beginPath();
+  c.arc(0, 0, r, 0, Math.PI * 2);
+  c.fill();
+  const g = c.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r);
+  g.addColorStop(0, shade(p.col, 0.35));
+  g.addColorStop(1, p.col);
+  c.fillStyle = g;
+  c.beginPath();
+  c.arc(0, 0, r * 0.84, 0, Math.PI * 2);
+  c.fill();
+  c.font = `${Math.round(r * 1.05)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(p.icon, 0, r * 0.06);
+  return cv;
+}
+
+/** a power can on the road, s across, with a soft pulsing glow in its colour */
+export function power(c: Ctx, kind: SprintPower, s: number, t: number, glow = true) {
   if (glow) {
     const p = 0.75 + 0.25 * Math.sin(t * 6);
-    const g = c.createRadialGradient(0, 0, s * 0.1, 0, 0, s * 1.05);
-    g.addColorStop(0, `rgba(80,220,255,${0.75 * p})`);
-    g.addColorStop(1, 'rgba(80,220,255,0)');
+    const g = c.createRadialGradient(0, 0, s * 0.1, 0, 0, s);
+    g.addColorStop(0, `rgba(${POWER[kind].glow},${0.75 * p})`);
+    g.addColorStop(1, `rgba(${POWER[kind].glow},0)`);
     c.fillStyle = g;
     c.beginPath();
-    c.arc(0, 0, s * 1.05, 0, Math.PI * 2);
+    c.arc(0, 0, s, 0, Math.PI * 2);
     c.fill();
   }
-  const w = s * 0.62;
-  const g2 = c.createLinearGradient(-w / 2, 0, w / 2, 0);
-  g2.addColorStop(0, '#0d47a1');
-  g2.addColorStop(0.45, '#29b6f6');
-  g2.addColorStop(1, '#0a3880');
-  c.fillStyle = g2;
-  rr(c, -w / 2, -s / 2, w, s, w * 0.3);
-  c.fill();
-  c.fillStyle = '#cfd8dc';
-  rr(c, -w * 0.3, -s / 2 - s * 0.08, w * 0.6, s * 0.16, 2);
-  c.fill();
-  c.fillStyle = '#ffeb3b';
-  c.beginPath();
-  c.moveTo(w * 0.08, -s * 0.3);
-  c.lineTo(-w * 0.22, s * 0.04);
-  c.lineTo(0, s * 0.04);
-  c.lineTo(-w * 0.08, s * 0.32);
-  c.lineTo(w * 0.24, -s * 0.06);
-  c.lineTo(w * 0.02, -s * 0.06);
-  c.closePath();
-  c.fill();
+  const px = Math.max(8, Math.round(s));
+  const key = `${kind}:${px}`;
+  let img = tokens.get(key);
+  if (!img) {
+    if (tokens.size > 32) tokens.clear();
+    img = token(kind, px);
+    tokens.set(key, img);
+  }
+  const full = px + 6;
+  c.drawImage(img, -full / 2, -full / 2, full, full);
 }
 
 /** a round roadside bush, r across */

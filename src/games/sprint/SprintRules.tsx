@@ -1,11 +1,29 @@
-// Sadak Sprint rules: four little roads (change lane, nitro, what's on the road, ghosts and the line), then the short lines; lobby Help, Rules page and rules sheet
+// Sadak Sprint rules: little roads (change lane, super powers in that race type, what's on the road, ghosts and the line), then the short lines; lobby Help, Rules page and rules sheet
 import '../../styles/land-sprint-rules.css';
 import type { ReactNode } from 'react';
-import { gameOpt, PARTY_COLORS, SPRINT_GRACE_MS, type GameConfig } from '../../types';
+import { gameOpt, PARTY_COLORS, SPRINT_GRACE_MS, type GameConfig, type SprintPower } from '../../types';
 
-/** the short rules; race length and road follow the lobby options */
+/** the race type from the lobby options (null: not a Sadak Sprint room, explain both) */
+const modeOf = (config?: GameConfig): string | null => (config?.game === 'sprint' ? gameOpt<string>(config, 'mode') : null);
+
+/** what each race type adds */
+const MODE_LINES: Record<string, string[]> = {
+  normal: ['Normal race: no cans and no Nitro. Just dodge and drive.'],
+  powers: [
+    'Super powers race: drive over cans to pick them up.',
+    '⛽ Nitro fills your tank at once: hold 💨 Nitro for the top speed while the fuel lasts (you start with a little).',
+    '🛡️ Shield, 🦘 Jump and 🚀 Turbo wait on the Power button (one at a time, the newest one stays). Tap Power to use it.',
+    '🛡️ Shield: for 4 seconds the next cone, oil or pothole does nothing.',
+    '🦘 Jump: your car flies over everything for a second.',
+    '🚀 Turbo: top speed for 2 seconds, no fuel needed.',
+  ],
+  both: ['Two race types: Normal (no cans, no Nitro, just dodge) and Super powers (cans give Nitro, and Shield, Jump or Turbo for the Power button).'],
+};
+
+/** the short rules; race type, length and road follow the lobby options */
 export function sprintRuleLines(config?: GameConfig): string[] {
   const mine = config?.game === 'sprint';
+  const mode = modeOf(config);
   const length = mine ? gameOpt<string>(config, 'length') : null;
   const traffic = mine ? gameOpt<string>(config, 'traffic') : null;
   const race =
@@ -21,19 +39,20 @@ export function sprintRuleLines(config?: GameConfig): string[] {
     race,
     "The other players are see-through ghosts: you can't bump into them, and they can't bump you.",
     'Three lanes: tap the top or bottom half of the road (or swipe up or down) to move one lane. A lane change takes a moment, so move early.',
-    'The road bends; your car follows it by itself, you only change lane.',
-    'Hold 💨 Nitro for a burst of speed. It burns fuel: you start with a little, and glowing nitro cans fill it up.',
+    'Your car drives by itself; hold Gas to go faster. Nothing works for a moment after oil spins you.',
+    ...MODE_LINES[mode ?? 'both'] ?? MODE_LINES.both,
     'Cones slow you down, potholes slow you even more, and oil spins you: no steering for a second.',
     ...(traffic === 'heavy' ? ['Busy road: more cones, oil and potholes.'] : traffic === null ? ['On a Busy road there are more cones, oil and potholes.'] : []),
-    'Every car shows its place in the race (1, 2, 3, 4). The map on top shows where everyone is, and the seats on the left are in race order.',
+    'Every car shows its place in the race (1, 2, 3, 4). The line on top is the whole race with a dot for each car (yours is gold), and the small list in the corner shows everyone in race order.',
     `First across the line wins. Once the first car is home, everyone else has ${Math.round(SPRINT_GRACE_MS / 1000)} seconds; then the rest are placed by how far they got.`,
   ];
 }
 
 const CONTROLS = [
-  'Phone: tap the top or bottom half of the road, or swipe up or down, to change lane. Hold the 💨 Nitro button (bottom right) to boost.',
-  'Keyboard: ↑ / ↓ or W / S to change lane, hold Space to boost.',
+  'Phone: tap the top or bottom half of the road, or swipe up or down, to change lane. Hold Gas (bottom right) to go faster.',
+  'Keyboard: ↑ / ↓ or W / S to change lane, hold → or D for Gas.',
 ];
+const POWER_CONTROLS = ['Super powers: hold 💨 Nitro (or Space) for top speed; tap Power (or E / Enter) to use the power you picked up.'];
 
 const [RED, BLUE, GREEN, GOLD] = PARTY_COLORS;
 /** lane centres on the little roads */
@@ -76,12 +95,16 @@ const Cone = ({ x, y }: { x: number; y: number }) => (
   </g>
 );
 
-const Can = ({ x, y }: { x: number; y: number }) => (
+/** a power can: a token in its colour with its emoji */
+const CAN: Record<SprintPower, [string, string]> = { nitro: ['#1565c0', '⛽'], shield: ['#00796b', '🛡️'], jump: ['#7b1fa2', '🦘'], turbo: ['#d84315', '🚀'] };
+const Can = ({ x, y, kind }: { x: number; y: number; kind: SprintPower }) => (
   <g transform={`translate(${x} ${y})`}>
-    <circle r="10" fill="#40c4ff" opacity="0.25" />
-    <circle r="7" fill="#40c4ff" opacity="0.35" />
-    <rect x="-3.6" y="-6" width="7.2" height="12" rx="2" fill="#0288d1" stroke="#e1f5fe" strokeWidth="0.8" />
-    <path d="M1 -3.6L-1.8 0.6H0.3L-0.9 4.2L2.1 -0.6H0Z" fill="#fff59d" />
+    <circle r="9.5" fill={CAN[kind][0]} opacity="0.3" />
+    <circle r="7" fill="#fff" />
+    <circle r="5.9" fill={CAN[kind][0]} />
+    <text y="0.4" fontSize="6.5" textAnchor="middle" dominantBaseline="central">
+      {CAN[kind][1]}
+    </text>
   </g>
 );
 
@@ -92,63 +115,69 @@ const Flame = ({ x, y }: { x: number; y: number }) => (
   </g>
 );
 
+/** one little road with its caption; numbered in the order shown (CSS counter) */
 function Pic({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
   return (
     <figure className="sr-pic">
       <Road>{children}</Road>
       <figcaption>
-        {title}
+        <span>{title}</span>
         <small>{sub}</small>
       </figcaption>
     </figure>
   );
 }
 
-/** the rules as four little roads */
-export function SprintRulePics() {
-  return (
-    <div className="sr-pics">
-      <Pic title="1 · Change lane" sub="Tap the top or bottom half">
-        <rect x="0" y="3" width="140" height="30" fill="#fff" opacity="0.08" />
-        <circle cx="118" cy="15" r="7" fill="none" stroke="#fff" strokeOpacity="0.8" strokeWidth="1.4" />
-        <circle cx="118" cy="15" r="2.6" fill="#fff" />
-        <Cone x={104} y={L[1]} />
-        <path d="M50 30Q66 30 74 18" fill="none" stroke="#fff" strokeWidth="1.8" strokeDasharray="3 3" strokeLinecap="round" />
-        <path d="M70 15L78 13L76 21Z" fill="#fff" />
-        <MiniCar x={36} y={L[1]} color={BLUE} />
+/** the rules as little roads; Super powers gets its own (both when the race type isn't known) */
+export function SprintRulePics({ mode }: { mode: string | null }) {
+  const pics = [
+    <Pic key="lane" title="Change lane" sub="Tap the top or bottom half">
+      <rect x="0" y="3" width="140" height="30" fill="#fff" opacity="0.08" />
+      <circle cx="118" cy="15" r="7" fill="none" stroke="#fff" strokeOpacity="0.8" strokeWidth="1.4" />
+      <circle cx="118" cy="15" r="2.6" fill="#fff" />
+      <Cone x={104} y={L[1]} />
+      <path d="M50 30Q66 30 74 18" fill="none" stroke="#fff" strokeWidth="1.8" strokeDasharray="3 3" strokeLinecap="round" />
+      <path d="M70 15L78 13L76 21Z" fill="#fff" />
+      <MiniCar x={36} y={L[1]} color={BLUE} />
+    </Pic>,
+    mode !== 'normal' && (
+      <Pic key="powers" title="Super powers" sub="Pick up a can, tap Power to use it">
+        <path d="M4 28H20M8 38H22" stroke="#ffab40" strokeOpacity="0.8" strokeWidth="1.4" strokeLinecap="round" />
+        <Flame x={30} y={L[1]} />
+        <MiniCar x={42} y={L[1]} color={GOLD} />
+        <ellipse cx="42" cy={L[1]} rx="16" ry="10" fill="#64ffda" fillOpacity="0.15" stroke="#a7ffeb" strokeWidth="1.2" />
+        <Can x={76} y={L[0]} kind="shield" />
+        <Can x={92} y={L[2]} kind="jump" />
+        <Can x={110} y={L[1]} kind="turbo" />
+        <Can x={128} y={L[0]} kind="nitro" />
       </Pic>
-      <Pic title="2 · Grab nitro" sub="Cans fill your 💨 fuel">
-        <path d="M4 28H24M8 38H26M2 33H18" stroke="#fff" strokeOpacity="0.7" strokeWidth="1.4" strokeLinecap="round" />
-        <Flame x={36} y={L[1]} />
-        <MiniCar x={48} y={L[1]} color={GOLD} />
-        <Can x={104} y={L[1]} />
-        <Can x={122} y={L[2]} />
-      </Pic>
-      <Pic title="3 · Mind the road" sub="Cones and potholes slow you, oil spins you">
-        <Cone x={24} y={L[0]} />
-        <ellipse cx="52" cy={L[2]} rx="9" ry="6" fill="#6d7280" />
-        <ellipse cx="52" cy={L[2]} rx="7" ry="4.4" fill="#111318" />
-        <path d="M84 29Q88 24 98 26Q108 24 112 31Q114 38 104 40Q94 42 88 39Q81 36 84 29Z" fill="#0b0b10" />
-        <path d="M90 30Q96 28 102 30" stroke="#b388ff" strokeWidth="1.2" fill="none" opacity="0.8" />
-        <MiniCar x={98} y={L[1]} color={RED} turn={35} />
-        <path d="M84 20A16 16 0 0 1 112 20M112 46A16 16 0 0 1 84 46" fill="none" stroke="#fff" strokeOpacity="0.75" strokeWidth="1.3" strokeLinecap="round" />
-      </Pic>
-      <Pic title="4 · Ghosts and the line" sub="Ghosts can't hit you; first across wins">
-        {Array.from({ length: 22 }, (_, i) => (
-          <rect key={i} x={116 + (i % 2) * 6} y={Math.floor(i / 2) * 6} width="6" height="6" fill={(i + Math.floor(i / 2)) % 2 ? '#111' : '#fff'} />
-        ))}
-        <MiniCar x={72} y={L[1]} color={BLUE} />
-        <MiniCar x={84} y={L[1]} color={GREEN} ghost />
-        <MiniCar x={40} y={L[2]} color={GOLD} />
-      </Pic>
-    </div>
-  );
+    ),
+    <Pic key="road" title="Mind the road" sub="Cones and potholes slow you, oil spins you">
+      <Cone x={24} y={L[0]} />
+      <ellipse cx="52" cy={L[2]} rx="9" ry="6" fill="#6d7280" />
+      <ellipse cx="52" cy={L[2]} rx="7" ry="4.4" fill="#111318" />
+      <path d="M84 29Q88 24 98 26Q108 24 112 31Q114 38 104 40Q94 42 88 39Q81 36 84 29Z" fill="#0b0b10" />
+      <path d="M90 30Q96 28 102 30" stroke="#b388ff" strokeWidth="1.2" fill="none" opacity="0.8" />
+      <MiniCar x={98} y={L[1]} color={RED} turn={35} />
+      <path d="M84 20A16 16 0 0 1 112 20M112 46A16 16 0 0 1 84 46" fill="none" stroke="#fff" strokeOpacity="0.75" strokeWidth="1.3" strokeLinecap="round" />
+    </Pic>,
+    <Pic key="line" title="Ghosts and the line" sub="Ghosts can't hit you; first across wins">
+      {Array.from({ length: 22 }, (_, i) => (
+        <rect key={i} x={116 + (i % 2) * 6} y={Math.floor(i / 2) * 6} width="6" height="6" fill={(i + Math.floor(i / 2)) % 2 ? '#111' : '#fff'} />
+      ))}
+      <MiniCar x={72} y={L[1]} color={BLUE} />
+      <MiniCar x={84} y={L[1]} color={GREEN} ghost />
+      <MiniCar x={40} y={L[2]} color={GOLD} />
+    </Pic>,
+  ].filter(Boolean);
+  return <div className="sr-pics">{pics}</div>;
 }
 
 export function SprintRules({ config }: { config?: GameConfig }) {
+  const mode = modeOf(config);
   return (
     <div className="sr-rules">
-      <SprintRulePics />
+      <SprintRulePics mode={mode} />
       <ul>
         {sprintRuleLines(config).map((l) => (
           <li key={l}>{l}</li>
@@ -156,7 +185,7 @@ export function SprintRules({ config }: { config?: GameConfig }) {
       </ul>
       <section className="sr-sec">
         <h4>Controls</h4>
-        {CONTROLS.map((l) => (
+        {[...CONTROLS, ...(mode === 'normal' ? [] : POWER_CONTROLS)].map((l) => (
           <p key={l}>{l}</p>
         ))}
       </section>

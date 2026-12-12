@@ -6,7 +6,7 @@ import type { Frame } from './useRace';
 interface Props {
   frame: (dt: number) => Frame;
   look: Look;
-  /** after each paint: the gauge, the race map and the seats follow */
+  /** after each paint: km/h, the gauge, the pop and the standings follow */
   onFrame?: (f: Frame, g: Geo) => void;
 }
 
@@ -23,7 +23,7 @@ export function Road({ frame, look, onFrame }: Props) {
     let last = performance.now();
     let geo = geoOf(1, 1);
     let dpr = 1;
-    // the camera and the cars' nudges, kept between frames
+    // the cars' nudges, kept between frames
     const mem = paintMem();
     // layout size (not the bounding box: the shell may turn the page)
     const fit = () => {
