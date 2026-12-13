@@ -6278,8 +6278,21 @@ body::after {
   right: -8px;
 }
 
-.dm-pill {
+/* the corner's one Friends pill: 👥 friends online with the green dot, a red 💬 badge for unread messages */
+.friends-pill {
   position: relative;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.friends-pill .fp-dm {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.35;
 }
 
 .dm-thread {

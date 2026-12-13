@@ -103,3 +103,10 @@ export function lastSeenFriend(list: FriendView[]): FriendView | null {
     .filter((f) => !f.online && f.lastSeen)
     .reduce<FriendView | null>((best, f) => (!best || f.lastSeen! > best.lastSeen! ? f : best), null);
 }
+
+/** dev previews only: a friends list for a fake login, as if the server had sent it */
+export function devSeedFriends(authToken: string, list: FriendView[]): void {
+  token = authToken;
+  friends = list;
+  emit();
+}

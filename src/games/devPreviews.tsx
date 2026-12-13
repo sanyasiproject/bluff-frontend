@@ -1,8 +1,10 @@
-// Dev only (?homePreview, ?lobbyPreview=ludo, &host=0 a player who isn't the host, &watch=1 a watcher): Home and the lobby on fake data, no server
+// Dev only (?homePreview=guest|busy, ?lobbyPreview=ludo (&busy=1 signed in with unread messages), &host=0 a player who isn't the host, &watch=1 a watcher): Home and the lobby on fake data, no server
 import { useMemo, useState } from 'react';
 import { Home } from '../components/Home';
 import { Lobby } from '../components/Lobby';
-import type { GameConfig, GameKind, PublicPlayer, PublicUser, RoomView } from '../types';
+import { devSeedUnread } from '../lib/dm';
+import { devSeedFriends } from '../lib/onlineFriends';
+import type { FriendView, GameConfig, GameKind, PublicPlayer, PublicUser, RoomView } from '../types';
 import type { Auth } from '../useAuth';
 import type { Actions } from '../useBluff';
 
@@ -22,11 +24,24 @@ const fakeUser = (): PublicUser =>
 const player = (id: string, name: string, bot: boolean): PublicPlayer =>
   ({ id, name, avatar: null, back: 'classic', table: 'classic', cardCount: 0, handValue: null, connected: true, place: null, registered: false, coins: null, username: null, level: 3, bot, ready: true, saza: null }) as PublicPlayer;
 
-// ?homePreview=guest: the dock a guest sees (🔒 items); anything else: signed in
+/** the top bar's worst case: a signed-in player with 12.5K coins, 3 friends online, unread messages (friends' and support) and 2 friend requests */
+function busyAuth(): Auth {
+  const friend = (id: string, online: boolean) => ({ id, username: id, displayName: id, avatar: null, level: 4, online, lastSeen: null }) as unknown as FriendView;
+  devSeedFriends('dev', [friend('asha', true), friend('ravi', true), friend('priya', true), friend('dev', false)]);
+  devSeedUnread('dev', { total: 3, byFriend: { asha: 2 }, bySupport: { admin1: 1 } });
+  return fakeAuth({ user: { ...fakeUser(), coins: 12_500 }, token: 'dev', accountsOn: true, friendRequests: 2 });
+}
+
+// ?homePreview=guest: the dock a guest sees (🔒 items); =busy: the top bar's worst case (12.5K coins, 3 friends online, unread
+// messages from friends and support, 2 friend requests); anything else: signed in
 export function HomePreview() {
   const actions = useMemo(() => new Proxy({} as Actions, { get: () => noop }), []);
-  const guest = new URLSearchParams(location.search).get('homePreview') === 'guest';
-  const auth = useMemo(() => (guest ? fakeAuth({ accountsOn: true }) : fakeAuth({ user: fakeUser(), accountsOn: true })), [guest]);
+  const mode = new URLSearchParams(location.search).get('homePreview');
+  const guest = mode === 'guest';
+  const auth = useMemo(() => {
+    if (guest) return fakeAuth({ accountsOn: true });
+    return mode === 'busy' ? busyAuth() : fakeAuth({ user: fakeUser(), accountsOn: true });
+  }, [guest, mode]);
   return <Home status="online" connectionId="dev" actions={actions} auth={auth} onOpenAdmin={() => undefined} pendingWatch={null} onCups={() => console.info('open cups')} />;
 }
 
@@ -48,5 +63,7 @@ export function LobbyPreview() {
     () => new Proxy({} as Actions, { get: (_t, k) => (k === 'setConfig' ? async (c: GameConfig) => (setConfig(c), null) : k === 'toast' ? console.info : noop) }),
     [],
   );
-  return <Lobby view={view} actions={actions} auth={fakeAuth()} />;
+  // &busy=1: signed in with the busy corner (unread messages, friend requests) to check the room's top bar
+  const auth = useMemo(() => (q.get('busy') === '1' ? busyAuth() : fakeAuth()), []);
+  return <Lobby view={view} actions={actions} auth={auth} />;
 }

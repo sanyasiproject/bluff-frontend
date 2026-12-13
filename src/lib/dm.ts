@@ -61,3 +61,9 @@ export function useDmUnread(authToken: string | null): DmUnreadResponse {
   }, [authToken]);
   return u;
 }
+
+/** dev previews only: counts for a fake login, as if the server had sent them */
+export function devSeedUnread(authToken: string, u: DmUnreadResponse): void {
+  token = authToken;
+  set(u);
+}

@@ -178,14 +178,16 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
       <header className="home-top">
         <div className="nt-brand" aria-label={APP_FULL_NAME}>
           <BaithakLogo size={40} className="nt-brand-logo" />
-          <BaithakWordmark size={26} className="nt-brand-word" showVariant />
+          {/* the WIDE tag steps aside first on narrow screens, then the wordmark (styles/land-night-home.css) */}
+          <BaithakWordmark size={26} className="nt-brand-word tagged" showVariant />
+          <BaithakWordmark size={26} className="nt-brand-word bare" />
         </div>
         {banner ? <OpsBanner banner={banner} /> : <HomeNotice auth={auth} />}
         <BannerSpotlight banner={banner} />
         <div className="home-corner">
           <LangToggle />
-          {/* the green count beside my profile: how many friends are online */}
-          <AccountCorner auth={auth} onOpenAdmin={onOpenAdmin} onJoin={joinFriend} showLevel />
+          {/* the Friends pill (friends online, unread messages) beside my coins and avatar */}
+          <AccountCorner auth={auth} onOpenAdmin={onOpenAdmin} onJoin={joinFriend} />
         </div>
       </header>
 

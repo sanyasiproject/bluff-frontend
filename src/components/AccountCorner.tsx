@@ -1,8 +1,6 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { Icon } from '../art/icons';
-import { levelInfo } from '../lib/progress';
 import { compactCoins } from '../lib/coins';
-import { levelOf } from '../types';
 import type { Auth } from '../useAuth';
 import type { InviteAck } from '../useBluff';
 import { useOnlineFriends } from '../lib/onlineFriends';
@@ -22,14 +20,12 @@ interface Props {
   roomCode?: string;
   onInvite?: (userId: string) => Promise<InviteAck | null>;
   onJoin?: (userId: string, watch: boolean) => Promise<boolean>;
-  /** the green online-friends count; off where the screen has its own Friends button (lobby) */
+  /** the friends-online count in the Friends pill; off where the screen has its own Friends button (lobby: the pill then shows only unread messages) */
   showOnline?: boolean;
-  /** Home: a level pill with progress beside the coins */
-  showLevel?: boolean;
 }
 
-/** top-right corner: coins + avatar that opens the profile page, or a Log in button for guests */
-export function AccountCorner({ auth, onOpenAdmin, roomCode, onInvite, onJoin, showOnline = true, showLevel = false }: Props) {
+/** top-right corner: the Friends pill (friends online, unread messages), then coins + avatar that opens the profile page; a Log in button for guests */
+export function AccountCorner({ auth, onOpenAdmin, roomCode, onInvite, onJoin, showOnline = true }: Props) {
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [loginHint, setLoginHint] = useState(false);
   useEffect(() => {
@@ -43,31 +39,35 @@ export function AccountCorner({ auth, onOpenAdmin, roomCode, onInvite, onJoin, s
   if (!auth.accountsOn || auth.checking) return null;
 
   const user = auth.user;
-  const onlineCount = friends ? friends.filter((f) => f.online).length : 0;
+  const onlineCount = showOnline && friends ? friends.filter((f) => f.online).length : 0;
+  // unread private messages: friends' and support chats (lib/dm counts both)
+  const dms = unread.total;
+  const friendsLabel = [onlineCount > 0 && `${onlineCount} friends online`, dms > 0 && `${dms} unread messages`].filter(Boolean).join(', ');
   return (
     <>
-      {/* how many friends are online; one tap opens Friends */}
-      {user && showOnline && onlineCount > 0 && (
-        <button className="online-pill" aria-label={`${onlineCount} friends online`} onClick={() => setSheet('friends')}>
-          <i className="live-dot on" aria-hidden />
-          {onlineCount}
-        </button>
-      )}
-      {/* unread private messages; one tap opens Friends, where each friend's 💬 shows theirs */}
-      {user && unread.total > 0 && (
-        <button className="online-pill dm-pill" aria-label={`${unread.total} unread messages`} onClick={() => setSheet('friends')}>
-          💬 {unread.total}
+      {/* one Friends pill: 👥 friends online (green dot) and a red 💬 badge for unread messages; one tap opens Friends */}
+      {user && (onlineCount > 0 || dms > 0) && (
+        <button type="button" className="online-pill friends-pill" aria-label={friendsLabel} onClick={() => setSheet('friends')}>
+          {onlineCount > 0 && (
+            <>
+              <i className="live-dot on" aria-hidden />
+              <span aria-hidden>{`👥 ${onlineCount}`}</span>
+            </>
+          )}
+          {dms > 0 && (
+            <b className="fp-dm" aria-hidden>
+              {`💬 ${dms > 99 ? '99+' : dms}`}
+            </b>
+          )}
         </button>
       )}
       {user ? (
         <button className="account-btn" aria-label="My profile" onClick={() => setSheet('profile')}>
-          {showLevel && <LevelPill user={user} />}
           <span className="coin-mini">
             <Icon name="coins" size={18} /> {compactCoins(user.coins)}
           </span>
-          <Avatar name={user.displayName} avatar={user.avatar} size="sm">
-            <span className="seat-lv">{levelOf(user.stats)}</span>
-          </Avatar>
+          {/* no level up here (it lives in Profile and on seats): coins, avatar and the friend-request dot only */}
+          <Avatar name={user.displayName} avatar={user.avatar} size="sm" />
           {auth.friendRequests > 0 && (
             <span className="req-dot" aria-label={`${auth.friendRequests} friend requests`}>
               {auth.friendRequests}
@@ -97,17 +97,5 @@ export function AccountCorner({ auth, onOpenAdmin, roomCode, onInvite, onJoin, s
         <ProfilePage auth={auth} onClose={close} onOpenAdmin={onOpenAdmin} roomCode={roomCode} onInvite={onInvite} onJoin={onJoin} />
       )}
     </>
-  );
-}
-
-/** level number with a thin progress bar to the next level */
-function LevelPill({ user }: { user: NonNullable<Auth['user']> }) {
-  const info = levelInfo(user.stats);
-  return (
-    <span className="nt-lv-pill" aria-label={`Level ${info.level}`}>
-      <Icon name="xp" size={18} />
-      <b>Lv {info.level}</b>
-      <i className="nt-bar" style={{ '--nt-pct': Math.round(info.progress * 100) } as CSSProperties} />
-    </span>
   );
 }

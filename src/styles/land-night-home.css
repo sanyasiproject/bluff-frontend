@@ -13,9 +13,9 @@
   content: none;
 }
 
-/* ---------- top bar: brand left, account right ---------- */
+/* ---------- top bar: brand left, account right; the corner always keeps its width, the brand gives way (WIDE tag first, then the wordmark, then it's clipped) ---------- */
 .screen.home.nt-home > .home-top {
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto;
   grid-template-areas: 'brand notice corner';
 }
 
@@ -25,7 +25,17 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
+  overflow: hidden;
   animation: nt-pop 0.6s var(--nt-bounce) backwards;
+}
+
+.nt-home .home-corner {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.nt-brand-word.bare {
+  display: none;
 }
 
 .nt-brand-logo {
@@ -94,31 +104,6 @@
   gap: 4px;
   color: var(--nt-gold-hi);
   font-weight: 900;
-}
-
-.nt-lv-pill {
-  display: inline-grid;
-  grid-template-columns: auto auto;
-  align-items: center;
-  column-gap: 4px;
-  row-gap: 2px;
-  color: var(--nt-text);
-  font-size: 12px;
-  line-height: 1;
-}
-
-.nt-lv-pill > svg {
-  grid-row: span 2;
-}
-
-.nt-lv-pill > b {
-  font-weight: 900;
-}
-
-.nt-lv-pill > .nt-bar {
-  display: block;
-  width: 40px;
-  height: 5px;
 }
 
 .nt-home .login-pill.btn {
@@ -537,6 +522,21 @@
     width: calc(clamp(20px, calc(var(--u) * 3.6), 34px) * 558 / 72);
   }
 
+  .nt-brand-word.bare {
+    width: calc(clamp(20px, calc(var(--u) * 3.6), 34px) * 420 / 72);
+  }
+
+  /* narrow phones: the wordmark without its WIDE tag */
+  @media (max-width: 760px) {
+    .nt-brand-word.tagged {
+      display: none;
+    }
+
+    .nt-brand-word.bare {
+      display: block;
+    }
+  }
+
   /* a notice in the bar: the wordmark steps aside on phones */
   @media (max-width: 1000px) {
     .nt-home > .home-top:has(> .home-notice) .nt-brand-word {
@@ -735,16 +735,6 @@
       padding: 8px 8px 0;
     }
 
-    .nt-lv-pill > .nt-bar {
-      width: 32px;
-    }
-  }
-}
-
-/* small phones: the level pill steps aside (the avatar keeps its level badge) */
-@media (orientation: landscape) and (max-width: 760px) {
-  .nt-home .nt-lv-pill {
-    display: none;
   }
 }
 
