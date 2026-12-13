@@ -21,11 +21,12 @@ function oneDart(v: number): string | null {
   return null;
 }
 
-/** a short hint when a finish is in sight (170 or less): the dart to aim for now, and what it leaves */
-export function checkoutHint(left: number): string | null {
-  if (left <= 0 || left > 170) return null;
+/** a short hint when a finish is in sight (170 or less): the dart to aim for now, and what it leaves (only with another dart still in hand this turn) */
+export function checkoutHint(left: number, darts = 3): string | null {
+  if (left <= 0 || left > 170 || darts < 1) return null;
   const now = oneDart(left);
   if (now) return `Finish on ${now}`;
+  if (darts < 2) return null;
   // the biggest treble (then double, then single) that leaves a one-dart finish
   for (const [m, tag] of [[3, 'T'], [2, 'D'], [1, '']] as const) {
     for (let n = 20; n >= 1; n--) {

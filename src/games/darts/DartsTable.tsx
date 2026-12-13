@@ -1,4 +1,5 @@
-// The Darts table: a big dartboard in a lit cabinet, two-tap sweep aim (up-down line, then left-right line), darts that arc in and thud, chalk slates of points left
+// The Darts table: a big dartboard in a lit cabinet, two-tap sweep aim (up-down line, then left-right line), darts that arc in and thud, chalk slates of points left;
+// 1–3 darts a turn (host), whole rounds so everyone gets the same turns, and a bull-off when players hit zero in the same round
 import '../../styles/land-ludo.css';
 import '../../styles/land-ludo-hud.css';
 import '../../styles/land-ludo-over.css';
@@ -13,6 +14,7 @@ import { confetti, confettiAt } from '../../lib/motion';
 import { sfx } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
 import { DARTS_PER_TURN, type DartsView } from '../../types';
+import { BullOffMarks, BullOffPanel, closestOf, distText, useBullOff } from './BullOff';
 import type { TableProps } from '../registry';
 import { useOverReady, useSeatOrder, usePartyBase } from '../turnkit/base';
 import { PartyChrome } from '../turnkit/PartyChrome';
@@ -63,8 +65,14 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
   const overReady = useOverReady(view);
   const people = [...view.players, ...view.leftPlayers];
   const last = dv.last;
-  // the turn is done but the darts stay up a moment before the next player
-  const turnOver = !!dv.turnId && dv.thrown.length > 0 && (dv.thrown.length >= DARTS_PER_TURN || !!last?.bust || dv.left[dv.turnId] === 0);
+  // older views (an offline engine not yet updated) have none of these: three darts a turn, no rounds, no bull-off
+  const perTurn = dv.perTurn ?? DARTS_PER_TURN;
+  const round = dv.round ?? 0;
+  const waiting = dv.waiting ?? [];
+  // the bull-off on show (one that just ended stays a moment, so everyone sees who was closest)
+  const { bo, holding } = useBullOff(dv);
+  // the turn is done but the darts stay up a moment before the next player (in a bull-off: the thrower's one dart)
+  const turnOver = !!dv.turnId && (bo ? holding || bo.thrown.some((d) => d.playerId === dv.turnId) : dv.thrown.length > 0 && (dv.thrown.length >= perTurn || !!last?.bust || dv.left[dv.turnId] === 0));
   const myTurn = playing && dv.turnId === view.meId && !!me;
   const canThrow = myTurn && !turnOver && !busy;
 
@@ -76,6 +84,19 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
     dartsSfx.whoosh();
     const timers: number[] = [];
     const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    // a bull-off dart: its distance from the centre, nothing else changes
+    if (last.dist !== undefined) {
+      later(FLIGHT_MS, () => {
+        dartsSfx.thud();
+        setThud({ key: last.seq, x: last.x, y: last.y });
+        // its distance tag says the rest; only a bull gets a shout
+        if (last.ring === 'bull') {
+          dartsSfx.good();
+          setPop({ key: last.seq, text: 'BULL!', x: last.x, y: last.y, tone: 'bull' });
+        }
+      });
+      return () => timers.forEach((t) => window.clearTimeout(t));
+    }
     later(FLIGHT_MS, () => {
       if (last.ring === 'miss') dartsSfx.miss();
       else dartsSfx.thud();
@@ -103,11 +124,17 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
         dartsSfx.checkout();
         navigator.vibrate?.([30, 30, 90]);
         const place = dv.places[last.playerId];
-        show({ text: 'Checkout! 🏁', sub: `${who} ${who === 'You' ? 'finish' : 'finishes'} ${PLACES[(place ?? 1) - 1] ?? ''}`, tone: 'gold' }, 0, 2000);
+        // placed at once, or waiting while the others finish the round (a bull-off if someone else hits zero too)
+        const sub = place
+          ? `${who} ${who === 'You' ? 'finish' : 'finishes'} ${PLACES[place - 1] ?? ''}`
+          : dv.bullOff?.ids.includes(last.playerId)
+            ? `${who} hit zero · bull-off next`
+            : `${who} hit zero · the others finish the round`;
+        show({ text: 'Checkout! 🏁', sub, tone: 'gold' }, 0, 2000);
         const el = boardRef.current;
         [0, 250, 550].forEach((ms) => later(ms, () => confettiAt(el, { count: 40, spread: 1.2 })));
       });
-    } else if (last.dart === DARTS_PER_TURN && dv.thrown.length === DARTS_PER_TURN && turnSum === 180) {
+    } else if (perTurn === 3 && last.dart === 3 && dv.thrown.length === 3 && turnSum === 180) {
       later(FLIGHT_MS + 300, () => {
         dartsSfx.oneEighty();
         navigator.vibrate?.([40, 30, 40, 30, 120]);
@@ -123,6 +150,21 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
     if (myTurn && !turnOver) sfx.turn();
   }, [myTurn && !turnOver]);
 
+  // a bull-off starts (or an exact tie throws again): a banner with the tied players, after the checkout's
+  const boKey = dv.bullOff ? `${dv.bullOff.place}:${dv.bullOff.round}` : '';
+  useEffect(() => {
+    const b = dv.bullOff;
+    if (!b) return;
+    const names = b.ids.map((id) => name(id)).join(' · ');
+    show(b.round > 1 ? { text: 'Throw again!', sub: `Exact tie · ${names}`, tone: 'gold' } : { text: '🎯 Bull-off!', sub: `Closest to the centre wins · ${names}`, tone: 'gold' }, 2400, 2600);
+  }, [boKey]);
+  // everyone has thrown: a cheer for the closest
+  const best = bo ? closestOf(bo) : [];
+  const doneKey = bo && best.length ? `${bo.place}:${bo.round}` : '';
+  useEffect(() => {
+    if (doneKey && best.length === 1) dartsSfx.checkout();
+  }, [doneKey]);
+
   const toss = async (x: number, y: number) => {
     if (!canThrow) return;
     unlockSpeech();
@@ -133,8 +175,9 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
 
   let status = '';
   if (playing && dv.turnId) {
-    if (turnOver) status = last?.bust ? 'Bust!' : `${name(dv.turnId)}: ${dv.thrown.reduce((a, d) => a + d.score, 0)} this turn`;
-    else if (myTurn) status = `Tap to stop each line · dart ${dv.thrown.length + 1} of ${DARTS_PER_TURN}`;
+    if (bo) status = turnOver ? '🎯 Bull-off' : myTurn ? '🎯 Bull-off: aim for the centre' : `🎯 Bull-off: ${name(dv.turnId)} is throwing`;
+    else if (turnOver) status = last?.bust ? 'Bust!' : `${name(dv.turnId)}: ${dv.thrown.reduce((a, d) => a + d.score, 0)} this turn`;
+    else if (myTurn) status = perTurn === 1 ? 'Tap to stop each line · one dart' : `Tap to stop each line · dart ${dv.thrown.length + 1} of ${perTurn}`;
     else status = `${name(dv.turnId)} is throwing`;
   }
   const mine = dv.left[view.meId];
@@ -142,21 +185,31 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
     <p className="tinfo-counts">
       <span>{`🎯 You have ${mine ?? '?'} left`}</span>
       <span>{`🏁 Start ${dv.start}, finish on exactly 0`}</span>
+      <span>{perTurn === 1 ? '🎯 One dart a turn' : `🎯 ${perTurn} darts a turn`}</span>
     </p>
   );
-  const tips = ['Tap once to stop the up-down line, then again to stop the left-right line', 'Inner ring treble, outer ring double, bull 50', "Below 0 is a bust: the turn's darts don't count"];
+  const tips = [
+    'Tap once to stop the up-down line, then again to stop the left-right line',
+    'Inner ring treble, outer ring double, bull 50',
+    "Below 0 is a bust: the turn's darts don't count",
+    'Every round is played to the end, so everyone gets the same number of turns',
+    'Hit zero in the same round as someone else? A bull-off: closest to the centre wins',
+  ];
   const placeOf = (id: string) => dv.places[id] ?? Object.keys(dv.places).length + 1 + order.filter((o) => !dv.places[o] && (dv.left[o] ?? 0) < (dv.left[id] ?? 0)).length;
   const bust = !!last?.bust && dv.thrown.some((d) => d.bust);
 
   const turnSum = dv.thrown.reduce((a, d) => a + d.score, 0);
-  // the slate under the thrower: this turn's three darts, then a checkout hint
+  // the slate under the thrower: this turn's darts, then a checkout hint for the darts still in hand; under a waiting player, why
   const slate = (id: string) => {
-    if (!playing || id !== dv.turnId || dv.places[id]) return null;
-    const hint = !bust && !turnOver ? checkoutHint(dv.left[id] ?? 0) : null;
+    if (waiting.includes(id) && !dv.places[id]) return <span className="da-wait">🎯 Hit zero, waiting for the round</span>;
+    const bd = bo?.ids.includes(id) ? bo.thrown.find((d) => d.playerId === id) : undefined;
+    if (bo?.ids.includes(id)) return <span className={cx('da-wait', best.includes(id) && 'best')}>{bd ? `🎯 Bull-off · ${distText(bd.dist ?? 0)}` : '🎯 Bull-off'}</span>;
+    if (!playing || id !== dv.turnId || dv.places[id] || bo) return null;
+    const hint = !bust && !turnOver ? checkoutHint(dv.left[id] ?? 0, perTurn - dv.thrown.length) : null;
     return (
       <>
         <span className="da-slate-darts">
-          {Array.from({ length: DARTS_PER_TURN }, (_, i) => {
+          {Array.from({ length: perTurn }, (_, i) => {
             const d = dv.thrown[i];
             return (
               <i key={i} className={cx(d && 'hit', bust && 'bust', d && d.ring !== 'single' && `r-${d.ring}`)}>
@@ -176,13 +229,24 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
       <div className="lu-room da-room" aria-hidden />
       <div ref={stageRef} className="lu-stage pt-stage da-stage">
         <div className="da-cabinet" aria-hidden />
+        {playing && round > 0 && (
+          <span key={round} className="da-round">
+            {`Round ${round}`}
+          </span>
+        )}
         <div ref={boardRef} key={`s${shake}`} className={cx('da-mount', shake > 0 && 'shake', stamp === shake && stamp > 0 && 'hard')}>
           <AimBoard live={canThrow} zone={stageRef} onPhase={setAim} onThrow={(x, y) => void toss(x, y)}>
             <DartBoard />
             {thud && <span key={`t${thud.key}`} className="da-impact" style={{ left: toPct(thud.x), top: toPct(-thud.y) }} aria-hidden />}
-            {dv.thrown.map((d, i) => (
-              <StuckDart key={d.seq} x={d.x} y={d.y} color={colorOf(d.playerId)} look={gameLookOf(view.players, 'darts', d.playerId).flights} fresh={d.seq === last?.seq} dead={bust} tilt={(i - 1) * 9} />
-            ))}
+            {bo ? (
+              <BullOffMarks bo={bo} colorOf={colorOf} lookOf={(id) => gameLookOf(view.players, 'darts', id).flights} lastSeq={last?.seq ?? null} />
+            ) : (
+              dv.thrown
+                .filter((d) => d.dist === undefined)
+                .map((d, i) => (
+                  <StuckDart key={d.seq} x={d.x} y={d.y} color={colorOf(d.playerId)} look={gameLookOf(view.players, 'darts', d.playerId).flights} fresh={d.seq === last?.seq} dead={bust} tilt={(i - 1) * 9} />
+                ))
+            )}
             {pop && pop.tone === 'bull' && <span key={`b${pop.key}`} className="da-burst" style={{ left: toPct(pop.x), top: toPct(-pop.y) }} aria-hidden />}
             {pop && (
               <span key={`p${pop.key}`} className={cx('da-pop', `tone-${pop.tone}`)} style={{ left: toPct(Math.max(-0.75, Math.min(0.75, pop.x))), top: toPct(-Math.max(-0.7, Math.min(0.85, pop.y))) }}>
@@ -190,6 +254,7 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
               </span>
             )}
           </AimBoard>
+          {bo && playing && <BullOffPanel bo={bo} turnId={dv.turnId} name={name} colorOf={colorOf} />}
           {bust && stamp > 0 && (
             <span key={`st${stamp}`} className="da-stamp" aria-hidden>
               BUST
@@ -206,8 +271,9 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
       <Rails
         items={order.map((id) => {
           const p = view.players.find((x) => x.id === id);
-          // only a player on 0 checked out; the last one standing keeps points left
+          // only a player on 0 checked out; the last one standing keeps points left; on 0 without a place: waiting for the round or in the bull-off
           const place = dv.left[id] === 0 ? dv.places[id] : undefined;
+          const atZero = !place && dv.left[id] === 0 && (waiting.includes(id) || !!bo?.ids.includes(id));
           return {
             id,
             corner: cornerOf(id),
@@ -225,8 +291,8 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
                 skin="da-slate"
                 big={place ? `🏁 ${PLACES[place - 1]}` : dv.left[id]}
                 bigKey={place ? `p${place}` : dv.left[id]}
-                label={place ? 'checked out' : 'left'}
-                turnText="Throwing"
+                label={place ? 'checked out' : atZero ? 'hit zero' : 'left'}
+                turnText={bo ? 'Bull-off' : 'Throwing'}
                 chip
               >
                 {slate(id)}
