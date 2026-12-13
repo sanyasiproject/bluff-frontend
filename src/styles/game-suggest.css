@@ -1,0 +1,58 @@
+/* the lobby's game list for non-hosts: read-only tiles; a tapped game gets a blue ring and a 💬 Suggest button on its corner */
+
+.sg-tile {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.sg-tile > .option {
+  width: 100%;
+  height: 100%;
+}
+
+.sg-tile.picked > .option {
+  border-color: #40c4ff;
+  background: rgba(64, 196, 255, 0.12);
+}
+
+.sg-btn {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 2;
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #4fc3f7, #0277bd);
+  box-shadow: 0 0 0 2px #fff, 0 4px 10px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  animation: sg-pop 0.25s ease-out backwards;
+}
+
+.sg-hint {
+  margin: 4px 0 0;
+}
+
+.sg-note {
+  margin: 6px 0 0;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 800;
+  animation: sg-pop 0.25s ease-out backwards;
+}
+
+@keyframes sg-pop {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-btn,
+  .sg-note {
+    animation: none;
+  }
+}

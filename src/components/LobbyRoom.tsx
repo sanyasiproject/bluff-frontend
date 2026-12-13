@@ -13,7 +13,7 @@ import { AccountCorner } from './AccountCorner';
 import { Avatar } from './Avatar';
 import { LevelBadge } from './LevelBadge';
 import { LiveMark, LiveVoiceButtons, LiveVoiceNotice } from './LiveVoice';
-import { SettingsDrawer, summaryBits, type LobbyTab } from './LobbySettings';
+import { openGameList, SettingsDrawer, summaryBits, type LobbyTab } from './LobbySettings';
 import { MyLookButton } from './MyLooks';
 import { Backdrop } from './Overlays';
 import { QuickChat } from './QuickChat';
@@ -250,8 +250,24 @@ export function LobbyRoom(props: Props) {
               )}
             </div>
             {isHost && <PresetsButton view={view} actions={actions} auth={auth} />}
-            {/* my look in this game (everyone sees it at the table) */}
-            <MyLookButton kind={view.config.game} level={auth.user ? levelOf(auth.user.stats) : 1} guest={!auth.user} host={isHost} className="room-gear ghost" />
+            <div className="room-sign-row">
+              {/* not the host: every game at a glance (Table settings on the Game tab, the list open) to suggest one */}
+              {!isHost && (
+                <button
+                  type="button"
+                  className="room-gear ghost"
+                  onClick={() => {
+                    openGameList();
+                    props.onTab('game');
+                    setDrawer(true);
+                  }}
+                >
+                  🎮 All games
+                </button>
+              )}
+              {/* my look in this game (everyone sees it at the table) */}
+              <MyLookButton kind={view.config.game} level={auth.user ? levelOf(auth.user.stats) : 1} guest={!auth.user} host={isHost} className="room-gear ghost" />
+            </div>
             {isHost && teamGame && slots.every(Boolean) && (
               <button type="button" className="room-gear ghost" onClick={() => void actions.shuffleTeams()}>
                 🔀 Shuffle teams

@@ -1,4 +1,4 @@
-// Dev only (?homePreview, ?lobbyPreview=ludo): Home and the lobby on fake data, no server
+// Dev only (?homePreview, ?lobbyPreview=ludo, &host=0 a player who isn't the host, &watch=1 a watcher): Home and the lobby on fake data, no server
 import { useMemo, useState } from 'react';
 import { Home } from '../components/Home';
 import { Lobby } from '../components/Lobby';
@@ -31,14 +31,18 @@ export function HomePreview() {
 }
 
 export function LobbyPreview() {
-  const kind = (new URLSearchParams(location.search).get('lobbyPreview') || 'ludo') as GameKind;
+  const q = new URLSearchParams(location.search);
+  const kind = (q.get('lobbyPreview') || 'ludo') as GameKind;
+  // &watch=1: I watch; &host=0: I play but Asha is the host
+  const watch = q.get('watch') === '1';
+  const host = !watch && q.get('host') !== '0';
   const [config, setConfig] = useState<GameConfig>(
     () => ({ game: kind, opts: {}, stake: 0, decks: 1, bluffRule: 'all', peeks: 0, shields: 0, bets: false, teams: false, handSize: 7, maxPicks: 1, stack7: false, voice: true, turnTimer: false, turnSec: 30, botLevel: 'normal', kismat: false, seedhi: false }) as unknown as GameConfig,
   );
   const view = {
-    code: 'DEVX', meId: 'me', hostId: 'me', phase: 'lobby', config,
-    players: [player('me', 'You', false), player('b1', 'Priya', true), player('b2', 'Raju', true)],
-    watchers: [], turnId: null, watchRequests: [], swapAsks: [], slots: null, teams: null, leftPlayers: [], winnerIds: [], loserIds: [],
+    code: 'DEVX', meId: 'me', hostId: host ? 'me' : 'h1', phase: 'lobby', config,
+    players: [...(watch ? [] : [player('me', 'You', false)]), ...(host ? [] : [player('h1', 'Asha', false)]), player('b1', 'Priya', true), player('b2', 'Raju', true)],
+    watchers: watch ? [player('me', 'You', false)] : [], turnId: null, watchRequests: [], swapAsks: [], slots: null, teams: null, leftPlayers: [], winnerIds: [], loserIds: [],
   } as unknown as RoomView;
   const actions = useMemo(
     () => new Proxy({} as Actions, { get: (_t, k) => (k === 'setConfig' ? async (c: GameConfig) => (setConfig(c), null) : k === 'toast' ? console.info : noop) }),

@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import '../styles/game-suggest.css';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
 import { useBack } from '../lib/back';
@@ -8,6 +9,9 @@ import { PluggedHelp, PluggedSettings, pluggedSummary } from '../games/GameOptio
 import { VoiceSettings } from './VoiceSettings';
 import { chatOn, gameDefaults, gameIsNew, gameListed, useSettings } from '../lib/settings';
 import { WatchTalkRow } from './WatchTalk';
+import { getLang } from '../lib/i18n/lang';
+import { sayInRoom } from '../lib/roomChat';
+import { watcherMuted } from '../lib/watchTalk';
 import {
   BOT_LEVEL_NAMES,
   GAME_CATALOG,
@@ -23,6 +27,7 @@ import {
   STAKES,
   type BotLevel,
   type GameConfig,
+  type GameInfo,
   type GameKind,
   type RoomView,
   TURN_SECONDS,
@@ -179,6 +184,94 @@ export function StakePicker({ stake, players, config, bots, isHost, onPick }: { 
   );
 }
 
+/** one game suggestion per phone every this long (ms) */
+const SUGGEST_GAP = 10_000;
+let lastSuggest = 0;
+/** the felt's 🎮 All games pill: the next game list shown opens unfolded */
+let browseNext = false;
+export function openGameList(): void {
+  browseNext = true;
+}
+
+/** not the host (players and watchers): every listed game to look at, read-only; a tapped one can be suggested to the room in one chat line */
+function GameBrowse({ view, isBluff }: { view: RoomView; isBluff: boolean }) {
+  const settings = useSettings();
+  const [open, setOpen] = useState(() => browseNext);
+  useEffect(() => {
+    browseNext = false;
+  }, []);
+  const [pick, setPick] = useState<GameKind | null>(null);
+  const [note, setNote] = useState<{ key: number; text: string } | null>(null);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  // only someone who can post in the room's chat gets Suggest (chat on, a watcher not muted by the host)
+  const canSay = chatOn(settings, 'room') && !watcherMuted(view);
+  const cur = view.config.game;
+  const say = (text: string) => {
+    setNote({ key: Date.now(), text });
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setNote(null), 2600);
+  };
+  const suggest = async (g: GameInfo) => {
+    if (Date.now() - lastSuggest < SUGGEST_GAP) return say('Wait a moment before the next one');
+    lastSuggest = Date.now();
+    // in the sender's language: Hindi when the app is in Hindi
+    const text = getLang() === 'hi' ? `🎮 चलो ${(await import('../lib/i18n/translate')).tr(g.name)} खेलते हैं!` : `🎮 Let's play ${g.name}!`;
+    const err = await sayInRoom(text);
+    if (err) {
+      lastSuggest = 0;
+      return say(err);
+    }
+    setPick(null);
+    setOpen(false);
+    say('Sent to the room');
+  };
+  return (
+    <section className="panel game-browse">
+      <button type="button" className="fold-head" aria-expanded={open} onClick={() => (setOpen((o) => !o), setPick(null))}>
+        <h2 className="section-title">Game</h2>
+        <span className={cx('fold-btn', open && 'open')}>
+          {open ? 'Hide' : 'All games'} <i aria-hidden>▾</i>
+        </span>
+      </button>
+      <div className="seg game-seg">
+        {/* folded: the game picked; open: every listed game. A tap never changes the game */}
+        {GAME_CATALOG.filter((g) => g.kind === cur || (g.kind === 'bluff' && isBluff) || (open && gameListed(settings, g.kind))).map((g) => {
+          const on = g.kind === cur || (g.kind === 'bluff' && isBluff);
+          return (
+            <div key={g.kind} className={cx('sg-tile', pick === g.kind && 'picked')}>
+              <Option
+                on={on}
+                disabled={false}
+                title={`${g.emoji} ${g.name}${gameIsNew(settings, g) ? ' 🆕' : ''}`}
+                art={
+                  <>
+                    <GameArt kind={g.kind} />
+                    {gameIsNew(settings, g) && <i className="nt-badge new">New</i>}
+                  </>
+                }
+                desc={GAME_DESC[g.kind] ?? g.tagline}
+                onClick={() => (open ? setPick(on || pick === g.kind ? null : g.kind) : setOpen(true))}
+              />
+              {pick === g.kind && canSay && (
+                <button type="button" className="sg-btn" onClick={() => void suggest(g)}>
+                  💬 Suggest
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {open && <p className="muted small sg-hint">{canSay ? 'Only the host changes the game: tap one to suggest it' : 'Only the host changes the game'}</p>}
+      {note && (
+        <p key={note.key} className="sg-note" role="status">
+          {note.text}
+        </p>
+      )}
+    </section>
+  );
+}
+
 interface BodyProps {
   view: RoomView;
   isHost: boolean;
@@ -213,6 +306,8 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
   const ranked = isBluff && view.config.ranked === true;
   return (
     <>
+      {!isHost && show('game') && <GameBrowse view={view} isBluff={isBluff} />}
+
       {!isHost && show('game') && (
         <section className="panel settings-summary">
           <h2 className="section-title">Game settings</h2>
