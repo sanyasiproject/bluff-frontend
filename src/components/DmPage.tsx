@@ -5,18 +5,25 @@ import { refreshUnread, useDmUnread } from '../lib/dm';
 import { refreshOnlineFriends, useOnlineFriends } from '../lib/onlineFriends';
 import { chatOn, useSettings } from '../lib/settings';
 import { socket } from '../lib/socket';
-import { DM_MAX_LENGTH, type DirectMessage, type DmClearedEvent, type DmDeletedEvent, type DmHistoryResponse, type DmReadEvent } from '../types';
+import { useSupportChats } from '../lib/support';
+import { DM_MAX_LENGTH, type DirectMessage, type DmClearedEvent, type DmDeletedEvent, type DmHistoryResponse, type DmReadEvent, type SupportChat } from '../types';
 import type { Auth } from '../useAuth';
 import { Avatar } from './Avatar';
 import { ConfirmBox } from './ConfirmBox';
 import { FullPage } from './FullPage';
+import { visibleSupport } from './SupportChats';
 import '../styles/dm.css';
 
 interface Props {
   auth: Auth;
   friend: { id: string; displayName: string };
+  /** a support chat (an admin and a player who aren't friends) */
+  support?: SupportChat;
   onClose: () => void;
 }
+
+/** who the open chat is with */
+type Chat = { id: string; displayName: string; support?: SupportChat };
 
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
@@ -41,15 +48,21 @@ function useLandscape(): boolean {
   return on;
 }
 
-/** a private 1:1 chat with a friend; sideways, the other friends sit in a column beside it */
-export function DmPage({ auth, friend, onClose }: Props) {
+/** a private 1:1 chat with a friend (or a support chat); sideways, my support chats and the other friends sit in a column beside it */
+export function DmPage({ auth, friend, support, onClose }: Props) {
   const me = auth.user?.id ?? '';
-  const [active, setActive] = useState(friend);
+  const admin = auth.user?.role === 'admin';
+  const [active, setActive] = useState<Chat>({ ...friend, support });
   const wide = useLandscape();
   // the shared friends list, read only while the column is on screen
   const friends = useOnlineFriends(wide ? auth.token : null);
   const unread = useDmUnread(auth.token);
   const list = friends ? [...friends].sort((a, b) => Number(b.online) - Number(a.online)) : [];
+  // support chats: in the column, and kept fresh for the one open (it reopens when an admin writes)
+  const supports = visibleSupport(useSupportChats(wide || active.support ? auth.token : null), admin);
+  const sup = active.support ? (supports.find((c) => c.id === active.id) ?? active.support) : undefined;
+  // a player can write back only while the chat is open; admins always can
+  const closed = !!sup && sup.admin && !sup.open && !admin;
 
   // an ended friendship takes its chat along: off the column, and closed if it's this one
   useEffect(() => {
@@ -66,12 +79,21 @@ export function DmPage({ auth, friend, onClose }: Props) {
   }, [me, active.id, wide, onClose]);
 
   return (
-    <FullPage title={`💬 ${active.displayName}`} onBack={onClose}>
+    <FullPage title={`${active.support ? '🛟' : '💬'} ${active.displayName}`} onBack={onClose}>
       <div className="lp2-dm">
-        {wide && list.length > 0 && (
+        {wide && (list.length > 0 || supports.length > 0) && (
           <aside className="lp2-dm-friends" aria-label="Friends">
             <p className="lp2-dm-head">Chats</p>
             <ul>
+              {supports.map((c) => (
+                <li key={`s${c.id}`}>
+                  <button type="button" className={cx('lp2-dm-friend', c.id === active.id && 'on')} aria-current={c.id === active.id} onClick={() => setActive({ id: c.id, displayName: c.displayName, support: c })}>
+                    <Avatar name={c.displayName} avatar={c.avatar} size="sm" />
+                    <b data-no-translate>{`🛟 ${c.displayName}`}</b>
+                    {c.id !== active.id && (unread.bySupport?.[c.id] ?? c.unread) > 0 && <span className="req-dot">{unread.bySupport?.[c.id] ?? c.unread}</span>}
+                  </button>
+                </li>
+              ))}
               {list.map((f) => (
                 <li key={f.id}>
                   <button
@@ -92,14 +114,14 @@ export function DmPage({ auth, friend, onClose }: Props) {
           </aside>
         )}
         {/* a new thread for each friend, so nothing carries over */}
-        <DmThread key={active.id} auth={auth} friend={active} />
+        <DmThread key={active.id} auth={auth} friend={active} closed={closed} />
       </div>
     </FullPage>
   );
 }
 
-/** one thread: bubbles, live updates, load older */
-function DmThread({ auth, friend }: Omit<Props, 'onClose'>) {
+/** one thread: bubbles, live updates, load older; `closed`: a support chat the player can only read */
+function DmThread({ auth, friend, closed = false }: Omit<Props, 'onClose' | 'support'> & { closed?: boolean }) {
   const me = auth.user?.id ?? '';
   const [messages, setMessages] = useState<DirectMessage[]>([]);
   const [more, setMore] = useState(false);
@@ -309,11 +331,12 @@ function DmThread({ auth, friend }: Omit<Props, 'onClose'>) {
       >
         {error && <p className="form-error">{error}</p>}
         {dmOff && <p className="muted small dm-off">Private messages are turned off for now</p>}
+        {closed && <p className="muted small dm-off">This chat closed. Request again from Settings if you still need help</p>}
         <div className="dm-compose-row">
           <textarea
             className="input dm-input"
             rows={1}
-            disabled={dmOff}
+            disabled={dmOff || closed}
             placeholder="Message"
             aria-label={`Message ${friend.displayName}`}
             maxLength={DM_MAX_LENGTH + 20}
@@ -327,7 +350,7 @@ function DmThread({ auth, friend }: Omit<Props, 'onClose'>) {
               }
             }}
           />
-          <button className="btn primary" type="submit" disabled={sending || !text.trim() || left < 0 || dmOff}>
+          <button className="btn primary" type="submit" disabled={sending || !text.trim() || left < 0 || dmOff || closed}>
             Send
           </button>
         </div>

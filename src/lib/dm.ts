@@ -22,7 +22,9 @@ export async function refreshUnread(): Promise<void> {
   if (!t) return set(EMPTY);
   try {
     const res = await api<DmUnreadResponse>('/friends/unread', { token: t });
-    if (t === token) set(res);
+    // the badge totals count support chats too (whether or not the server's total does)
+    const sum = (m: Record<string, number> | undefined) => Object.values(m ?? {}).reduce((a, n) => a + n, 0);
+    if (t === token) set({ ...res, total: Math.max(res.total, sum(res.byFriend) + sum(res.bySupport)) });
   } catch {
     // keep the last counts
   }
@@ -40,7 +42,7 @@ function wire() {
   socket.on('friends:changed', again);
 }
 
-/** unread private messages (total and per friend) for this login; empty for guests */
+/** unread private messages (total, per friend and per support chat) for this login; empty for guests */
 export function useDmUnread(authToken: string | null): DmUnreadResponse {
   const [u, setU] = useState(current);
   useEffect(() => {

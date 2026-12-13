@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
 import { presenceText } from '../lib/dates';
-import type { FriendsResponse, FriendView, PlayerSearchResult } from '../types';
+import type { FriendsResponse, FriendView, PlayerSearchResult, SupportChat } from '../types';
 import type { Auth } from '../useAuth';
 import type { InviteAck } from '../useBluff';
 import { useDmUnread } from '../lib/dm';
@@ -13,6 +13,7 @@ import { LevelBadge } from './LevelBadge';
 import { Backdrop } from './Overlays';
 import { Icon } from '../art/icons';
 import { PlayerSheet } from './PlayerSheet';
+import { SupportList } from './SupportChats';
 import { Avatar } from './Avatar';
 
 interface Props {
@@ -61,6 +62,8 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
   const [unfriend, setUnfriend] = useState<FriendView | null>(null);
   /** a friend whose private chat is open */
   const [chatWith, setChatWith] = useState<FriendView | null>(null);
+  /** a support chat (an admin and a player) opened from here */
+  const [supportWith, setSupportWith] = useState<SupportChat | null>(null);
   const unread = useDmUnread(auth.token);
 
   const load = useCallback(async () => {
@@ -289,7 +292,7 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
 
   return (
     // a friend's card or chat opened from here hides this sheet, so the two never show stacked
-    <Backdrop onClose={onClose} panel={viewing || chatWith ? 'fr-covered' : undefined}>
+    <Backdrop onClose={onClose} panel={viewing || chatWith || supportWith ? 'fr-covered' : undefined}>
       <h3 className="nt-sheet-title">
         <Icon name="friends" size={24} /> Friends
       </h3>
@@ -353,6 +356,8 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
         </div>
 
         <div className="lp2-fr-main">
+          {/* support chats with the admins (a player) or every request (an admin), above the friends */}
+          <SupportList auth={auth} onOpen={setSupportWith} />
           <p className="label">
             Your friends {data ? `(${data.friends.length})` : ''}
             {onlineCount > 0 && <span className="online-note"> · 🟢 {onlineCount} online</span>}
@@ -421,6 +426,7 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
         />
       )}
       {chatWith && <DmPage auth={auth} friend={chatWith} onClose={() => setChatWith(null)} />}
+      {supportWith && <DmPage auth={auth} friend={supportWith} support={supportWith} onClose={() => setSupportWith(null)} />}
       {viewing && (
         <PlayerSheet
           auth={auth}

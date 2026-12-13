@@ -1,0 +1,93 @@
+/* ---------- support chats (an admin and a player who aren't friends): the list above the friends and its tags; asking the admins on Forgot password ---------- */
+
+.sup-list {
+  margin-bottom: 10px;
+}
+
+.sup-tag {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: rgba(64, 196, 255, 0.16);
+  color: #81d4fa;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.sup-tag.pw {
+  background: rgba(246, 196, 83, 0.18);
+  color: var(--gold);
+}
+
+/* a row always fits its column: the text side gives way, the buttons stay small and whole */
+.sup-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sup-row .row-open {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sup-text {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sup-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* under the name: the tags, then the newest line in what room is left */
+.sup-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sup-last {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sup-acts {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+/* icon-only buttons (the words are in aria-label and title) */
+.sup-row .btn.sup-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 16px;
+}
+
+/* Forgot password: "No code yet? Ask the admins" under the code form */
+.ask-admins-link {
+  margin-top: 6px;
+}
+
+.ask-admins {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--faint);
+}
