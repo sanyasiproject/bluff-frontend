@@ -2,6 +2,7 @@
 import { BotLevelPicker, Choice, SettingRow, StakePicker, type LobbyTab } from '../components/LobbySettings';
 import { botStakeCap, gameInfo, gameOpt, type GameConfig, type GameOptionSpec, type RoomView } from '../types';
 import { ChessSettingsLazy } from './chess/lazy';
+import { mindPlayers } from './mindPlayers';
 import { PLUGGED } from './registry';
 
 type Val = string | number | boolean;
@@ -71,7 +72,7 @@ export function PluggedSettings({ view, land, show, coinsOn, set }: Props) {
             );
           })}
       {show('game') && info.teams && (
-        <SettingRow title="👥 Teams" desc="2 vs 2 with exactly 4: partners sit opposite and win together">
+        <SettingRow title="👥 Teams" desc={mindPlayers(c.game) ?? '2 vs 2 with exactly 4: partners sit opposite and win together'}>
           <Choice value={c.teams} options={[[false, 'Off'], [true, '2 vs 2']]} onPick={(on) => set({ teams: on })} />
         </SettingRow>
       )}

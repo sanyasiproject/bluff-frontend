@@ -27,6 +27,17 @@ import { RastaRules } from './rasta/RastaRules';
 import { AnkRules } from './ank/AnkRules';
 import { TapuRules } from './tapu/TapuRules';
 import { SprintRules } from './sprint/SprintRules';
+import { NimRules } from './nim/NimRules';
+import { WythoffRules } from './wythoff/WythoffRules';
+import { FibNimRules } from './fibnim/FibNimRules';
+import { GrundyRules } from './grundy/GrundyRules';
+import { StaircaseRules } from './staircase/StaircaseRules';
+import { CoinRowRules } from './coinrow/CoinRowRules';
+import { StoneRowRules } from './stonerow/StoneRowRules';
+import { ChompRules } from './chomp/ChompRules';
+import { DomineeringRules } from './domineering/DomineeringRules';
+import { AainaRules } from './aaina/AainaRules';
+import { KhazanaRules } from './khazana/KhazanaRules';
 import { LOADED, loadTable } from './tableLoaders';
 
 export interface TableProps {
@@ -71,6 +82,17 @@ export const PLUGGED: Record<PluggedKind, PluggedEntry> = {
   ank: { Table: lazyTable('ank'), Rules: AnkRules },
   tapu: { Table: lazyTable('tapu'), Rules: TapuRules },
   sprint: { Table: lazyTable('sprint'), Rules: SprintRules },
+  nim: { Table: lazyTable('nim'), Rules: NimRules },
+  wythoff: { Table: lazyTable('wythoff'), Rules: WythoffRules },
+  fibnim: { Table: lazyTable('fibnim'), Rules: FibNimRules },
+  grundy: { Table: lazyTable('grundy'), Rules: GrundyRules },
+  staircase: { Table: lazyTable('staircase'), Rules: StaircaseRules },
+  coinrow: { Table: lazyTable('coinrow'), Rules: CoinRowRules },
+  stonerow: { Table: lazyTable('stonerow'), Rules: StoneRowRules },
+  chomp: { Table: lazyTable('chomp'), Rules: ChompRules },
+  domineering: { Table: lazyTable('domineering'), Rules: DomineeringRules },
+  aaina: { Table: lazyTable('aaina'), Rules: AainaRules },
+  khazana: { Table: lazyTable('khazana'), Rules: KhazanaRules },
 };
 
 /** App: the table of whichever registry game the room is playing */

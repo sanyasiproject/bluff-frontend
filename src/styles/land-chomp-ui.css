@@ -1,0 +1,86 @@
+/* ---------- Chomp (Wide): a dim patisserie, the stage between the rails, seat marks, the shake, rules ---------- */
+
+.table.chp-table {
+  --cnr-w: calc(100vw - 2 * var(--rail-w) - 2 * var(--pr-safe) - 4 * var(--pr-gap));
+  --cnr-h: calc(100dvh - var(--pr-top) - var(--pr-below) - 14px);
+}
+
+/* cocoa walls and a warm lamp, tinted by whoever is biting */
+.table.chp-table .lu-room.chp-room {
+  background:
+    radial-gradient(50% 45% at 50% 40%, color-mix(in srgb, var(--turn-col, #fff) 12%, transparent), transparent 70%),
+    radial-gradient(60% 55% at 50% 30%, rgba(255, 214, 160, 0.16), transparent 70%),
+    radial-gradient(130% 120% at 50% 60%, transparent 42%, rgba(0, 0, 0, 0.82) 100%),
+    linear-gradient(180deg, #2e1a14 0%, #1a0d09 55%, #090403 100%);
+}
+
+.pr-wide.chp-table .lu-stage.pt-stage.chp-stage {
+  top: calc(var(--pr-top) + 4px);
+  width: var(--cnr-w);
+  height: var(--cnr-h);
+}
+
+/* the poison is eaten: the whole bar shakes once */
+.chp-stage.chp-shake .chp-plane {
+  animation: chp-shake 0.6s ease-out;
+}
+
+@keyframes chp-shake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-8px, 3px); }
+  30% { transform: translate(7px, -4px); }
+  45% { transform: translate(-6px, 2px); }
+  60% { transform: translate(5px, -2px); }
+  80% { transform: translate(-2px, 1px); }
+}
+
+/* the seat's mark: a square of chocolate, a skull for the poison eater */
+.chp-chip-sq {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 18%;
+  background: linear-gradient(145deg, #7a4a2d 0%, #5b3219 45%, #3f210f 100%);
+  box-shadow: inset 2px 2px 0 rgba(255, 210, 170, 0.3), inset -2px -2px 0 rgba(0, 0, 0, 0.35);
+  vertical-align: -0.08em;
+}
+
+.chp-chip-skull {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.15em;
+}
+
+.pr-seat.chp-seat.loser {
+  filter: saturate(0.6);
+}
+
+.pr-seat.chp-seat.loser .pr-label {
+  color: #ff8a80;
+}
+
+.chp-recap {
+  margin: 2px 0 10px;
+  font-size: 13px;
+  text-align: center;
+  opacity: 0.85;
+}
+
+/* rules sheet: small bars */
+.chp-rules-pics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+
+.chp-rules-pics .cnr-rule-pic .chp-board.mini {
+  width: 110px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chp-stage.chp-shake .chp-plane {
+    animation: none;
+  }
+}

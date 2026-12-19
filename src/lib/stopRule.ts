@@ -1,5 +1,7 @@
 // The Stop game confirm: casual tables stop with no winner; on staked and ranked tables stopping is my forfeit
+// (a staked table before anyone is 1st: it ends the game for everyone and every player loses the stake)
 import type { RoomView } from '../types';
+import { formatCoins } from './coins';
 
 export interface StopText {
   title: string;
@@ -19,4 +21,11 @@ const STRICT: StopText = {
   action: 'Forfeit',
 };
 
-export const stopText = (view: Pick<RoomView, 'strict'>): StopText => (view.strict ? STRICT : CASUAL);
+const endsAll = (stake: number): StopText => ({
+  title: 'End the game for everyone?',
+  body: `If you end now, ${formatCoins(stake)} coins are deducted from all players, you too. Nobody has won yet, so nobody gets them.`,
+  action: 'End for everyone',
+});
+
+export const stopText = (view: Pick<RoomView, 'strict' | 'stopEndsAll' | 'config'>): StopText =>
+  view.stopEndsAll ? endsAll(view.config.stake) : view.strict ? STRICT : CASUAL;

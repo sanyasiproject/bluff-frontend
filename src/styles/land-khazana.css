@@ -1,0 +1,191 @@
+/* ---------- Khazana Khoj (Wide): hunters on the left, the hex map in a truck-art frame in the middle, my tip and my actions on the right ---------- */
+
+.table.kz-table {
+  --kz-left: clamp(146px, 18vw, 250px);
+  --kz-right: clamp(186px, 22vw, 300px);
+  --kz-gap: 10px;
+  --kz-l: max(8px, env(safe-area-inset-left));
+  --kz-r: max(8px, env(safe-area-inset-right));
+  --kz-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+/* an indigo night over the map table, a warm lamp, the mover's colour */
+.table.kz-table .lu-room.kz-room {
+  background:
+    radial-gradient(45% 50% at 50% 48%, color-mix(in srgb, var(--turn-col) 14%, transparent), transparent 72%),
+    radial-gradient(60% 55% at 50% 28%, rgba(255, 200, 120, 0.15), transparent 70%),
+    radial-gradient(120% 110% at 50% 60%, transparent 45%, rgba(0, 0, 0, 0.78) 100%),
+    linear-gradient(180deg, #2a1752 0%, #160c33 55%, #0d0722 100%);
+}
+
+.kz-layout {
+  position: absolute;
+  top: var(--pr-top);
+  bottom: var(--kz-bottom);
+  left: var(--kz-l);
+  right: var(--kz-r);
+  z-index: 3;
+  display: grid;
+  grid-template-columns: var(--kz-left) minmax(0, 1fr) var(--kz-right);
+  gap: var(--kz-gap);
+}
+
+/* the hunters' cards, one above the other */
+.kz-seats {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  padding-top: 8px;
+}
+
+.kz-seats .seat-bubble {
+  top: 50%;
+  left: calc(100% + 14px);
+  translate: 0 -50%;
+}
+
+.kz-seats .seat-bubble::before {
+  display: none;
+}
+
+.kz-seat .pr-extra {
+  margin-top: 4px;
+}
+
+.kz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.kz-row b {
+  margin-right: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kz-stuck-tag,
+.kz-found-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.kz-stuck-tag {
+  background: rgba(255, 82, 82, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 120, 120, 0.6);
+  color: #ffd0cc;
+}
+
+.kz-found-tag {
+  background: rgba(255, 201, 60, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(255, 210, 74, 0.7);
+  color: #ffe08a;
+}
+
+.pr-seat.kz-stuck-seat .avatar {
+  filter: saturate(0.6);
+}
+
+/* the map, centred in its column */
+.kz-board {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* a painted frame in truck-art stripes; the map keeps its shape and fits the height */
+.kz-frame {
+  width: min(100%, calc((100dvh - var(--pr-top) - var(--kz-bottom) - 12px) * 1.44 + 8px));
+  padding: 4px;
+  border-radius: 16px;
+  background: repeating-linear-gradient(135deg, #e0245e 0 8px, #f6c453 8px 16px, #2fb37a 16px 24px, #2d8fd0 24px 32px);
+  box-shadow:
+    0 0 0 1.5px rgba(0, 0, 0, 0.5),
+    0 14px 34px rgba(0, 0, 0, 0.55);
+  transition: box-shadow 0.35s ease;
+}
+
+.kz-frame > .kz-svg {
+  border-radius: 12px;
+  background:
+    radial-gradient(80% 80% at 40% 30%, #3a2a5e 0%, #1d1238 100%);
+}
+
+/* my turn: the frame glows in my colour */
+.pt-my-turn .kz-frame {
+  box-shadow:
+    0 0 0 1.5px rgba(0, 0, 0, 0.5),
+    0 0 26px 5px color-mix(in srgb, var(--turn-col) 55%, transparent),
+    0 14px 34px rgba(0, 0, 0, 0.55);
+}
+
+.kz-leaking .kz-frame {
+  box-shadow:
+    0 0 0 1.5px rgba(0, 0, 0, 0.5),
+    0 0 26px 5px rgba(255, 82, 82, 0.5),
+    0 14px 34px rgba(0, 0, 0, 0.55);
+}
+
+/* short phones: tighter cards so four fit */
+@media (max-height: 420px) {
+  .kz-seats {
+    gap: 10px;
+    /* never spill above the top bar */
+    justify-content: safe center;
+  }
+
+  /* three cards: drop the colour chip (four already do) so they fit */
+  .kz-seats:has(> :nth-child(3)) .cm-chip {
+    display: none;
+  }
+
+  .kz-seat.pr-seat {
+    padding: 6px 8px 5px;
+  }
+
+  .kz-seat.pr-seat .seat > .avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+  }
+
+  .kz-seat .pr-num {
+    font-size: min(24px, 20cqi);
+  }
+}
+
+/* an upright window: the cards in a row on top, the panel under the map */
+@media (orientation: portrait) {
+  .kz-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    overflow-y: auto;
+  }
+
+  .kz-seats {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 14px 8px;
+    padding-top: 12px;
+  }
+
+  .kz-seats > * {
+    flex: 1 1 140px;
+  }
+
+  .kz-frame {
+    width: 100%;
+  }
+}

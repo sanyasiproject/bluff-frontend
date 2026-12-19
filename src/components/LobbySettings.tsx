@@ -6,6 +6,7 @@ import { useBack } from '../lib/back';
 import { cx } from '../lib/cards';
 import { formatCoins, compactCoins, stakeLabel } from '../lib/coins';
 import { PluggedHelp, PluggedSettings, pluggedSummary } from '../games/GameOptions';
+import { mindPlayers } from '../games/mindPlayers';
 import { VoiceSettings } from './VoiceSettings';
 import { chatOn, gameDefaults, gameIsNew, gameListed, useSettings } from '../lib/settings';
 import { WatchTalkRow } from './WatchTalk';
@@ -50,6 +51,17 @@ const GAME_DESC: Partial<Record<GameKind, string>> = {
   ank: 'Same six numbers for all; get closest to the target',
   tapu: 'Step, then sink a tile; last one who can move wins',
   sprint: 'Same road for all; dodge, race, first across wins',
+  nim: 'Take coins from one pile; leave them no good move',
+  wythoff: 'Take from one pile, or the same from both',
+  fibnim: 'Take up to twice what they just took',
+  grundy: 'Split a pile into two unequal piles',
+  staircase: 'Move coins down the stairs; make the last move',
+  coinrow: 'Take from either end; biggest total wins',
+  stonerow: 'Take the first piles, up to twice the biggest take',
+  chomp: 'Eat the bar, but never the poison square',
+  domineering: 'You lay down, they lay across; last to fit wins',
+  aaina: 'Push mirrors, bend every beam, light your murals',
+  khazana: 'Ask, read their tips, dig the treasure first',
   uttt: 'Nine tic-tac-toe boards; your move picks their board',
   wordhunt: 'Same letters for all; trace words, unique ones score double',
 };
@@ -360,6 +372,8 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
             {view.config.turnTimer && <span>⏰ {view.config.turnSec ?? TURN_TIMER.turnSec}s turns</span>}
           </div>
           {stake > 0 && <p className="muted small">Winner takes 🪙 {formatCoins(pot)}</p>}
+          {/* the 2-sided mind games: what 2, 3 or 4 players play */}
+          {plugged && mindPlayers(view.config.game) && <p className="muted small">{`👥 ${mindPlayers(view.config.game)}`}</p>}
           {bots.length > 0 && <p className="muted small">🤖 Bots put in nothing · coins lost to a bot are gone</p>}
           {ranked && <p className="muted small">🏅 A finished game moves everyone's rank points</p>}
         </section>

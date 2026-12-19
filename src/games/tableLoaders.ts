@@ -32,6 +32,17 @@ export const TABLE_LOADS: Record<PluggedKind, Load> = {
   ank: () => import('./ank/AnkTable').then((m) => m.AnkTable),
   tapu: () => import('./tapu/TapuTable').then((m) => m.TapuTable),
   sprint: () => import('./sprint/SprintTable').then((m) => m.SprintTable),
+  nim: () => import('./nim/NimTable').then((m) => m.NimTable),
+  wythoff: () => import('./wythoff/WythoffTable').then((m) => m.WythoffTable),
+  fibnim: () => import('./fibnim/FibNimTable').then((m) => m.FibNimTable),
+  grundy: () => import('./grundy/GrundyTable').then((m) => m.GrundyTable),
+  staircase: () => import('./staircase/StaircaseTable').then((m) => m.StaircaseTable),
+  coinrow: () => import('./coinrow/CoinRowTable').then((m) => m.CoinRowTable),
+  stonerow: () => import('./stonerow/StoneRowTable').then((m) => m.StoneRowTable),
+  chomp: () => import('./chomp/ChompTable').then((m) => m.ChompTable),
+  domineering: () => import('./domineering/DomineeringTable').then((m) => m.DomineeringTable),
+  aaina: () => import('./aaina/AainaTable').then((m) => m.AainaTable),
+  khazana: () => import('./khazana/KhazanaTable').then((m) => m.KhazanaTable),
 };
 
 const started = new Set<PluggedKind>();

@@ -16,6 +16,9 @@ export const D: Dict = {
   Forfeit: 'हार मानें',
   '⚠️ Engine stopped': '⚠️ इंजन रुक गया',
   '⚠️ Engine unavailable': '⚠️ इंजन नहीं चल रहा',
+  'End the game for everyone?': 'सबके लिए गेम खत्म करें?',
+  'End for everyone': 'सबके लिए खत्म करें',
+  'Nobody has won yet, so nobody gets them': 'अभी कोई जीता नहीं है, इसलिए ये सिक्के किसी को नहीं मिलेंगे',
 };
 
 export const P: Pattern[] = [
@@ -23,4 +26,7 @@ export const P: Pattern[] = [
   [/^(.+) was offline too long and forfeits the game$/, '$1 बहुत देर ऑफ़लाइन रहे, उनकी हार'],
   [/^(.+) stopped a staked game, which counts as a forfeit$/, '$1 ने दांव वाला गेम रोका, इसलिए उनकी हार'],
   [/^(.+) · seat held (\d+:\d\d)$/, '$1 · सीट रुकी है $2'],
+  [/^If you end now, ([\d,]+) coins are deducted from all players, you too$/, 'अभी खत्म करने पर सभी खिलाड़ियों के $1 सिक्के कटेंगे, आपके भी'],
+  [/^(.+) ended the game before anyone won$/, '$1 ने किसी के जीतने से पहले गेम खत्म कर दिया'],
+  [/^Everyone lost their ([\d,]+) coin stake$/, 'सबके $1 सिक्कों का दांव कट गया'],
 ];

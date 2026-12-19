@@ -40,6 +40,17 @@ import * as rasta from './hi.rasta';
 import * as ank from './hi.ank';
 import * as tapu from './hi.tapu';
 import * as sprint from './hi.sprint';
+import * as nimHi from './hi.nim';
+import * as wythoffHi from './hi.wythoff';
+import * as fibnimHi from './hi.fibnim';
+import * as grundyHi from './hi.grundy';
+import * as staircaseHi from './hi.staircase';
+import * as coinrowHi from './hi.coinrow';
+import * as stonerowHi from './hi.stonerow';
+import * as chompHi from './hi.chomp';
+import * as domineeringHi from './hi.domineering';
+import * as aainaHi from './hi.aaina';
+import * as khazanaHi from './hi.khazana';
 import * as looks from './hi.looks';
 import * as darts from './hi.darts';
 import * as support from './hi.support';
@@ -66,7 +77,7 @@ import * as account from './hi.account';
 import type { Dict, Pattern } from './types';
 
 // later files win on the same exact line
-const dicts: Dict[] = [looks.D, darts.D, support.D, account.D, wideFix.D, bingo.D, nava.D, rasta.D, ank.D, tapu.D, sprint.D, kanche.D, goti.D, sikka.D, history.D, gifts.D, privateRooms.D, offline.D, adminStats.D, adminOps.D, adminRooms.D, gridGames.D, newGames.D, chess.D, chessRules.D, common.D, fruitSpikes.D, dartsDots.D, cards.D, titles.D, home.D, lobby1.D, lobby2.D, table.D, over.D, crazy7.D, rang.D, profile.D, social.D, missions.D, shop.D, league.D, extra.D, land.D, landHome.D, landLobby.D, landPages.D, landPages2.D, landOverlays.D, landTable.D, landC7.D, landRang.D, games2.D, ludo.D, errors.D, fairplay.D, splitLines.D, cups.D, cupsCreate.D, cupsHub.D, cupsBracket.D, cupsCase.D, cupsSample.D, cupsVoice.D];
+const dicts: Dict[] = [looks.D, darts.D, support.D, account.D, wideFix.D, bingo.D, nava.D, rasta.D, ank.D, tapu.D, sprint.D, kanche.D, goti.D, sikka.D, history.D, gifts.D, privateRooms.D, offline.D, adminStats.D, adminOps.D, adminRooms.D, gridGames.D, newGames.D, chess.D, chessRules.D, common.D, fruitSpikes.D, dartsDots.D, cards.D, titles.D, home.D, lobby1.D, lobby2.D, table.D, over.D, crazy7.D, rang.D, profile.D, social.D, missions.D, shop.D, league.D, extra.D, land.D, landHome.D, landLobby.D, landPages.D, landPages2.D, landOverlays.D, landTable.D, landC7.D, landRang.D, games2.D, ludo.D, errors.D, fairplay.D, splitLines.D, cups.D, cupsCreate.D, cupsHub.D, cupsBracket.D, cupsCase.D, cupsSample.D, cupsVoice.D, nimHi.D, wythoffHi.D, fibnimHi.D, grundyHi.D, staircaseHi.D, coinrowHi.D, stonerowHi.D, chompHi.D, domineeringHi.D, aainaHi.D, khazanaHi.D];
 
 export const HI_DICT = new Map<string, string>(dicts.flatMap((d) => Object.entries(d)));
 
@@ -110,6 +121,17 @@ export const HI_PATTERNS: Pattern[] = [
   ...ank.P,
   ...tapu.P,
   ...sprint.P,
+  ...nimHi.P,
+  ...wythoffHi.P,
+  ...fibnimHi.P,
+  ...grundyHi.P,
+  ...staircaseHi.P,
+  ...coinrowHi.P,
+  ...stonerowHi.P,
+  ...chompHi.P,
+  ...domineeringHi.P,
+  ...aainaHi.P,
+  ...khazanaHi.P,
   ...looks.P,
   ...support.P,
   ...newGames.P,

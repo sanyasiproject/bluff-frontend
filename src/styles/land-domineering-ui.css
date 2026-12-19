@@ -1,0 +1,58 @@
+/* ---------- Domineering (Wide): a slate study lit by the mover's colour, the stage between the rails, seats, recap ---------- */
+
+.table.dmn-table {
+  --cnr-w: calc(100vw - 2 * var(--rail-w) - 2 * var(--pr-safe) - 4 * var(--pr-gap));
+  --cnr-h: calc(100dvh - var(--pr-top) - var(--pr-below) - 14px);
+}
+
+.table.dmn-table .lu-room.dmn-room {
+  background:
+    radial-gradient(50% 45% at 50% 40%, color-mix(in srgb, var(--turn-col, #fff) 14%, transparent), transparent 70%),
+    radial-gradient(60% 55% at 50% 30%, rgba(255, 200, 170, 0.12), transparent 70%),
+    radial-gradient(130% 120% at 50% 60%, transparent 42%, rgba(0, 0, 0, 0.82) 100%),
+    linear-gradient(180deg, #263238 0%, #151c20 55%, #070a0c 100%);
+}
+
+.pr-wide.dmn-table .lu-stage.pt-stage.dmn-stage {
+  top: calc(var(--pr-top) + 4px);
+  width: var(--cnr-w);
+  height: var(--cnr-h);
+}
+
+/* nearly out of room: the number turns red */
+.pr-seat.dmn-seat.low .pr-num {
+  color: #ff8a80;
+}
+
+.chp-recap {
+  margin: 2px 0 10px;
+  font-size: 13px;
+  text-align: center;
+  opacity: 0.85;
+}
+
+.dmn-rules-pics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+
+.dmn-rules-pics .cnr-rule-pic > .dmn-board.mini {
+  width: 96px;
+}
+
+/* 2 vs 2: my partner's card and a partner left on their own */
+.pr-seat.dmn-seat .cnr-row.dmn-partner {
+  color: #ffd54f;
+}
+
+.pr-seat.dmn-seat .cnr-row.dmn-alone {
+  color: #ffab91;
+}
+
+.chp-recap.dmn-team-win {
+  font-size: 15px;
+  font-weight: 800;
+  opacity: 1;
+}

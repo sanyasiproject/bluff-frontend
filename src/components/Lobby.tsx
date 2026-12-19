@@ -8,6 +8,7 @@ import { formatCoins, compactCoins } from '../lib/coins';
 import { markTutorialSeen, tutorialSeen } from '../lib/tutorial';
 import { useLandscape } from '../lib/useLandscape';
 import { prefetchTable } from '../games/tableLoaders';
+import { mindSeatsBlock } from '../games/mindPlayers';
 import {
   gameInfo,
   isPlugged,
@@ -232,6 +233,8 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   const short = stake > 0 ? view.players.filter((p) => p.registered && (p.coins ?? 0) < stake) : [];
   // people who haven't tapped I'm ready (the host, bots and older apps always count as ready)
   const notReady = view.players.filter((p) => !p.bot && p.id !== view.hostId && !p.ready);
+  // Domineering: 2 players, or 4 in 2 vs 2
+  const seatsBlock = mindSeatsBlock(view.config.game, view.players.length, !!teamGame);
   const startBlock =
     view.players.length < 2 && gameInfo(view.config.game).minPlayers <= 2
       ? 'Need at least 2 players'
@@ -243,6 +246,8 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
         ? `${gameInfo(view.config.game).name} is for up to ${maxSeats} players: move someone to watching`
       : teamGame && view.players.length !== 4
         ? 'Teams need exactly 4 players'
+        : seatsBlock
+        ? seatsBlock
         : rankedGuests.length > 0
         ? `Ranked games need everyone logged in: ${names(rankedGuests)}`
         : guests.length > 0

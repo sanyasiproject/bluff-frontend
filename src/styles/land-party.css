@@ -82,6 +82,14 @@
   white-space: nowrap;
 }
 
+/* the mind games' podium lines are longer ("Kept clear of the poison", a Khazana tip): they wrap in their own column */
+:is(.mk-table, .cnr-table, .stn-table, .chp-table, .dmn-table, .aa-table, .kz-table) .modal.pt-over .lu-step small {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+}
+
 @media (orientation: portrait) {
   .table.pt-table {
     --bs: min(92vw, calc(100dvh - 300px));

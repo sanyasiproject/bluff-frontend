@@ -101,5 +101,6 @@ export const P: Pattern[] = [
   [/^Grids ready\. (.+) calls first 🔢$/, 'ग्रिड तैयार। पहले $1 बोलेंगे 🔢'],
   [/^(.+) calls (\d+)$/, '$1 ने $2 बोला'],
   [/^BINGO! (.+) wins 🎉$/, 'बिंगो! $1 जीते 🎉'],
-  [/^(.+) wins$/, '$1 जीते'],
+  // not "Game over. X wins": that splits at the full stop
+  [/^(?!Game over\. )(.+) wins$/, '$1 जीते'],
 ];

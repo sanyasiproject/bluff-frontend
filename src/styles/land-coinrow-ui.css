@@ -1,0 +1,163 @@
+/* ---------- Coins in a Row (Wide): the counting-house room, the wide stage between the rails, seat gains, recap, rules ---------- */
+
+.table.cnr-table {
+  --cnr-w: calc(100vw - 2 * var(--rail-w) - 2 * var(--pr-safe) - 4 * var(--pr-gap));
+  --cnr-h: calc(100dvh - var(--pr-top) - var(--pr-below) - 14px);
+}
+
+/* a dark teal counting house under a warm gold lamp */
+.table.cnr-table .lu-room.cnr-room,
+.table.stn-table .lu-room.stn-room {
+  background:
+    radial-gradient(50% 45% at 50% 36%, color-mix(in srgb, var(--turn-col, #fff) 12%, transparent), transparent 70%),
+    radial-gradient(60% 55% at 50% 30%, rgba(255, 210, 120, 0.16), transparent 70%),
+    radial-gradient(130% 120% at 50% 60%, transparent 42%, rgba(0, 0, 0, 0.8) 100%),
+    linear-gradient(180deg, #0f2f33 0%, #071a1d 55%, #030b0c 100%);
+}
+
+/* the stage uses all the room between the rails */
+.pr-wide.cnr-table .lu-stage.pt-stage.cnr-stage,
+.pr-wide.stn-table .lu-stage.pt-stage.stn-stage {
+  top: calc(var(--pr-top) + 4px);
+  width: var(--cnr-w);
+  height: var(--cnr-h);
+}
+
+.table.stn-table {
+  --cnr-w: calc(100vw - 2 * var(--rail-w) - 2 * var(--pr-safe) - 4 * var(--pr-gap));
+  --cnr-h: calc(100dvh - var(--pr-top) - var(--pr-below) - 14px);
+}
+
+/* "+12" rising on the taker's card as the coins land */
+.cnr-gain {
+  position: absolute;
+  right: 10px;
+  top: -6px;
+  z-index: 3;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe27a, #d79b00);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  color: #3d2600;
+  font-size: 16px;
+  font-weight: 900;
+  pointer-events: none;
+  animation: cnr-gain 1.6s ease-out forwards;
+}
+
+@keyframes cnr-gain {
+  0% { opacity: 0; transform: translateY(12px) scale(0.6); }
+  15% { opacity: 1; transform: translateY(0) scale(1.1); }
+  70% { opacity: 1; transform: translateY(-6px) scale(1); }
+  100% { opacity: 0; transform: translateY(-16px) scale(0.95); }
+}
+
+/* the top total shines gold */
+.pr-seat.cnr-seat.lead .pr-num {
+  color: #ffd54f;
+  text-shadow: 0 0 12px rgba(255, 200, 40, 0.55);
+}
+
+.cnr-row {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.cnr-info {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.cnr-recap {
+  margin: 2px 0 10px;
+  text-align: center;
+}
+
+.cnr-recap p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+/* rules sheet: small drawn rows with captions */
+.cnr-rules-pics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+
+.cnr-rule-pic {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  text-align: center;
+}
+
+.cnr-rule-pic figcaption {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.cnr-rule-pic figcaption small {
+  display: block;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.cnr-mini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: #0f4c4f;
+  box-shadow: inset 0 0 0 3px #1d120a, inset 0 0 0 4px rgba(255, 213, 79, 0.25);
+}
+
+.cnr-mini .rc-coin {
+  --cd: 26px;
+}
+
+.cnr-mini .rc-coin.on {
+  outline: 2px solid #69f0ae;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.cnr-mini .rc-coin.gone {
+  opacity: 0.25;
+}
+
+.cnr-sec h4 {
+  margin: 12px 0 4px;
+}
+
+.cnr-sec p,
+.cnr-sec li {
+  margin: 2px 0;
+}
+
+.cnr-sec ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cnr-gain {
+    animation: none;
+  }
+
+  .rc-coin .rc-rays {
+    animation: none;
+  }
+}
