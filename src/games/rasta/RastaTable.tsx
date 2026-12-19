@@ -45,7 +45,7 @@ function RastaInner({ view, actions, bubbles, auth, notes = [], rv }: TableProps
   // cleared on unmount, so no sound or effect fires after leaving
   const tm = useTimeouts();
   const base = usePartyBase(view, bubbles, order);
-  const { me, playing, name, cornerOf, bubbleOf, show } = base;
+  const { me, playing, name, bubbleOf, show } = base;
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<'step' | 'wall'>('step');
   const [ghost, setGhost] = useState<RastaWall | null>(null);
@@ -62,7 +62,10 @@ function RastaInner({ view, actions, bubbles, auth, notes = [], rv }: TableProps
   const rot = mySeat >= 0 ? rv.sides[mySeat] : 0;
   const myTurn = playing && mySeat >= 0 && rv.turnId === view.meId && !rv.end;
   const live = myTurn && !busy;
-  const total = rastaWallsOf(rv.seats.length);
+  // walls each seat started with (3 players: one fewer for the open run)
+  const totalOf = (id: string) => rastaWallsOf(rv.seats.length, rv.sides[Math.max(0, seatOf(id))]);
+  // rails by where each runner starts on my turned board: me near left, then left, top, right (3 players too)
+  const cornerOf = (id: string) => ['bl', 'tl', 'tr', 'br'][(rv.sides[Math.max(0, seatOf(id))] - rot + 4) % 4];
   const leftOf = (id: string) => rv.wallsLeft[id] ?? 0;
   const myLeft = leftOf(view.meId);
   const why = ghost ? wallWhy(rv, ghost, myLeft) : null;
@@ -188,7 +191,7 @@ function RastaInner({ view, actions, bubbles, auth, notes = [], rv }: TableProps
   const infoMine = mySeat >= 0 && (
     <p className="tinfo-counts">
       <span>{`🏁 Your path: ${myDist ?? '–'} steps`}</span>
-      <span>{`🧱 Walls left: ${myLeft} of ${total}`}</span>
+      <span>{`🧱 Walls left: ${myLeft} of ${totalOf(view.meId)}`}</span>
       <span>{`🔁 Turn ${rv.moves + 1} of ${RASTA_TURN_LIMIT}`}</span>
     </p>
   );
@@ -256,7 +259,7 @@ function RastaInner({ view, actions, bubbles, auth, notes = [], rv }: TableProps
                 icon={chipOf(id)}
               >
                 <span className="rr-seat-row">
-                  <Bricks left={leftOf(id)} total={total} />
+                  <Bricks left={leftOf(id)} total={totalOf(id)} />
                   {plus > 0 && (
                     <b className="rr-plus" style={{ ['--pc' as string]: colorOf(id) } as CSSProperties} data-no-translate>{`+${plus}`}</b>
                   )}

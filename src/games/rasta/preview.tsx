@@ -1,4 +1,4 @@
-// Dev only (?rastaPreview=1|mid|over&n=2|4): Rasta Rok on a fake room, rules from the shared helpers, bots walk their shortest path
+// Dev only (?rastaPreview=1|mid|over&n=2|3|4): Rasta Rok on a fake room, rules from the shared helpers, bots walk their shortest path
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GAME_LOOKS, rastaAtGoal, rastaCanWall, rastaDist, rastaOpen, rastaSideOf, rastaStart, rastaSteps, rastaWallsOf, type RastaMoveInput, type RastaView, type RoomView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeView } from '../turnkit/fakeRoom';
@@ -55,13 +55,13 @@ const dressed = (view: RoomView): RoomView => ({ ...view, players: view.players.
 export function RastaPreview() {
   const q = new URLSearchParams(location.search);
   const mode = q.get('rastaPreview') ?? '1';
-  const n = q.get('n') === '4' ? 4 : 2;
+  const n = q.get('n') === '4' ? 4 : q.get('n') === '3' ? 3 : 2;
   const ids = FAKE_IDS.slice(0, n);
   const [v, setV] = useState<RastaView>(() => {
     const sides = ids.map((_, i) => rastaSideOf(i, n));
     const pawns = sides.map(rastaStart);
     let s: RastaView = {
-      seats: ids, sides, pawns, walls: [], wallsLeft: Object.fromEntries(ids.map((id) => [id, rastaWallsOf(n)])), starter: 'me', turnId: 'me',
+      seats: ids, sides, pawns, walls: [], wallsLeft: Object.fromEntries(ids.map((id, i) => [id, rastaWallsOf(n, sides[i])])), starter: 'me', turnId: 'me',
       dist: {}, steps: [], moves: 0, last: null, winner: null, end: null, places: {},
     };
     s.dist = dists(s);

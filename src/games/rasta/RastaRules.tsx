@@ -9,7 +9,8 @@ export function rastaRuleLines(): string[] {
     'On your turn, step one square (not diagonally), or place a wall to slow someone down.',
     "Walls are 2 squares long, can't cross or overlap, and must always leave everyone a way through.",
     'Meet a goti? Jump over it, or step beside it if a wall is behind.',
-    'With 2 players you have 10 walls each, with 4 players 5.',
+    'For 2, 3 or 4 players. Walls each: 10 with 2 players, 7 with 3, 5 with 4.',
+    'With 3 players one runner heads for the empty edge: they get 6 walls instead of 7 and never go first.',
     'First to the far side wins.',
   ];
 }
@@ -37,7 +38,9 @@ export function RastaRules(_props: { config?: GameConfig }) {
           <span>Tap ✓ Place.</span>
         </p>
       </section>
-      <p className="rr-rules-note">With 2 players you have 10 walls each, with 4 players 5. Dots on the courtyard show your shortest way across.</p>
+      <p className="rr-rules-note">For 2, 3 or 4 players. Walls each: 10 with 2 players, 7 with 3, 5 with 4.</p>
+      <p className="rr-rules-note">With 3 players one runner heads for the empty edge: they get 6 walls instead of 7 and never go first.</p>
+      <p className="rr-rules-note">Dots on the courtyard show your shortest way across.</p>
     </div>
   );
 }

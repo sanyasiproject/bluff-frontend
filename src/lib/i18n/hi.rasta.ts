@@ -44,14 +44,13 @@ export const D: Dict = {
   "That wall doesn't fit there": 'यह दीवार वहाँ नहीं लग सकती',
   'That wall would shut someone in': 'यह दीवार किसी का रास्ता पूरा बंद कर देगी',
   "You can't step there": 'आप वहाँ नहीं चल सकते',
-  'Rasta Rok is for 2 or 4 players': 'रास्ता रोक 2 या 4 खिलाड़ियों के लिए है',
+  'Rasta Rok is for 2 to 4 players': 'रास्ता रोक 2 से 4 खिलाड़ियों के लिए है',
   // rules
   'How to play Rasta Rok': 'रास्ता रोक कैसे खेलें',
   'Race your goti to the far side of the courtyard.': 'अपनी गोटी को आँगन के उस पार पहुँचाओ।',
   'On your turn, step one square (not diagonally), or place a wall to slow someone down.': 'अपनी बारी में एक खाना चलो (तिरछा नहीं), या किसी को धीमा करने के लिए दीवार लगाओ।',
   "Walls are 2 squares long, can't cross or overlap, and must always leave everyone a way through.": 'दीवारें 2 खाने लंबी होती हैं, एक-दूसरे को काट या ढक नहीं सकतीं, और सबके लिए हमेशा एक रास्ता छोड़ना ज़रूरी है।',
   'Meet a goti? Jump over it, or step beside it if a wall is behind.': 'सामने गोटी है? उसके ऊपर से कूदो, या पीछे दीवार हो तो उसके बगल में चलो।',
-  'With 2 players you have 10 walls each, with 4 players 5.': '2 खिलाड़ियों में हर किसी के पास 10 दीवारें, 4 में 5।',
   'First to the far side wins.': 'जो पहले उस पार पहुँचे, वो जीते।',
   'Glowing tiles show your steps. For a wall, tap 🧱 Wall, tap a groove, tap it again to turn it, then ✓ Place.': 'चमकते पत्थर आपके कदम दिखाते हैं। दीवार के लिए 🧱 दीवार दबाओ, कोई दरार टैप करो, घुमाने के लिए फिर टैप करो, फिर ✓ लगाओ।',
   'A green wall can go there; a red one says why not.': 'हरी दीवार वहाँ लग सकती है; लाल दीवार बताती है कि क्यों नहीं।',
@@ -77,7 +76,9 @@ export const D: Dict = {
   'Tap the same spot again to turn it, or slide your finger to move it.': 'घुमाने के लिए उसी जगह फिर टैप करो, या खिसकाने के लिए उँगली सरकाओ।',
   'Green ✓ means it fits; red ✕ says why not. A +2 over a rival shows how much it slows them.': 'हरा ✓ मतलब दीवार लग सकती है; लाल ✕ बताता है क्यों नहीं। विरोधी के ऊपर +2 दिखाता है कि वह उन्हें कितना धीमा करेगी।',
   'Tap ✓ Place.': '✓ लगाओ दबाओ।',
-  'With 2 players you have 10 walls each, with 4 players 5. Dots on the courtyard show your shortest way across.': '2 खिलाड़ियों में हर किसी के पास 10 दीवारें, 4 में 5। आँगन पर बिंदु आपका सबसे छोटा रास्ता दिखाते हैं।',
+  'For 2, 3 or 4 players. Walls each: 10 with 2 players, 7 with 3, 5 with 4.': '2, 3 या 4 खिलाड़ियों के लिए। हर किसी की दीवारें: 2 खिलाड़ियों में 10, 3 में 7, 4 में 5।',
+  'With 3 players one runner heads for the empty edge: they get 6 walls instead of 7 and never go first.': '3 खिलाड़ियों में एक खिलाड़ी खाली किनारे की ओर दौड़ता है: उसे 7 की जगह 6 दीवारें मिलती हैं और वह कभी पहली चाल नहीं चलता।',
+  'Dots on the courtyard show your shortest way across.': 'आँगन पर बिंदु आपका सबसे छोटा रास्ता दिखाते हैं।',
 };
 
 export const P: Pattern[] = [
