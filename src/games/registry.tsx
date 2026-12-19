@@ -38,6 +38,18 @@ import { ChompRules } from './chomp/ChompRules';
 import { DomineeringRules } from './domineering/DomineeringRules';
 import { AainaRules } from './aaina/AainaRules';
 import { KhazanaRules } from './khazana/KhazanaRules';
+import { BarsaatRules } from './barsaat/BarsaatRules';
+import { HaddRules } from './hadd/HaddRules';
+import { MelaRules } from './mela/MelaRules';
+import { ImliRules } from './imli/ImliRules';
+import { HissaRules } from './hissa/HissaRules';
+import { DhoopRules } from './dhoop/DhoopRules';
+import { RaatBazaarRules } from './raatbazaar/RaatBazaarRules';
+import { BandarRules } from './bandar/BandarRules';
+import { HawaRules } from './hawa/HawaRules';
+import { JhoomarRules } from './jhoomar/JhoomarRules';
+import { KhotaSikkaRules } from './khotasikka/KhotaSikkaRules';
+import { MirchiRules } from './mirchi/MirchiRules';
 import { LOADED, loadTable } from './tableLoaders';
 
 export interface TableProps {
@@ -93,6 +105,18 @@ export const PLUGGED: Record<PluggedKind, PluggedEntry> = {
   domineering: { Table: lazyTable('domineering'), Rules: DomineeringRules },
   aaina: { Table: lazyTable('aaina'), Rules: AainaRules },
   khazana: { Table: lazyTable('khazana'), Rules: KhazanaRules },
+  barsaat: { Table: lazyTable('barsaat'), Rules: BarsaatRules },
+  hadd: { Table: lazyTable('hadd'), Rules: HaddRules },
+  hawa: { Table: lazyTable('hawa'), Rules: HawaRules },
+  jhoomar: { Table: lazyTable('jhoomar'), Rules: JhoomarRules },
+  khotasikka: { Table: lazyTable('khotasikka'), Rules: KhotaSikkaRules },
+  bandar: { Table: lazyTable('bandar'), Rules: BandarRules },
+  mirchi: { Table: lazyTable('mirchi'), Rules: MirchiRules },
+  raatbazaar: { Table: lazyTable('raatbazaar'), Rules: RaatBazaarRules },
+  hissa: { Table: lazyTable('hissa'), Rules: HissaRules },
+  imli: { Table: lazyTable('imli'), Rules: ImliRules },
+  dhoop: { Table: lazyTable('dhoop'), Rules: DhoopRules },
+  mela: { Table: lazyTable('mela'), Rules: MelaRules },
 };
 
 /** App: the table of whichever registry game the room is playing */

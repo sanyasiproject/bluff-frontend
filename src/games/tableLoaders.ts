@@ -43,6 +43,18 @@ export const TABLE_LOADS: Record<PluggedKind, Load> = {
   domineering: () => import('./domineering/DomineeringTable').then((m) => m.DomineeringTable),
   aaina: () => import('./aaina/AainaTable').then((m) => m.AainaTable),
   khazana: () => import('./khazana/KhazanaTable').then((m) => m.KhazanaTable),
+  barsaat: () => import('./barsaat/BarsaatTable').then((m) => m.BarsaatTable),
+  hadd: () => import('./hadd/HaddTable').then((m) => m.HaddTable),
+  hawa: () => import('./hawa/HawaTable').then((m) => m.HawaTable),
+  jhoomar: () => import('./jhoomar/JhoomarTable').then((m) => m.JhoomarTable),
+  khotasikka: () => import('./khotasikka/KhotaSikkaTable').then((m) => m.KhotaSikkaTable),
+  bandar: () => import('./bandar/BandarTable').then((m) => m.BandarTable),
+  mirchi: () => import('./mirchi/MirchiTable').then((m) => m.MirchiTable),
+  raatbazaar: () => import('./raatbazaar/RaatBazaarTable').then((m) => m.RaatBazaarTable),
+  hissa: () => import('./hissa/HissaTable').then((m) => m.HissaTable),
+  imli: () => import('./imli/ImliTable').then((m) => m.ImliTable),
+  dhoop: () => import('./dhoop/DhoopTable').then((m) => m.DhoopTable),
+  mela: () => import('./mela/MelaTable').then((m) => m.MelaTable),
 };
 
 const started = new Set<PluggedKind>();

@@ -1,0 +1,229 @@
+/* ---------- Barsaat, wide layout: a monsoon dusk, player cards on the left rail, the board in the middle, the dock on the right ---------- */
+
+.table.bs-table {
+  --rail-w: clamp(150px, 21vw, 270px);
+}
+
+/* warm dusk with a lamp over the board, tinted by my colour (or the picker's in the draft) */
+.table.bs-table .lu-room.bs-room {
+  overflow: hidden;
+  background:
+    radial-gradient(46% 52% at 50% 52%, color-mix(in srgb, var(--turn-col, #fff) 12%, transparent), transparent 72%),
+    radial-gradient(60% 60% at 50% 50%, rgba(255, 214, 140, 0.14), transparent 72%),
+    radial-gradient(130% 120% at 50% 55%, transparent 45%, rgba(3, 2, 1, 0.85) 100%),
+    linear-gradient(180deg, #17120d 0%, #070605 100%);
+}
+
+/* faint rain streaks on the walls */
+.bs-room::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(105deg, transparent 0 22px, rgba(160, 200, 255, 0.05) 22px 23px);
+  opacity: 0.8;
+}
+
+.bs-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* my move: the board glows in my colour */
+.bs-stage::before {
+  content: '';
+  position: absolute;
+  inset: 2%;
+  border-radius: 10%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--turn-col) 26%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.pt-my-turn .bs-stage::before {
+  opacity: 1;
+}
+
+.bs-stage .bs-frame {
+  position: relative;
+}
+
+/* players on the left rail, clear of the room chip */
+.pr-rail.bs-seats {
+  top: calc(var(--pr-top) + 10px);
+  justify-content: center;
+}
+
+.bs-row {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.bs-row.locked {
+  background: rgba(105, 240, 174, 0.16);
+  color: #b9f6ca;
+  animation: pt-pop 0.35s var(--spring) backwards;
+}
+
+.bs-row.wait {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e8dcc0;
+}
+
+.bs-row.gain {
+  background: color-mix(in srgb, var(--pc) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pc) 60%, transparent);
+  color: #fff;
+  animation: pt-pop 0.4s var(--spring) backwards;
+}
+
+.bs-row.out {
+  background: rgba(255, 255, 255, 0.08);
+  color: #d8cfc0;
+}
+
+.bs-row.dam,
+.bs-row.extra {
+  padding: 1px 5px;
+  background: rgba(165, 116, 63, 0.3);
+  color: #ffe0b2;
+}
+
+/* the dock on the right rail */
+.pr-rail.bs-side {
+  justify-content: center;
+}
+
+.bs-side .bs-dock {
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+/* short phones: up to five cards and the dock squeeze in */
+@media (max-height: 460px) {
+  .bs-seats[data-n='3'],
+  .bs-seats[data-n='4'],
+  .bs-seats[data-n='5'] {
+    gap: 5px;
+  }
+
+  .bs-seats:is([data-n='3'], [data-n='4'], [data-n='5']) .pr-seat {
+    padding: 4px 8px;
+    border-radius: 14px;
+  }
+
+  .bs-seats:is([data-n='3'], [data-n='4'], [data-n='5']) .pr-seat .seat > .avatar {
+    grid-row: 1 / 3;
+    grid-column: 1;
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 0 4px var(--pc);
+  }
+
+  /* name and chip beside the avatar, points on the right */
+  .bs-seats:is([data-n='3'], [data-n='4'], [data-n='5']) .pr-seat .seat {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 2px 8px;
+  }
+
+  .bs-seats:is([data-n='3'], [data-n='4'], [data-n='5']) .pr-seat .seat-name {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .bs-seats:is([data-n='3'], [data-n='4'], [data-n='5']) .pr-seat .cm-chip {
+    grid-row: 2;
+    grid-column: 2;
+    margin-top: 0;
+  }
+
+  .bs-seats:is([data-n='3'], [data-n='4'], [data-n='5']) .pr-seat .pr-stat {
+    grid-row: 1 / 3;
+    grid-column: 3;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .bs-seats:is([data-n='3'], [data-n='4'], [data-n='5']) .pr-num {
+    font-size: 19px;
+  }
+
+  .bs-seats:is([data-n='3'], [data-n='4'], [data-n='5']) .pr-extra {
+    margin-top: 2px;
+  }
+
+  /* four or five cards: no colour chip, the lock row only */
+  .bs-seats:is([data-n='4'], [data-n='5']) .pr-seat .cm-chip,
+  .bs-seats:is([data-n='4'], [data-n='5']) .bs-row.gain,
+  .bs-seats:is([data-n='4'], [data-n='5']) .bs-row.extra {
+    display: none;
+  }
+
+  .bs-seats[data-n='5'] .pr-seat {
+    padding: 3px 8px;
+  }
+
+  .bs-seats[data-n='5'] .pr-seat .seat > .avatar {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+
+  .bs-seats[data-n='5'] .pr-extra {
+    margin-top: 0;
+  }
+
+  .bs-dock {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .bs-rounds {
+    padding-bottom: 10px;
+  }
+
+  .bs-act,
+  .bs-clear,
+  .bs-lock {
+    min-height: 40px;
+  }
+
+  .bs-log li:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+/* big screens: a roomier dock */
+@media (min-height: 640px) and (min-width: 900px) {
+  .bs-dock {
+    gap: 12px;
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .bs-round b {
+    font-size: 15px;
+  }
+
+  .bs-preview {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-table *,
+  .bs-rules * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

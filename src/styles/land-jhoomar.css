@@ -1,0 +1,226 @@
+/* ---------- Jhoomar (Wide): players on the left, the chandelier in its walnut frame in the middle, the pick and the log on the right ---------- */
+
+.table.jm-table {
+  --jm-left: clamp(146px, 18vw, 240px);
+  --jm-right: clamp(176px, 21vw, 280px);
+  --jm-l: max(8px, env(safe-area-inset-left));
+  --jm-r: max(8px, env(safe-area-inset-right));
+  --jm-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+/* a warm lamp over a dark room, the mover's colour faintly */
+.table.jm-table .lu-room.jm-room {
+  background:
+    radial-gradient(45% 50% at 50% 50%, color-mix(in srgb, var(--turn-col) 12%, transparent), transparent 72%),
+    radial-gradient(60% 60% at 50% 45%, rgba(255, 214, 140, 0.14), transparent 72%),
+    linear-gradient(180deg, #17120d 0%, #070605 100%);
+}
+
+.jm-layout {
+  position: absolute;
+  top: var(--pr-top);
+  bottom: var(--jm-bottom);
+  left: var(--jm-l);
+  right: var(--jm-r);
+  z-index: 3;
+  display: grid;
+  grid-template-columns: var(--jm-left) minmax(0, 1fr) var(--jm-right);
+  gap: 10px;
+}
+
+.jm-seats {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding-top: 6px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.jm-seats .seat-bubble {
+  top: 50%;
+  left: calc(100% + 14px);
+  translate: 0 -50%;
+}
+
+.jm-seats .seat-bubble::before {
+  display: none;
+}
+
+/* five players: smaller cards so all fit */
+.jm-seats[data-n='5'] {
+  gap: 6px;
+}
+
+.jm-seats[data-n='5'] .jm-seat.pr-seat,
+.jm-seats[data-n='4'] .jm-seat.pr-seat {
+  padding: 5px 8px 4px;
+}
+
+.jm-seats[data-n='5'] .jm-seat .seat > .avatar {
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+}
+
+.jm-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 3px;
+  color: #fff3c4;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.jm-board {
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+}
+
+.pt-my-turn .jm-frame {
+  box-shadow:
+    inset 0 0 34px rgba(0, 0, 0, 0.55),
+    0 0 24px 4px color-mix(in srgb, var(--turn-col) 50%, transparent),
+    0 14px 32px rgba(0, 0, 0, 0.6);
+}
+
+.jm-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding-top: 6px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.jm-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: rgba(246, 233, 200, 0.75);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.jm-act {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.jm-hint {
+  margin: 0;
+  color: #f6e9c8;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.jm-pick {
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(246, 196, 83, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(246, 196, 83, 0.45);
+  animation: jm-pop 0.2s ease-out;
+}
+
+.jm-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.jm-pick-row b {
+  margin-right: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.jm-pick small {
+  color: #ffe08a;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.jm-go {
+  min-height: 44px;
+  font-weight: 900;
+}
+
+.jm-log {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.jm-log p {
+  margin: 0;
+  color: rgba(246, 233, 200, 0.82);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.jm-log p:first-child {
+  color: #fff3c4;
+}
+
+.jm-over-line {
+  margin: 6px 0 0;
+  color: #ffe08a;
+  font-weight: 800;
+  text-align: center;
+}
+
+.jm-bead-icon {
+  flex: none;
+  vertical-align: middle;
+}
+
+@keyframes jm-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jm-pick {
+    animation: none;
+  }
+}
+
+/* an upright window: the cards in a row on top, the panel under the chandelier */
+@media (orientation: portrait) {
+  .jm-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(240px, 1fr) auto;
+    overflow-y: auto;
+  }
+
+  .jm-seats {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px 8px;
+    padding-top: 12px;
+  }
+
+  .jm-seats > * {
+    flex: 1 1 120px;
+  }
+}

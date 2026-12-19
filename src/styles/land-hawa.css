@@ -1,0 +1,196 @@
+/* ---------- Hawa Ka Rukh (Wide): pilots on the left, the strip in a walnut frame with the timeline and log in the middle, the controls on the right ---------- */
+
+.table.hw-table {
+  --hw-left: clamp(132px, 16vw, 230px);
+  --hw-right: clamp(196px, 23vw, 300px);
+  --hw-gap: 10px;
+  --hw-l: max(8px, env(safe-area-inset-left));
+  --hw-r: max(8px, env(safe-area-inset-right));
+  --hw-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+/* a warm lamp over a dark table, tinted by my colour */
+.table.hw-table .lu-room.hw-room {
+  background:
+    radial-gradient(45% 50% at 50% 45%, rgba(255, 214, 140, 0.14), transparent 72%),
+    radial-gradient(40% 45% at 50% 45%, color-mix(in srgb, var(--turn-col) 10%, transparent), transparent 72%),
+    radial-gradient(120% 110% at 50% 60%, transparent 45%, rgba(0, 0, 0, 0.78) 100%),
+    linear-gradient(180deg, #17120d 0%, #070605 100%);
+}
+
+.hw-layout {
+  position: absolute;
+  top: var(--pr-top);
+  bottom: var(--hw-bottom);
+  left: var(--hw-l);
+  right: var(--hw-r);
+  z-index: 3;
+  display: grid;
+  grid-template-columns: var(--hw-left) minmax(0, 1fr) var(--hw-right);
+  gap: var(--hw-gap);
+}
+
+/* the pilots' cards, one above the other */
+.hw-seats {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding-top: 6px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.hw-seats .seat-bubble {
+  top: 50%;
+  left: calc(100% + 14px);
+  translate: 0 -50%;
+}
+
+.hw-seats .seat-bubble::before {
+  display: none;
+}
+
+.hw-seat .pr-extra {
+  margin-top: 3px;
+}
+
+.pr-seat.hw-seat.locked {
+  box-shadow:
+    inset 0 0 0 2px #86e3a4,
+    0 0 14px rgba(134, 227, 164, 0.35),
+    0 10px 22px rgba(4, 2, 16, 0.55);
+}
+
+.hw-seat-line {
+  display: flex;
+  align-items: center;
+  min-height: 16px;
+}
+
+.hw-tick,
+.hw-tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(246, 233, 200, 0.75);
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.hw-tick.on {
+  background: rgba(134, 227, 164, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(134, 227, 164, 0.7);
+  color: #c9f5d6;
+  animation: pt-pop 0.35s var(--spring, ease-out) backwards;
+}
+
+.hw-token {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #10131a;
+  background: var(--pc);
+  color: #10131a;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.hw-seats.many {
+  gap: 7px;
+}
+
+.hw-seats.many .pr-seat {
+  padding: 6px 8px 5px;
+}
+
+.hw-seats.many .pr-seat .seat > .avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 16px;
+}
+
+.hw-seats.many .pr-num {
+  font-size: min(24px, 20cqi);
+}
+
+.hw-seats.crowd .pr-seat .seat > .avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+}
+
+/* the middle: strip, timeline and layer buttons, then the log */
+.hw-mid {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.hw-boardwrap {
+  position: relative;
+  min-width: 0;
+}
+
+.pt-my-turn .hw-frame {
+  box-shadow:
+    inset 0 0 30px rgba(0, 0, 0, 0.55),
+    0 0 0 1.5px rgba(0, 0, 0, 0.45),
+    0 0 24px 4px color-mix(in srgb, var(--turn-col) 45%, transparent),
+    0 14px 34px rgba(0, 0, 0, 0.55);
+}
+
+.hw-under {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* short phones */
+@media (max-height: 420px) {
+  .hw-frame {
+    padding: 4px;
+    border-width: 6px;
+    border-radius: 16px;
+  }
+
+  .hw-seats:not(.many) .pr-seat .seat > .avatar {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* an upright window: cards in a row on top, the panel under the strip */
+@media (orientation: portrait) {
+  .hw-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    overflow-y: auto;
+  }
+
+  .hw-seats {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px 8px;
+    padding-top: 10px;
+    overflow: visible;
+  }
+
+  .hw-seats > * {
+    flex: 1 1 120px;
+  }
+}

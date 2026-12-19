@@ -1,0 +1,168 @@
+/* ---------- Mela Maidan, wide layout: the fair at night, player cards on the left rail, the stall panel on the right ---------- */
+
+.table.ml-table {
+  --rail-w: clamp(150px, 21vw, 270px);
+}
+
+/* a warm night sky with festoon light, tinted by whoever's turn it is */
+.table.ml-table .lu-room.ml-room {
+  overflow: hidden;
+  background:
+    radial-gradient(46% 52% at 50% 52%, color-mix(in srgb, var(--turn-col, #fff) 12%, transparent), transparent 72%),
+    radial-gradient(60% 40% at 50% 0%, rgba(255, 214, 140, 0.16), transparent 72%),
+    radial-gradient(130% 120% at 50% 55%, transparent 45%, rgba(4, 3, 2, 0.85) 100%),
+    linear-gradient(180deg, #17120d 0%, #070605 100%);
+}
+
+/* a string of fair lights along the top */
+.ml-room::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22px;
+  background: radial-gradient(circle, rgba(255, 214, 140, 0.55) 0 2px, transparent 3px) 0 6px / 34px 22px repeat-x;
+  opacity: 0.6;
+}
+
+/* the fairground between the rails, as big as it can be */
+.ml-stage {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--pr-top) + 2px);
+  bottom: max(6px, env(safe-area-inset-bottom));
+  left: calc(var(--pr-safe) + var(--rail-w) + var(--pr-gap));
+  right: calc(var(--pr-safe) + var(--rail-w) + var(--pr-gap));
+}
+
+/* my turn: a soft glow in my colour under the fair */
+.ml-stage::before {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border-radius: 30%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--turn-col) 26%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.pt-my-turn .ml-stage::before {
+  opacity: 1;
+}
+
+/* players: all on the left rail */
+.pr-rail.ml-seats {
+  top: calc(var(--pr-top) + 10px);
+  justify-content: center;
+}
+
+.ml-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ml-bonus {
+  color: #ffe08a;
+}
+
+/* four or five players: slimmer cards so they all fit */
+.ml-seats[data-n='4'],
+.ml-seats[data-n='5'] {
+  gap: 6px;
+}
+
+.ml-seats[data-n='4'] .pr-seat,
+.ml-seats[data-n='5'] .pr-seat {
+  padding: 5px 8px 5px;
+  border-radius: 14px;
+}
+
+.ml-seats[data-n='4'] .pr-seat .seat > .avatar,
+.ml-seats[data-n='5'] .pr-seat .seat > .avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 16px;
+}
+
+.ml-seats[data-n='4'] .pr-num,
+.ml-seats[data-n='5'] .pr-num {
+  font-size: min(26px, 20cqi);
+}
+
+.ml-seats[data-n='4'] .pr-extra,
+.ml-seats[data-n='5'] .pr-extra {
+  margin-top: 2px;
+}
+
+.ml-seats[data-n='5'] .pr-pill {
+  top: -9px;
+  font-size: 10px;
+}
+
+/* short phones with five players: the stall count row gives way */
+@media (max-height: 420px) {
+  .ml-seats[data-n='5'] .pr-extra {
+    display: none;
+  }
+
+  .ml-seats[data-n='5'] .pr-seat .seat > .avatar {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* the panel on the right rail */
+.pr-rail.ml-side {
+  justify-content: center;
+}
+
+.ml-side .ml-panel {
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+@media (max-height: 420px) {
+  .ml-side .ml-panel {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .ml-side .ml-log li:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+.ml-info .tinfo-counts {
+  flex-wrap: wrap;
+}
+
+/* the game over recap in the podium box */
+.pt-over .ml-recap {
+  color: #f6e9c8;
+}
+
+/* an upright window: cards above, the panel below, the fair between */
+@media (orientation: portrait) {
+  .ml-stage {
+    top: calc(var(--pr-top) + 120px);
+    bottom: 230px;
+    left: 8px;
+    right: 8px;
+  }
+
+  .pr-rail.ml-seats {
+    top: calc(var(--pr-top) + 6px);
+  }
+
+  .pr-rail.ml-side {
+    top: auto;
+    max-height: 220px;
+  }
+}
