@@ -1,4 +1,4 @@
-// Dev only (?homePreview=guest|busy, ?lobbyPreview=ludo (&busy=1 signed in with unread messages), &host=0 a player who isn't the host, &watch=1 a watcher, &pairs=1 Pair up on with 2 more people): Home and the lobby on fake data, no server
+// Dev only (?homePreview=guest|busy, ?lobbyPreview=ludo (&busy=1 signed in with unread messages), &host=0 a player who isn't the host, &watch=1 a watcher, &pairs=1 Pair up on with 2 more people, &swap=out|in my ask to swap sides or one to me): Home and the lobby on fake data, no server
 import { useMemo, useState } from 'react';
 import { Home } from '../components/Home';
 import { Lobby } from '../components/Lobby';
@@ -59,10 +59,12 @@ export function LobbyPreview() {
   // Pair up: sides of 2 in seat order, as many as the server makes
   const sideCount = Math.min(gameInfo(kind).maxPlayers, Math.max(2, Math.ceil(players.length / 2)));
   const sides = config.pairs ? Array.from({ length: sideCount }, (_, i) => players.slice(i * 2, i * 2 + 2).map((p) => p.id)) : null;
+  const swap = q.get('swap');
+  const swapAsks = swap === 'out' ? [{ fromId: 'me', toId: 'b2' }] : swap === 'in' ? [{ fromId: 'p1', toId: 'me' }] : [];
   const view = {
     code: 'DEVX', meId: 'me', hostId: host ? 'me' : 'h1', phase: 'lobby', config, sides,
     players,
-    watchers: watch ? [player('me', 'You', false)] : [], turnId: null, watchRequests: [], swapAsks: [], slots: null, teams: null, leftPlayers: [], winnerIds: [], loserIds: [],
+    watchers: watch ? [player('me', 'You', false)] : [], turnId: null, watchRequests: [], swapAsks, slots: null, teams: null, leftPlayers: [], winnerIds: [], loserIds: [],
   } as unknown as RoomView;
   const actions = useMemo(
     () => new Proxy({} as Actions, { get: (_t, k) => (k === 'setConfig' ? async (c: GameConfig) => (setConfig(c), null) : k === 'toast' ? console.info : noop) }),

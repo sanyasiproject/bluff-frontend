@@ -35,6 +35,11 @@
   font-weight: 800;
 }
 
+/* 🔄 Name buttons (ask to swap sides) wrap under the names when the line is full */
+.side-line:has(.side-swap) {
+  flex-wrap: wrap;
+}
+
 /* at a table: "👥 You & Asha" for a few seconds, small, under the top bar's middle; never takes a tap */
 .shared-seat-tag {
   position: fixed;
@@ -215,5 +220,20 @@
 
   .side-slot.go .side-slot-label {
     color: var(--gold);
+  }
+
+  /* someone on another side: 🔄 asks them to swap sides (the 2v2 swap button, at the avatar's top left) */
+  .side-member .room-swap {
+    top: -6px;
+    right: auto;
+    left: 0;
+  }
+
+  /* my ask waits on this side: "Asked Ravi…" in gold */
+  .side-tag.asked {
+    max-width: 140px;
+    overflow: hidden;
+    color: var(--gold);
+    text-overflow: ellipsis;
   }
 }

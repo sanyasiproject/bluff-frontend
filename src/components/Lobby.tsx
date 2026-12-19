@@ -50,7 +50,7 @@ import { liveCount, voiceSelf, watcherMuted } from '../lib/watchTalk';
 import { PresetsButton } from './RoomPresets';
 import { MyLookButton } from './MyLooks';
 import { lobbySides } from '../lib/seatShare';
-import { SidesPanel } from './SharedSeats';
+import { PairSwapPopup, SidesPanel } from './SharedSeats';
 
 /** a player's division and tier, small, for lobby rows at a ranked table */
 function RankMini({ rank }: { rank: NonNullable<PublicPlayer['rank']> }) {
@@ -546,6 +546,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
         </PlayerSheet>
       )}
       <SwapPopup view={view} actions={actions} />
+      <PairSwapPopup view={view} actions={actions} />
       {removing && (
         <ConfirmBox
           title={`Remove ${removing.name} from the room?`}

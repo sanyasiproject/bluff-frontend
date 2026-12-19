@@ -220,6 +220,8 @@ export function LobbyRoom(props: Props) {
   const growSide = !!props.sides && props.sides.length < maxSides && props.sides.every((ids) => ids.length >= 2) && !props.seatsFull;
   // moving away never leaves my side empty (the server refuses it)
   const mySideFull = (props.sides?.find((ids) => ids.includes(view.meId))?.length ?? 0) >= 2;
+  // ask anyone on another side to swap sides with me (never in cup rooms; watchers have no side)
+  const canSwap = !!me && !!sideRail?.near && !view.cupMatch;
   const sideCard = (s: SideSpot) => (
     <SideCard
       view={view}
@@ -230,6 +232,8 @@ export function LobbyRoom(props: Props) {
       onOpen={() => setSheet(!isHost && props.invite ? { kind: 'invite' } : { kind: 'seat', slot: null })}
       onPlayer={onPlayer}
       onRemove={onRemove}
+      onSwap={canSwap && !s.people.some((p) => p.id === view.meId) ? (id) => void actions.askSwap(id) : null}
+      askedId={view.swapAsks.find((a) => a.fromId === view.meId && s.people.some((p) => p.id === a.toId))?.toId ?? null}
     />
   );
   const spots = seatSpots(sideRail ? sideRail.far.length + (growSide ? 1 : 0) : far.length);

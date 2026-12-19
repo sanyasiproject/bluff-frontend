@@ -5,6 +5,7 @@ import { cx } from '../lib/cards';
 import { lobbySides, myPartners, pairsBlock, rankedTable, selfId } from '../lib/seatShare';
 import { gameInfo, pairsAllowed, type GameConfig, type RoomView } from '../types';
 import type { Actions } from '../useBluff';
+import { Backdrop } from './Overlays';
 
 /** host: 👥 Pair up · 2 per side (turn-based games; off with a reason beside 2 vs 2 or a ranked table) */
 export function PairsRow({ view, set }: { view: RoomView; set: (patch: Partial<GameConfig>) => void }) {
@@ -60,6 +61,10 @@ export function SidesPanel({ view, actions, isHost }: { view: RoomView; actions:
   const me = selfId(view);
   // moving away never leaves my side empty (the server refuses it)
   const canLeave = (sides.find((ids) => ids.includes(me))?.length ?? 0) >= 2;
+  // seated: ask anyone on another side to swap sides with me (never in cup rooms)
+  const canSwap = sides.some((ids) => ids.includes(me)) && view.players.some((p) => p.id === me) && !view.cupMatch;
+  const askedId = view.swapAsks.find((a) => a.fromId === me)?.toId ?? null;
+  const nameOf = (id: string) => view.players.find((p) => p.id === id)?.name ?? '?';
   return (
     <section className="panel sides-panel">
       <h2 className="section-title">
@@ -79,17 +84,60 @@ export function SidesPanel({ view, actions, isHost }: { view: RoomView; actions:
                   Move here
                 </button>
               )}
+              {canSwap &&
+                !mine &&
+                ids.map((id) => (
+                  <button
+                    key={id}
+                    className="btn small ghost side-swap"
+                    disabled={askedId === id}
+                    aria-label={askedId === id ? `Asked ${nameOf(id)} to swap sides` : `Swap sides with ${nameOf(id)}`}
+                    onClick={() => void actions.askSwap(id)}
+                  >
+                    {askedId === id ? `Asked ${nameOf(id)}…` : `🔄 ${nameOf(id)}`}
+                  </button>
+                ))}
             </li>
           );
         })}
       </ul>
       <p className="muted small">Two people share a side; either one can play its move. Tap Move here to switch sides.</p>
+      {canSwap && sides.some((ids) => ids.length > 0 && !ids.includes(me)) && <p className="muted small">Tap 🔄 and a name to ask them to swap sides with you.</p>}
       {isHost && view.players.length > 2 && (
         <button className="btn small ghost" onClick={() => void actions.shufflePairs()}>
           🔀 Shuffle pairs
         </button>
       )}
     </section>
+  );
+}
+
+/** Pair up: someone on another side asked to swap sides with me: Yes or No (the 2v2 swap popup's look) */
+export function PairSwapPopup({ view, actions }: { view: RoomView; actions: Actions }) {
+  const sides = lobbySides(view);
+  const me = selfId(view);
+  const ask = view.swapAsks.find((a) => a.toId === me);
+  const at = ask && sides ? sides.findIndex((ids) => ids.includes(ask.fromId)) : -1;
+  if (!ask || !sides || at < 0 || view.cupMatch) return null;
+  const name = (id: string) => view.players.find((p) => p.id === id)?.name ?? '?';
+  // after the swap I take their place: their side, with whoever else is on it
+  const partner = sides[at].find((id) => id !== ask.fromId && id !== me);
+  const no = () => void actions.answerSwap(ask.fromId, false);
+  return (
+    <Backdrop center onClose={no}>
+      <div className="confirm-box">
+        <h3>{`🔄 ${name(ask.fromId)} wants to swap sides with you`}</h3>
+        <p className="muted">{partner ? `You'd join Side ${at + 1} with ${name(partner)}.` : `You'd move to Side ${at + 1}.`}</p>
+        <div className="confirm-actions">
+          <button className="btn ghost" onClick={no}>
+            No
+          </button>
+          <button className="btn primary" onClick={() => void actions.answerSwap(ask.fromId, true)}>
+            Yes
+          </button>
+        </div>
+      </div>
+    </Backdrop>
   );
 }
 

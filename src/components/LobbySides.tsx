@@ -1,4 +1,4 @@
-// Shared seats (Pair up) in the landscape lobby: each side a card on the rail with up to 2 people; tap a side with room to move there
+// Shared seats (Pair up) in the landscape lobby: each side a card on the rail with up to 2 people; tap a side with room to move there, 🔄 to ask someone to swap sides
 import { cx } from '../lib/cards';
 import { selfId } from '../lib/seatShare';
 import type { PublicPlayer, RoomView } from '../types';
@@ -35,15 +35,20 @@ interface CardProps {
   onOpen: () => void;
   onPlayer: (id: string) => void;
   onRemove: (id: string, name: string) => void;
+  /** I play on another side: ask one of this side's people to swap sides with me */
+  onSwap?: ((id: string) => void) | null;
+  /** the one on this side I've asked to swap, while they answer */
+  askedId?: string | null;
 }
 
 /** a side on the rail: its number, up to 2 avatars with names, and a "+" while it has room */
-export function SideCard({ view, side, isHost, canMove, onMove, onOpen, onPlayer, onRemove }: CardProps) {
+export function SideCard({ view, side, isHost, canMove, onMove, onOpen, onPlayer, onRemove, onSwap, askedId }: CardProps) {
   const me = selfId(view);
   const mine = side.people.some((p) => p.id === me);
+  const asked = side.people.find((p) => p.id === askedId) ?? null;
   return (
     <div className={cx('side-card', mine && 'mine', side.people.length === 0 && 'empty')}>
-      <span className="side-tag">{mine ? 'Your side' : `Side ${side.index + 1}`}</span>
+      <span className={cx('side-tag', asked && 'asked')}>{mine ? 'Your side' : asked ? `Asked ${asked.name}…` : `Side ${side.index + 1}`}</span>
       <div className="side-row">
         {side.people.map((p) => (
           <div key={p.id} className={cx('side-member', p.id === me && 'me', !p.connected && 'offline')}>
@@ -66,6 +71,18 @@ export function SideCard({ view, side, isHost, canMove, onMove, onOpen, onPlayer
             {p.bot && isHost && (
               <button type="button" className="room-x" aria-label={`Remove ${p.name}`} onClick={() => onRemove(p.id, p.name)}>
                 ✕
+              </button>
+            )}
+            {onSwap && (
+              <button
+                type="button"
+                className="room-swap side-swap"
+                disabled={asked === p}
+                aria-label={asked === p ? `Asked ${p.name} to swap sides` : `Swap sides with ${p.name}`}
+                title={asked === p ? `Asked ${p.name} to swap sides` : `Swap sides with ${p.name}`}
+                onClick={() => onSwap(p.id)}
+              >
+                {asked === p ? '⏳' : '🔄'}
               </button>
             )}
           </div>

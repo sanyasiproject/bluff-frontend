@@ -24,6 +24,10 @@ export const D: Dict = {
   'That side is full': 'वह पक्ष भरा है',
   'Turn on Pair up first': 'पहले "जोड़ी बनाओ" चालू करें',
   'Your side would be left empty': 'आपका पक्ष खाली रह जाएगा',
+  // asking someone on another side to swap sides
+  'Tap 🔄 and a name to ask them to swap sides with you': 'जिससे पक्ष बदलना हो, 🔄 और उसका नाम दबाएँ',
+  "You're already on the same side": 'आप पहले से एक ही पक्ष में हैं',
+  'You’re already on the same side': 'आप पहले से एक ही पक्ष में हैं',
 };
 
 export const P: Pattern[] = [
@@ -37,4 +41,14 @@ export const P: Pattern[] = [
   [/^([^.]+) plays on$/, '$1 खेल जारी रखेंगे'],
   [/^(.+) is for (\d+) to (\d+) players$/, '$1 $2 से $3 खिलाड़ियों के लिए है'],
   [/^Move (\d+) to watching first$/, 'पहले $1 को देखने वालों में भेजें'],
+  // swapping sides: the buttons, my ask, the ask to me and the server's lines
+  [/^Swap sides with (.+)$/, '$1 के साथ पक्ष बदलें'],
+  [/^Asked (.+) to swap sides(…?)$/, '$1 से पक्ष बदलने को कहा$2'],
+  [/^Asked ([^·…]+)…$/, '$1 से पूछा…'],
+  [/^(.+) wants to swap sides with you$/, '$1 आपसे पक्ष बदलना चाहते हैं'],
+  [/^You['’]d join Side (\d+) with ([^.]+)$/, 'आप $2 के साथ पक्ष $1 में जाएँगे'],
+  [/^You['’]d move to Side (\d+)$/, 'आप पक्ष $1 में जाएँगे'],
+  [/^(.+) and (.+) swapped sides$/, '$1 और $2 ने पक्ष बदले'],
+  [/^(.+) asked (.+) to swap sides$/, '$1 ने $2 से पक्ष बदलने को कहा'],
+  [/^(.+) said no to swapping$/, '$1 ने पक्ष बदलने से मना किया'],
 ];
