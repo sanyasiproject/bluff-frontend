@@ -19,7 +19,8 @@ export function VoteRemoveButton({ targetId, onDone }: { targetId: string; onDon
   const room = useContext(RoomCtx);
   const [sure, setSure] = useState(false);
   // cup matches: the cup decides who plays, so no remove votes
-  if (!room?.view || room.view.cupMatch || !canStartRemoveVote(room.view, targetId)) return null;
+  // the room's view (with mates) as me the person, never a table's shared-seat id
+  if (!room?.view || room.view.cupMatch || !canStartRemoveVote({ ...room.view, meId: selfId(room.view) }, targetId)) return null;
   const name = nameIn(room.view, targetId);
   const host = targetId === room.view.hostId;
   if (!sure)

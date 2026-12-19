@@ -4,6 +4,7 @@ import '../../styles/land-coinrow-ui.css';
 import '../../styles/land-stonerow.css';
 import type { CSSProperties, ReactNode } from 'react';
 import { cx } from '../../lib/cards';
+import { useTapAgainToPlace } from '../../lib/tapPlace';
 import { coinTier } from '../coinrow/coinArt';
 
 export const STONE_RULES = [
@@ -15,6 +16,8 @@ export const STONE_RULES = [
 ];
 const OPTIONS = ['Piles: 8, 10 or 12 piles in the row.', 'Values: piles of 1 to 9 coins, or 1 to 20.'];
 const CONTROLS = ['Tap the pile with the number you want: that many piles from the left light up. Then press Take or tap it again.', 'The glowing bracket under the piles shows how far you may take.'];
+// "Tap again to place" off (the default): only Take takes
+const CONTROLS_OFF = ['Tap the pile with the number you want: that many piles from the left light up. Then press Take.', ...CONTROLS.slice(1)];
 
 /** a small row of piles: the first `lit` bracketed, the first `gone` already taken */
 export function MiniPiles({ row, lit = 0, gone = 0 }: { row: number[]; lit?: number; gone?: number }) {
@@ -43,6 +46,7 @@ function Pic({ title, sub, children }: { title: string; sub: string; children: R
 }
 
 export function StoneRowRules() {
+  const [again] = useTapAgainToPlace();
   return (
     <div className="stn-rules">
       <div className="cnr-rules-pics">
@@ -66,7 +70,7 @@ export function StoneRowRules() {
       </section>
       <section className="cnr-sec">
         <h4>Controls</h4>
-        {CONTROLS.map((l) => (
+        {(again ? CONTROLS : CONTROLS_OFF).map((l) => (
           <p key={l}>{l}</p>
         ))}
       </section>

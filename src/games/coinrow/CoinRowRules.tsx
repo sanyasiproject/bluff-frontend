@@ -3,6 +3,7 @@ import '../../styles/land-coinrow-coin.css';
 import '../../styles/land-coinrow-ui.css';
 import type { ReactNode } from 'react';
 import { cx } from '../../lib/cards';
+import { useTapAgainToPlace } from '../../lib/tapPlace';
 import { gameOpt, type GameConfig } from '../../types';
 import { Coin } from './coinArt';
 
@@ -22,6 +23,8 @@ export function coinRowRuleLines(config?: GameConfig): string[] {
 
 const OPTIONS = ['Coins: 10, 14 or 18 coins in the row.', 'Take: 1 coin a turn, or 1 or 2 coins from one end.', 'Values: coins worth 1 to 9, or 1 to 20.'];
 const CONTROLS = ['Tap a glowing end coin, then tap it again or press Take.', 'With 1 or 2: tap the next coin too, or switch between 1 coin and 2 coins.', 'Your total is the big number on your card.'];
+// "Tap again to place" off (the default): only Take takes
+const CONTROLS_OFF = ['Tap a glowing end coin, then press Take.', ...CONTROLS.slice(1)];
 
 /** a small row of coins: some lit (can take), some gone */
 export function MiniRow({ row, lit = [], gone = [], max = 9 }: { row: number[]; lit?: number[]; gone?: number[]; max?: number }) {
@@ -47,6 +50,7 @@ function Pic({ title, sub, children }: { title: string; sub: string; children: R
 }
 
 export function CoinRowRules({ config }: { config?: GameConfig }) {
+  const [again] = useTapAgainToPlace();
   return (
     <div className="cnr-rules">
       <div className="cnr-rules-pics">
@@ -73,7 +77,7 @@ export function CoinRowRules({ config }: { config?: GameConfig }) {
       </section>
       <section className="cnr-sec">
         <h4>Controls</h4>
-        {CONTROLS.map((l) => (
+        {(again ? CONTROLS : CONTROLS_OFF).map((l) => (
           <p key={l}>{l}</p>
         ))}
       </section>

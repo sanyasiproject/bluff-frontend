@@ -1,5 +1,6 @@
 // Dev only: a mind game on a fake room for two (no server): my moves go through the game's own little rules, a random bot answers
-// ?<kind>Preview=teams|teamsover|knockout|komid|koover (or &format= beside any mode) seats 4 players (knockout &n=3 for three)
+// ?<kind>Preview=teams|teamsover|knockout|komid|kome|ko2|koleft|koover (or &format= beside any mode) seats 4 players (knockout &n=3 for three)
+// knockout: komid = b2 won round 1 (misère Nim: b2 is out), kome = I won round 1 and watch, ko2 = two rounds won, koleft = b2 won and b3 left
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import type { MindSides, PluggedMove, PluggedView } from '../../types';
 import { fakeActions, fakeAuth, fakeView } from '../turnkit/fakeRoom';
@@ -12,7 +13,9 @@ export const SEATS4 = ['me', 'b1', 'b2', 'b3'];
 /** a random whole number from lo to hi */
 export const between = (lo: number, hi: number) => lo + Math.floor(Math.random() * (hi - lo + 1));
 
-const FORMAT_MODES: Record<string, string> = { teams: '1', teamsover: 'over', knockout: '1', komid: 'mid', koover: 'over' };
+const FORMAT_MODES: Record<string, string> = { teams: '1', teamsover: 'over', knockout: '1', komid: 'mid', kome: 'them', ko2: '1', koleft: '1', koover: 'over' };
+/** knockout modes: who is already done (won a round, or misère: out), who left, and the round */
+const KO_MODES: Record<string, { out: number[]; left: number[] }> = { knockout: { out: [], left: [] }, koover: { out: [], left: [] }, komid: { out: [2], left: [] }, kome: { out: [0], left: [] }, ko2: { out: [2, 1], left: [] }, koleft: { out: [2, 3], left: [3] } };
 
 /** the game's own mode once the format words are taken out (?nimPreview=komid → "mid") */
 export const baseMode = (mode: string) => FORMAT_MODES[mode] ?? mode;
@@ -21,12 +24,17 @@ export const baseMode = (mode: string) => FORMAT_MODES[mode] ?? mode;
 export function previewSides(mode: string): MindSides & { seats: string[] } {
   const q = new URLSearchParams(location.search);
   const fmt = q.get('format') ?? mode;
-  if (fmt.startsWith('teams')) return { seats: SEATS4, format: 'teams', teams: [['me', 'b2'], ['b1', 'b3']], out: [], round: 1, winnerIds: [] };
-  if (fmt === 'knockout' || fmt === 'komid' || fmt === 'koover') {
+  if (fmt.startsWith('teams')) return { seats: SEATS4, format: 'teams', teams: [['me', 'b2'], ['b1', 'b3']], out: [], left: [], round: 1, winnerIds: [] };
+  const ko = KO_MODES[fmt];
+  if (ko) {
     const seats = SEATS4.slice(0, Math.min(4, Math.max(3, Number(q.get('n')) || 4)));
-    return { seats, format: 'knockout', teams: null, out: fmt === 'komid' ? [seats[2]] : [], round: fmt === 'komid' ? 2 : 1, winnerIds: [] };
+    const pickSeats = (xs: number[]) => xs.map((i) => seats[i]).filter(Boolean);
+    const out = pickSeats(ko.out);
+    const left = pickSeats(ko.left);
+    // a fresh deal per round won (leaving starts none)
+    return { seats, format: 'knockout', teams: null, out, left, round: 1 + out.length - left.length, winnerIds: [] };
   }
-  return { seats: SEATS, format: 'duel', teams: null, out: [], round: 1, winnerIds: [] };
+  return { seats: SEATS, format: 'duel', teams: null, out: [], left: [], round: 1, winnerIds: [] };
 }
 
 /** the next seat still in after `who` that passes `ok` */
@@ -41,8 +49,20 @@ function nextSeat(v: MindCore, who: string, ok: (s: string) => boolean = () => t
 
 const sideOf = (v: MindCore, id: string) => (v.teams ? (v.teams[0].includes(id) ? 0 : 1) : -1);
 
+/** places for knockout's done players in order: round winners the best place still open (misère: the worst), leavers the worst */
+export function koPlaces(v: Pick<MindCore, 'seats' | 'out' | 'left' | 'places'>, lastWins: boolean): Record<string, number> {
+  const places = { ...v.places };
+  for (const id of v.out) {
+    if (places[id]) continue;
+    const taken = new Set(Object.values(places));
+    const open = v.seats.map((_, i) => i + 1).filter((p) => !taken.has(p));
+    places[id] = lastWins && !v.left.includes(id) ? open[0] : open[open.length - 1];
+  }
+  return places;
+}
+
 /** after a move: the other player's turn, or the end with places */
-// teams: the next player on the other team; knockout: someone out, then a wait for the fresh deal
+// teams: the next player on the other team; knockout: the round's winner finishes (misère: the last coin is out), then a wait for the fresh deal
 export function nextOf<V extends MindCore>(v: V, who: string, done: boolean, lastWins = true): V {
   const moves = v.moves + 1;
   if (v.format === 'teams' && v.teams) {
@@ -55,13 +75,16 @@ export function nextOf<V extends MindCore>(v: V, who: string, done: boolean, las
   }
   if (v.format === 'knockout') {
     if (!done) return { ...v, turnId: nextSeat(v, who), moves };
-    // whoever is left with no move is out (misère: whoever took the last coin)
-    const out = [...v.out, lastWins ? (nextSeat(v, who) ?? who) : who];
+    // the last move wins the round: the mover finishes in the best place open (misère: took the last coin, out in the worst)
+    const out = [...v.out, who];
+    const places = koPlaces({ ...v, out }, lastWins);
     const still = v.seats.filter((s) => !out.includes(s));
-    if (still.length > 1) return { ...v, turnId: null, moves, out };
-    const places: Record<string, number> = { [still[0]]: 1 };
-    [...out].reverse().forEach((s, i) => (places[s] = i + 2));
-    return { ...v, turnId: null, moves, out, winner: still[0], winnerIds: still, places };
+    if (still.length > 1) return { ...v, turnId: null, moves, out, places };
+    // one left: they take the last place open (misère: the last one in, 1st)
+    const taken = new Set(Object.values(places));
+    places[still[0]] = v.seats.map((_, i) => i + 1).find((p) => !taken.has(p)) ?? v.seats.length;
+    const winner = Object.keys(places).find((id) => places[id] === 1) ?? still[0];
+    return { ...v, turnId: null, moves, out, winner, winnerIds: [winner], places };
   }
   const other = v.seats.find((s) => s !== who) ?? who;
   if (!done) return { ...v, turnId: other, moves };
@@ -96,7 +119,9 @@ interface Kit<V extends MindCore, M> {
 
 export function MindPreview<V extends MindCore, M>({ kind, opts, start, apply, bot, wrap, unwrap, Table, warm = 0, deal }: Kit<V, M>) {
   const [v, setV] = useState<V>(() => {
-    let s = start;
+    // knockout modes that open mid-game: the done players already hold their places
+    const lastWins = (start as { lastWins?: boolean }).lastWins !== false;
+    let s = start.format === 'knockout' ? { ...start, places: koPlaces(start, lastWins) } : start;
     for (let i = 0; i < warm && !isOver(s); i++) s = s.turnId ? (apply(s, s.turnId, bot(s)) ?? s) : redeal(s, deal);
     return s;
   });
@@ -118,7 +143,10 @@ export function MindPreview<V extends MindCore, M>({ kind, opts, start, apply, b
 
   const view = useMemo(() => {
     const room = fakeView(kind, opts, v.seats.length, wrap(v), isOver(v), v.winnerIds, 30_000);
-    return v.teams ? { ...room, teams: v.teams, config: { ...room.config, teams: true } } : room;
+    // knockout leavers: off the seats, into the room's left list
+    const gone = room.players.filter((p) => v.left.includes(p.id));
+    const left = gone.length ? { ...room, players: room.players.filter((p) => !v.left.includes(p.id)), leftPlayers: gone.map((p) => ({ id: p.id, name: p.name, registered: false, level: p.level })) } : room;
+    return v.teams ? { ...left, teams: v.teams, config: { ...left.config, teams: true } } : left;
   }, [v]);
   const actions = useMemo(
     () =>

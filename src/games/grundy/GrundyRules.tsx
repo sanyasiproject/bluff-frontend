@@ -30,7 +30,7 @@ export function GrundyRules(_props: { config?: GameConfig }) {
         </>
       }
       lines={GRUNDY_LINES}
-      formats={{ teamLose: "The team that can't split on its turn loses.", koOut: "No split on your turn? You're out." }}
+      formats={{ teamLose: "The team that can't split on its turn loses.", koWin: 'Make the last split and you win the round.' }}
       options={GRUNDY_OPTIONS}
       controls={GRUNDY_CONTROLS}
     />

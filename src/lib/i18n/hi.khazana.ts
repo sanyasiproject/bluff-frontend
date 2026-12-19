@@ -107,6 +107,7 @@ export const D: Dict = {
   'Everyone’s tips fit only the chest': 'सबके सुराग सिर्फ़ संदूक वाले खाने पर फ़िट बैठते हैं',
   'Everyone’s tips': 'सबके सुराग',
   'Tap it again or press the button': 'फिर से टैप करो या बटन दबाओ',
+  'Press the button to place it': 'बटन दबाकर रखो',
   'Your tip rules out the glowing cells. Pick one for your no cube': 'आपका सुराग चमकते खानों को बाहर करता है। अपने ना-क्यूब के लिए एक चुनो',
   'Place my no cube here': 'मेरा ना-क्यूब यहाँ रखो',
   'Tap a dashed cell to drive there': 'ड्राइव करने के लिए डैश वाला खाना टैप करो',

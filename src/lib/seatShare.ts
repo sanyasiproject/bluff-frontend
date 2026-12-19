@@ -17,6 +17,16 @@ export const selfId = (view: RoomView): string => (view as SeatView).selfId ?? v
 /** seat partners who aren't a seat's entry in players, with their own name, avatar and voice (RoomView.mates on newer servers) */
 export const matesOf = (view: RoomView): WatcherView[] => view.mates ?? [];
 
+/** whose mic a seat's mark shows: the first of its people (entry, then partners) with the mic on, else the entry, else a partner in voice */
+export function seatVoice(view: RoomView | null | undefined, player: PublicPlayer): PublicPlayer | WatcherView {
+  const mates = view ? matesOf(view) : [];
+  if (!mates.length) return player;
+  // in a game sides[i][0] is the seat; without sides, the seat's partners
+  const ids = view?.sides?.find((s) => s[0] === player.id) ?? [player.id, ...(player.partners ?? [])];
+  const people = [player, ...mates.filter((m) => m.id !== player.id && ids.includes(m.id))];
+  return people.find((p) => p.live && p.mic !== false) ?? (player.live ? player : (people.find((p) => p.live) ?? player));
+}
+
 /** the seat a member plays for: their own, or the one they share; null when not seated */
 export function seatOwnerOf(view: RoomView, memberId: string): string | null {
   for (const p of view.players) if (p.id === memberId || p.partners?.includes(memberId)) return p.id;

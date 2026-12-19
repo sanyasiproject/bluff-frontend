@@ -430,6 +430,48 @@
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
     color: var(--ink);
   }
+
+  /* the buttons under the sign: one by one in the stack, as before */
+  .room-sign-tools {
+    display: contents;
+  }
+
+  /* a crowded table (3+ far seats or side cards): the sign alone, then every button on one line, so the top seats stay clear */
+  .lobby-room .room-sign-spot.crowded .room-sign-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .lobby-room .room-sign-spot.crowded .room-sign-tools .room-sign-row {
+    display: contents;
+  }
+}
+
+/* phones sideways: every lobby keeps its buttons on one line under the sign */
+@media (orientation: landscape) and (max-height: 500px) {
+  .lobby-room .room-sign-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .lobby-room .room-sign-tools .room-sign-row {
+    display: contents;
+  }
+}
+
+/* short phones (740 × 360, 667 × 375): the sign a little smaller, below the top seats */
+@media (orientation: landscape) and (max-height: 380px) {
+  .lobby-room .on-table.room-sign-spot {
+    scale: calc(var(--seat-k) * 0.86);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 380px) and (max-width: 700px) {
+  .lobby-room .on-table.room-sign-spot {
+    scale: calc(var(--seat-k) * 0.8);
+  }
 }
 
 /* ---------- me at the near side, the dock under it ---------- */

@@ -3,6 +3,7 @@ import '../../styles/land-coinrow-ui.css';
 import '../../styles/land-chomp.css';
 import '../../styles/land-chomp-ui.css';
 import type { ReactNode } from 'react';
+import { useTapAgainToPlace } from '../../lib/tapPlace';
 import { ChompBar } from './ChompBar';
 
 export const CHOMP_RULES = [
@@ -14,6 +15,8 @@ export const CHOMP_RULES = [
 ];
 const OPTIONS = ['Bar: 4 × 5, 5 × 6, 6 × 7 or 7 × 8 squares (rows × columns).'];
 const CONTROLS = ['Tap a square to see the bite shaded, then tap it again or press Eat.'];
+// "Tap again to place" off (the default): only Eat bites
+const CONTROLS_OFF = ['Tap a square to see the bite shaded, then press Eat.'];
 
 function Pic({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
   return (
@@ -33,6 +36,7 @@ const Mini = ({ widths, shade, poisoned }: { widths: number[]; shade?: [number, 
 );
 
 export function ChompRules() {
+  const [again] = useTapAgainToPlace();
   return (
     <div className="chp-rules">
       <div className="chp-rules-pics">
@@ -62,7 +66,7 @@ export function ChompRules() {
       </section>
       <section className="cnr-sec">
         <h4>Controls</h4>
-        {CONTROLS.map((l) => (
+        {(again ? CONTROLS : CONTROLS_OFF).map((l) => (
           <p key={l}>{l}</p>
         ))}
       </section>

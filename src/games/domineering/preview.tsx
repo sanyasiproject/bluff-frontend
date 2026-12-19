@@ -1,4 +1,5 @@
 // Dev only (?domineeringPreview=1|mid|over|teams|teams-mid|teams-over|teams-left|corners|corners-teams|corners-over|corners-teams-over&size=6|7|8&me=down|across): Domineering on a fake room with random bots; teams = 2 vs 2, teams-left = my partner left, corners = + L corners with some L pieces laid
+// Both ways (everyone lays down or across): both, both-corners, or both- in front of any other mode (both-teams, both-corners-over …)
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { domineeringCornerCells, type DomineeringCorner, type DomineeringMoveInput, type DomineeringView, type RoomView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeView } from '../turnkit/fakeRoom';
@@ -6,10 +7,10 @@ import { domFits, domPartner, type DomDir } from './DomBoard';
 import { DomineeringTable } from './DomineeringTable';
 import { cornerFits, DOM_TURNS } from './DomL';
 
-/** every move a player could make now: their dominoes, and every L when corners are on */
+/** every move a player could make now: their dominoes (Both ways: either way), and every L when corners are on */
 const movesOf = (v: DomineeringView, id: string): DomineeringMoveInput[] => {
-  const dir = v.roles[id] as DomDir;
-  const doms = v.cells.flatMap((_, c): DomineeringMoveInput[] => (domFits(v.cells, v.size, c, dir) ? [{ type: 'place', cell: c }] : []));
+  const ways: DomDir[] = v.lay === 'both' ? ['down', 'across'] : [v.roles[id] as DomDir];
+  const doms = ways.flatMap((dir) => v.cells.flatMap((_, c): DomineeringMoveInput[] => (domFits(v.cells, v.size, c, dir) ? [{ type: 'place', cell: c, dir }] : [])));
   if (v.pieces !== 'corners') return doms;
   const ls = v.cells.flatMap((_, c) => DOM_TURNS.flatMap((k): DomineeringMoveInput[] => (cornerFits(v.cells, v.size, c, k) ? [{ type: 'corner', cell: c, corner: k }] : [])));
   return [...doms, ...ls];
@@ -21,7 +22,9 @@ const nextAfter = (v: DomineeringView, s: number): string => [1, 3].map((k) => v
 function apply(v: DomineeringView, m: DomineeringMoveInput): DomineeringView {
   const who = v.turnId;
   if (!who || v.winnerIds.length) return v;
-  const dir = v.roles[who] as DomDir;
+  // Both ways: the move's own way (the server asks for one); else the mover's role
+  const dir = v.lay === 'both' && m.type === 'place' ? m.dir : (v.roles[who] as DomDir);
+  if (!dir) return v;
   if (m.type === 'corner' ? v.pieces !== 'corners' || !cornerFits(v.cells, v.size, m.cell, m.corner) : !domFits(v.cells, v.size, m.cell, dir)) return v;
   const s = v.seats.indexOf(who);
   const squares = m.type === 'corner' ? (domineeringCornerCells(v.size, m.cell, m.corner) ?? []) : [m.cell, domPartner(m.cell, v.size, dir)];
@@ -50,7 +53,9 @@ const bot = (v: DomineeringView, lean = 0.35): DomineeringMoveInput => {
 
 export function DomineeringPreview() {
   const q = new URLSearchParams(location.search);
-  const mode = q.get('domineeringPreview') ?? '1';
+  const raw = q.get('domineeringPreview') ?? '1';
+  const both = raw.startsWith('both');
+  const mode = both ? raw.replace(/^both-?/, '') || '1' : raw;
   const corners = mode.startsWith('corners');
   const rest = corners ? mode.replace(/^corners-?/, '') : mode;
   const teams = rest.startsWith('teams');
@@ -64,8 +69,8 @@ export function DomineeringPreview() {
     const roles: Record<string, DomDir> = Object.fromEntries(ids.map((id, i) => [id, i % 2 === 0 ? mine : theirs]));
     const first = meDown ? 'me' : 'b1';
     let s: DomineeringView = {
-      seats: ids, turnId: first, size, cells: Array(size * size).fill(-1), roles, pieces: corners ? 'corners' : 'dominoes', laid: [], options: {}, last: null, moves: 0, winner: null, places: {},
-      format: teams ? 'teams' : 'duel', teams: teams ? [['me', 'b2'], ['b1', 'b3']] : null, out: left ? ['b2'] : [], round: 1, winnerIds: [],
+      seats: ids, turnId: first, size, cells: Array(size * size).fill(-1), roles, pieces: corners ? 'corners' : 'dominoes', lay: both ? 'both' : 'own', laid: [], options: {}, last: null, moves: 0, winner: null, places: {},
+      format: teams ? 'teams' : 'duel', teams: teams ? [['me', 'b2'], ['b1', 'b3']] : null, out: left ? ['b2'] : [], left: left ? ['b2'] : [], round: 1, winnerIds: [],
     };
     s = { ...s, options: Object.fromEntries(ids.map((id) => [id, movesOf(s, id).length])) };
     // corners: a few turns already played, mostly L corners, so the board shows some
@@ -84,7 +89,7 @@ export function DomineeringPreview() {
 
   const view = useMemo((): RoomView => {
     const over = v.winnerIds.length > 0;
-    const base = fakeView('domineering', { size, role: 'random', pieces: v.pieces }, ids.length, { kind: 'domineering', domineering: v }, over, v.winnerIds, 30_000);
+    const base = fakeView('domineering', { size, role: 'random', pieces: v.pieces, lay: v.lay }, ids.length, { kind: 'domineering', domineering: v }, over, v.winnerIds, 30_000);
     if (!left) return base;
     // my partner walked out: their card says Left and I play on alone
     const gone = base.players.find((p) => p.id === 'b2')!;

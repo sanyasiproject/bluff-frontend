@@ -1,4 +1,4 @@
-// Domineering rules: little boards (down, across, the ghost, no room, 2 vs 2, an L corner), then the short lines, 2 vs 2, L corners with their 4 turns, the lobby options and the controls
+// Domineering rules: little boards (down, across, the ghost, no room, 2 vs 2, an L corner), then the short lines, 2 vs 2, L corners with their 4 turns, Both ways, the lobby options and the controls
 import '../../styles/land-coinrow-ui.css';
 import '../../styles/land-domineering.css';
 import '../../styles/land-domineering-ui.css';
@@ -31,14 +31,21 @@ export const DOM_CORNERS = [
   "If you can't lay a domino or an L corner on your turn, you lose.",
   'Moves left counts dominoes and L corners.',
 ];
+/** Directions: Both ways on in the lobby */
+export const DOM_BOTH = [
+  'With Directions: Both ways in the lobby, everyone may lay a domino down ↕ or across ↔.',
+  'Pick Down ↕ or Across ↔ by the board, then tap a square. No room either way on your turn? You lose.',
+];
 const OPTIONS = [
   'Board: 6 × 6, 7 × 7 or 8 × 8 squares.',
   "Host lays: Random, Down (Down moves first) or Across. With Random, the last game's loser lays down on Play again.",
+  'Directions: Own way (one side down ↕, the other across ↔) or Both ways (everyone may lay down or across).',
   'Pieces: Dominoes, or + L corners (lay an L corner instead of a domino).',
   'Teams: 2 vs 2 with 4 players.',
 ];
 const CONTROLS = [
-  'Tap a square to see a ghost domino your way, then tap it again or press Place.',
+  'Tap a square to see a ghost domino, then press Place to lay it.',
+  'Tap again to place (beside Place): On lets a second tap on the ghost lay it too. This phone keeps your choice.',
   'With L corners on, pick Domino or L corner by the board; ⟳ Turn turns the L.',
   'Dark squares are ones your domino can no longer cover.',
   'Moves left counts the spots each player could still use.',
@@ -85,7 +92,7 @@ export function DomineeringRules() {
         <Pic title="Across ↔" sub="lies left to right">
           <Mini cells={[E, 0, E, E, E, 0, E, E, 1, 1, E, E, E, E, E, E]} />
         </Pic>
-        <Pic title="Tap: a ghost" sub="tap again to lay it">
+        <Pic title="Tap: a ghost" sub="then press Place">
           <Mini cells={[E, 0, E, E, E, 0, E, E, 1, 1, E, E, E, E, E, E]} ghost={10} />
         </Pic>
         <Pic title="No room? You lose" sub="Across can't fit one">
@@ -123,6 +130,12 @@ export function DomineeringRules() {
           ))}
         </div>
         {DOM_CORNERS.map((l) => (
+          <p key={l}>{l}</p>
+        ))}
+      </section>
+      <section className="cnr-sec">
+        <h4>Both ways</h4>
+        {DOM_BOTH.map((l) => (
           <p key={l}>{l}</p>
         ))}
       </section>

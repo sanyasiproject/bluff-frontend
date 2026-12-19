@@ -233,7 +233,14 @@ export function LobbyRoom(props: Props) {
     />
   );
   const spots = seatSpots(sideRail ? sideRail.far.length + (growSide ? 1 : 0) : far.length);
+  // three or more seats on the far rail, or side cards: the sign keeps to two short lines, clear of the top seats
+  const crowded = !!sideRail || spots.length >= 3;
   const bits = summaryBits(view);
+  const settingsGear = (
+    <button type="button" className="room-gear" onClick={() => setDrawer(true)}>
+      <Icon name="settings" size={16} /> Settings
+    </button>
+  );
   const watchCount = view.watchers.length;
   const requests = isHost ? view.watchRequests.length : 0;
   const seatSheet = sheet?.kind === 'seat' ? sheet : null;
@@ -263,7 +270,7 @@ export function LobbyRoom(props: Props) {
               </OnTable>
             ))}
         {/* the table's settings as a sign on the felt; the host also gets the Settings button */}
-        <OnTable x={50} y={sideRail ? 62 : 54} stand className="room-sign-spot">
+        <OnTable x={50} y={sideRail ? 62 : 54} stand className={cx('room-sign-spot', crowded && 'crowded')}>
           <div className="room-sign-stack">
             <div className="room-sign-row">
               <button type="button" className="room-sign" aria-label="Table settings" onClick={() => setDrawer(true)}>
@@ -279,42 +286,42 @@ export function LobbyRoom(props: Props) {
                   </i>
                 )}
               </button>
-              {isHost && (
-                <button type="button" className="room-gear" onClick={() => setDrawer(true)}>
-                  <Icon name="settings" size={16} /> Settings
+              {isHost && !crowded && settingsGear}
+            </div>
+            {/* the buttons under the sign; one line of their own when the table is crowded */}
+            <div className="room-sign-tools">
+              {isHost && crowded && settingsGear}
+              {isHost && <PresetsButton view={view} actions={actions} auth={auth} />}
+              <div className="room-sign-row">
+                {/* not the host: every game at a glance (Table settings on the Game tab, the list open) to suggest one */}
+                {!isHost && (
+                  <button
+                    type="button"
+                    className="room-gear ghost"
+                    onClick={() => {
+                      openGameList();
+                      props.onTab('game');
+                      setDrawer(true);
+                    }}
+                  >
+                    🎮 All games
+                  </button>
+                )}
+                {/* my look in this game (everyone sees it at the table) */}
+                <MyLookButton kind={view.config.game} level={auth.user ? levelOf(auth.user.stats) : 1} guest={!auth.user} host={isHost} className="room-gear ghost" />
+                {/* Pair up: the host mixes the sides (beside My look, so the sign stays short) */}
+                {isHost && sideRail && view.players.length > 2 && (
+                  <button type="button" className="room-gear ghost" onClick={() => void actions.shufflePairs()}>
+                    🔀 Shuffle pairs
+                  </button>
+                )}
+              </div>
+              {isHost && teamGame && slots.every(Boolean) && (
+                <button type="button" className="room-gear ghost" onClick={() => void actions.shuffleTeams()}>
+                  🔀 Shuffle teams
                 </button>
               )}
             </div>
-            {isHost && <PresetsButton view={view} actions={actions} auth={auth} />}
-            <div className="room-sign-row">
-              {/* not the host: every game at a glance (Table settings on the Game tab, the list open) to suggest one */}
-              {!isHost && (
-                <button
-                  type="button"
-                  className="room-gear ghost"
-                  onClick={() => {
-                    openGameList();
-                    props.onTab('game');
-                    setDrawer(true);
-                  }}
-                >
-                  🎮 All games
-                </button>
-              )}
-              {/* my look in this game (everyone sees it at the table) */}
-              <MyLookButton kind={view.config.game} level={auth.user ? levelOf(auth.user.stats) : 1} guest={!auth.user} host={isHost} className="room-gear ghost" />
-              {/* Pair up: the host mixes the sides (beside My look, so the sign stays short) */}
-              {isHost && sideRail && view.players.length > 2 && (
-                <button type="button" className="room-gear ghost" onClick={() => void actions.shufflePairs()}>
-                  🔀 Shuffle pairs
-                </button>
-              )}
-            </div>
-            {isHost && teamGame && slots.every(Boolean) && (
-              <button type="button" className="room-gear ghost" onClick={() => void actions.shuffleTeams()}>
-                🔀 Shuffle teams
-              </button>
-            )}
           </div>
         </OnTable>
       </TableScene>

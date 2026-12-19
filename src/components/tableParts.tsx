@@ -18,12 +18,13 @@ import { SeatRank } from './Ranked';
 import { RoomCtx, VoteRemoveButton } from './RoomVote';
 import { watcherMuted } from '../lib/watchTalk';
 import { WatchTalkMenuButton } from './WatchTalk';
+import { TapPlaceRow } from './TapPlaceRow';
 import { SazaTag } from './Saza';
 import { StreakMark, TurnCountdown } from './TurnTimer';
 import { VoiceSettings } from './VoiceSettings';
 import { CupRoomChip } from '../cups/CupRoomChip';
 import { CupPeekButton } from '../cups/CupPeek';
-import { amSeated, onlyWatchers } from '../lib/seatShare';
+import { amSeated, onlyWatchers, seatVoice } from '../lib/seatShare';
 
 interface SeatProps {
   player: PublicPlayer;
@@ -55,6 +56,8 @@ interface SeatProps {
 }
 
 export function Seat({ player, turn, passed, viewing, action, bubble, onClick, label, seatRef, team, partner, tag, extra, ranked, turnEndsAt, turnSec }: SeatProps) {
+  // shared seats: the mic mark is on while anyone playing this seat talks
+  const voice = seatVoice(useContext(RoomCtx)?.view, player);
   // the shop aura everyone sees round this player's seat, drawn live (AuraCanvas)
   const aura = player.shop?.aura ?? undefined;
   const badge = player.place ? placeLabel(player.place) : !player.connected ? 'offline' : player.away ? '💤' : passed ? 'pass' : null;
@@ -78,7 +81,7 @@ export function Seat({ player, turn, passed, viewing, action, bubble, onClick, l
       <Avatar name={player.name} avatar={player.avatar} bot={player.bot}>
         {player.level && <span className="seat-lv">{player.level}</span>}
         <SazaTag badge={player.saza} className="seat-saza" />
-        <LiveMark player={player} />
+        <LiveMark player={voice} />
         <MuteMark player={player} className="mute-mark seat-mute" />
         {ranked && player.rank && <SeatRank rank={player.rank} />}
       </Avatar>
@@ -207,6 +210,7 @@ export function GameMenu({
         {c.stake > 0 ? `🪙 ${formatCoins(c.stake)} each` : 'Free game'}
         {onlyWatchers(view).length > 0 && ` · 👀 ${onlyWatchers(view).length} watching`}
       </p>
+      <TapPlaceRow game={c.game} />
       <div className="menu-buttons">
         <button className="btn block" onClick={onToggleSound}>
           {sound ? '🔊 Sound on · tap to mute' : '🔇 Sound off · tap to turn on'}

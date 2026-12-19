@@ -56,7 +56,7 @@ export function MindShell({ view, actions, auth, notes = [], m, g, kind, rule, b
   const overReady = useOverHold(view, m.fresh);
   const people = [...view.players, ...view.leftPlayers];
   const leftIds = view.leftPlayers.map((p) => p.id);
-  const left = (id: string) => leftIds.includes(id);
+  const left = (id: string) => leftIds.includes(id) || s.hasLeft(id);
 
   useEffect(() => {
     if (!m.myTurn) return;
@@ -136,7 +136,7 @@ export function MindShell({ view, actions, auth, notes = [], m, g, kind, rule, b
                 color={colorOf(id)}
                 turn={turn}
                 mine={id === view.meId}
-                out={left(id) || (s.ko && s.isOut(id) && !place)}
+                out={left(id) || (s.knocked(id) && !place)}
                 bubble={bubbleOf(id)}
                 turnEndsAt={turnEndsAt}
                 turnSec={view.config.turnSec}
@@ -146,7 +146,7 @@ export function MindShell({ view, actions, auth, notes = [], m, g, kind, rule, b
                 label={p.label}
                 turnText="Thinking"
                 myTurnText="Your move!"
-                skin={cx('mk-seat', t !== null && `mk-team-${t}`, id === s.myPartner && 'mk-my-partner')}
+                skin={cx('mk-seat', t !== null && `mk-team-${t}`, id === s.myPartner && 'mk-my-partner', s.finished(id) && !place && 'mk-done')}
                 chip
                 chipName={t === null ? undefined : TEAM_COLOR_NAMES[t]}
               >

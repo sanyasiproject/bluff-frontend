@@ -311,6 +311,23 @@
   margin: 0 0 4px;
 }
 
+/* the pop-up's own panel (a .modal has no background): the night glass of the other sheets and confirm boxes */
+.modal.ml-unlocked {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 16px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+  background: var(--lo-glass, var(--sheet));
+  box-shadow: var(--land-shadow, none), var(--lo-shine, 0 0 0 transparent);
+  color: var(--nt-text, var(--ink));
+}
+
+.ml-unlocked .ml-new-text {
+  text-align: left;
+}
+
 @keyframes ml-in {
   from { opacity: 0; transform: translateY(-3px); }
   to { opacity: 1; transform: translateY(0); }
@@ -333,6 +350,20 @@
 
   .ml-new {
     max-height: 46dvh;
+  }
+
+  .modal.ml-unlocked {
+    gap: 4px;
+    padding: 10px 12px;
+  }
+
+  .modal.ml-unlocked .ml-new {
+    max-height: 40dvh;
+  }
+
+  .modal.ml-unlocked > .btn {
+    min-height: 38px;
+    padding-block: 6px;
   }
 
   .sheet.ml-sheet {

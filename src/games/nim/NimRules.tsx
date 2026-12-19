@@ -42,7 +42,7 @@ export function NimRules({ config }: { config?: GameConfig }) {
         </>
       }
       lines={nimRuleLines(config)}
-      formats={loses ? { teamLose: 'The team that takes the last coin loses.', koOut: "Take the last coin and you're out." } : undefined}
+      formats={loses ? { teamLose: 'The team that takes the last coin loses.', koOut: "Take the last coin and you're out." } : { koWin: 'Take the last coin and you win the round.' }}
       options={NIM_OPTIONS}
       controls={NIM_CONTROLS}
     />

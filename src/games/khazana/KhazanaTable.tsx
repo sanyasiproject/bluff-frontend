@@ -16,6 +16,7 @@ import { confettiAt, reducedMotion } from '../../lib/motion';
 import { useOverHold } from '../../lib/overHold';
 import { sfx } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
+import { useTapAgainToPlace } from '../../lib/tapPlace';
 import { useTimeouts } from '../../lib/useTimeouts';
 import { KHAZANA_DRIVE, KHAZANA_REACH, type KhazanaMoveInput, type KhazanaView } from '../../types';
 import type { TableProps } from '../registry';
@@ -65,6 +66,8 @@ function KhazanaInner({ view, actions, bubbles, auth, notes = [], kv }: TablePro
 
   const [plan, setPlan] = useState<number | null>(null);
   const [sel, setSel] = useState<number | null>(null);
+  // the leak: a second tap on the picked cell places the cube only with "Tap again to place" on
+  const [again] = useTapAgainToPlace();
   const [driving, setDriving] = useState(false);
   const [askOf, setAskOf] = useState<string | null>(null);
   const [tipsOpen, setTipsOpen] = useState(false);
@@ -190,7 +193,7 @@ function KhazanaInner({ view, actions, bubbles, auth, notes = [], kv }: TablePro
   const tap = (cell: number) => {
     unlockSpeech();
     if (leaking) {
-      if (sel === cell && leakSet.has(cell)) return leak(cell);
+      if (sel === cell && leakSet.has(cell)) return again ? leak(cell) : undefined;
       if (!leakSet.has(cell)) khazanaSfx.nope();
       return setSel(cell);
     }
@@ -264,7 +267,7 @@ function KhazanaInner({ view, actions, bubbles, auth, notes = [], kv }: TablePro
   } else if (leaking) {
     body = (
       <>
-        <p className="kz-hint">{sel !== null && !leakWhy ? 'Tap it again or press the button' : 'Your tip rules out the glowing cells. Pick one for your no cube'}</p>
+        <p className="kz-hint">{sel !== null && !leakWhy ? (again ? 'Tap it again or press the button' : 'Press the button to place it') : 'Your tip rules out the glowing cells. Pick one for your no cube'}</p>
         {sel !== null && cellCard(sel)}
         <button type="button" className="btn primary block kz-go" disabled={sel === null || !!leakWhy || busy} onClick={() => sel !== null && leak(sel)}>
           Place my no cube here
