@@ -4,6 +4,7 @@ import { request, socket } from './socket';
 import { MIC_STOPPED_TEXT, micErrorText, micUnsupportedText } from './micError';
 import { mutedMember, onMuteChange } from './mute';
 import { livePeersOf, voiceSelf } from './watchTalk';
+import { amSeated, selfId } from './seatShare';
 
 /**
  * Live voice: phones talk to each other directly (WebRTC, one connection per other seated player in voice); the server only
@@ -395,10 +396,10 @@ export function syncLiveVoice(view: RoomView | null): void {
     emit();
     return;
   }
-  meId = view.meId;
+  meId = selfId(view);
   if (!isOn()) {
     // 🔊 is on by default: once per room for a seated, logged-in player while the room allows voice (the mic stays off)
-    const seat = view.players.find((p) => p.id === meId);
+    const seat = amSeated(view) ? voiceSelf(view) : null;
     if (!autoHeard && !hearOffHere && !busy && !joining && seat?.registered && view.config.voice) {
       autoHeard = true;
       void setHear(true, true);

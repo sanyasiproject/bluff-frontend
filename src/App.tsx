@@ -36,6 +36,8 @@ import { CupAlerts } from './cups/CupAlerts';
 import { CupMatchLobby } from './cups/CupMatchLobby';
 import { useLiveCups } from './cups/kit';
 import { closeCups, openCups, useCupNav } from './cups/nav';
+import { amSeated, seatView } from './lib/seatShare';
+import { SharedSeatTag } from './components/SharedSeats';
 
 // screens Home doesn't need are downloaded when first opened (Home prefetches the likely ones when idle)
 const AdminPanel = lazy(retryImport(() => import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel }))));
@@ -131,6 +133,9 @@ export default function App() {
     if (settled) void refresh();
   }, [settled, refresh]);
 
+  // shared seats: tables play the seat I share as me (selfId keeps my own id for the chrome)
+  const tableView = useMemo(() => (view ? seatView(view) : null), [view]);
+
   let screen;
   // a new screen gets a fresh error boundary
   const screenKey = replaced ? 'replaced' : !view ? (offline ? 'offline' : adminOpen ? 'admin' : cupsOpen ? 'cups' : 'home') : view.phase === 'lobby' ? 'lobby' : `table:${view.config.game}`;
@@ -174,18 +179,18 @@ export default function App() {
     screen = <Lobby view={view} actions={actions} auth={auth} nudged={nudged} />;
   } else if (isPlugged(view.config.game)) {
     // registry games (Ludo, ...): one route for all of them
-    screen = <PluggedTable kind={view.config.game} view={view} actions={actions} bubbles={bubbles} auth={auth} notes={notes} />;
+    screen = <PluggedTable kind={view.config.game} view={tableView ?? view} actions={actions} bubbles={bubbles} auth={auth} notes={notes} />;
   } else if (view.config.game === 'rang') {
-    screen = <RangTable view={view} actions={actions} bubbles={bubbles} auth={auth} notes={notes} />;
+    screen = <RangTable view={tableView ?? view} actions={actions} bubbles={bubbles} auth={auth} notes={notes} />;
   } else if (view.config.game === 'crazy7') {
-    screen = <Crazy7Table view={view} actions={actions} bubbles={bubbles} auth={auth} notes={notes} />;
+    screen = <Crazy7Table view={tableView ?? view} actions={actions} bubbles={bubbles} auth={auth} notes={notes} />;
   } else {
-    screen = <Table view={view} actions={actions} bubbles={bubbles} auth={auth} notes={notes} />;
+    screen = <Table view={tableView ?? view} actions={actions} bubbles={bubbles} auth={auth} notes={notes} />;
   }
 
   const invite = invites[invites.length - 1];
   const roomCtx = useMemo(() => ({ view: replaced ? null : view, actions }), [view, actions, replaced]);
-  const seatedInGame = view?.phase === 'playing' && view.players.some((p) => p.id === view.meId);
+  const seatedInGame = view?.phase === 'playing' && amSeated(view);
 
   return (
     <RoomCtx.Provider value={roomCtx}>
@@ -195,9 +200,11 @@ export default function App() {
       {/* shop win bursts and entry flashes, for both games and the lobby */}
       <ShopFx view={replaced ? null : view} />
       {/* offline or still getting my seat back: the table dims and takes no taps */}
-      <ReconnectOverlay show={!!view && !replaced && (status !== 'online' || rejoining)} seated={!!view?.players.some((p) => p.id === view.meId)} />
+      <ReconnectOverlay show={!!view && !replaced && (status !== 'online' || rejoining)} seated={amSeated(view)} />
       {lostGame && <LostGameCard onHome={actions.clearLostGame} />}
       {view && !replaced && <SeatHeld view={view} />}
+      {/* sharing a seat: who I play it with, small, over any table */}
+      {view && !replaced && view.phase !== 'lobby' && <SharedSeatTag view={view} />}
       {/* sideways at a table: only errors and big moments pop up; every move is in the table info panel */}
       <Toasts notes={land && view?.phase === 'playing' ? notes.filter((n) => n.loud || QUIET_IN_GAME.indexOf(n.kind) === -1) : notes} />
       <Reactions items={reactions} />

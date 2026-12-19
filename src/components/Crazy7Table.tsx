@@ -1,3 +1,4 @@
+import { personOf, selfId } from '../lib/seatShare';
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { cx, isRed, SUIT_NAME, SUIT_SYMBOL } from '../lib/cards';
 import { compactCoins, formatCoins } from '../lib/coins';
@@ -184,9 +185,9 @@ export function Crazy7Table({ view, actions, bubbles, auth, notes = [] }: { view
   const playing = view.phase === 'playing';
   const myTurn = playing && !!c7 && view.turnId === view.meId;
   const turnEndsAt = useTurnEndsAt(view);
-  const isHost = view.hostId === view.meId;
+  const isHost = view.hostId === selfId(view);
   // the server lets anyone stop a game whose host is offline, so it can't hang forever
-  const hostOffline = ![...view.players, ...view.watchers].find((p) => p.id === view.hostId)?.connected;
+  const hostOffline = !personOf(view, view.hostId)?.connected;
   // seats start from the player after me, so the order round the table reads left to right
   const myIndex = view.players.findIndex((p) => p.id === view.meId);
   const opponents = myIndex < 0 ? view.players : [...view.players.slice(myIndex + 1), ...view.players.slice(0, myIndex)];
@@ -222,7 +223,7 @@ export function Crazy7Table({ view, actions, bubbles, auth, notes = [] }: { view
     prevCounts.current = null;
     prevMarks.current = null;
     setActs({});
-    startLevel.current = me?.level ?? null;
+    startLevel.current = personOf(view)?.level ?? null;
     levelShown.current = false;
     // a reload or rejoin mid-game shows the table as it is
     const freshDeal = !!c7 && c7.pileCount === 1 && view.players.every((p) => p.cardCount <= view.config.handSize + 1);
@@ -350,7 +351,7 @@ export function Crazy7Table({ view, actions, bubbles, auth, notes = [] }: { view
   useOneCardAlert(oneCard);
   /** my new level once a game lifted it; the level-up screen shows over the results */
   const [levelUp, setLevelUp] = useState<number | null>(null);
-  const myLevel = view.coinResults?.find((r) => r.playerId === view.meId)?.level ?? null;
+  const myLevel = view.coinResults?.find((r) => r.playerId === selfId(view))?.level ?? null;
   useEffect(() => {
     if (view.phase !== 'over' || levelShown.current || myLevel === null || startLevel.current === null || myLevel <= startLevel.current) return;
     levelShown.current = true;

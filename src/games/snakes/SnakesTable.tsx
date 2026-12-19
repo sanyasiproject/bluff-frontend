@@ -1,4 +1,5 @@
 // The Saanp Seedhi table: the 10×10 board tilted on the table like Ludo, gotis that walk by themselves, the Ludo dice and seats
+import { personOf, selfId } from '../../lib/seatShare';
 import '../../styles/land-ludo.css';
 import '../../styles/land-ludo-goti.css';
 import '../../styles/land-ludo-dice.css';
@@ -78,7 +79,7 @@ function SnakesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
   const me = view.players.find((p) => p.id === view.meId);
   const watching = !me;
   const playing = view.phase === 'playing';
-  const isHost = view.hostId === view.meId;
+  const isHost = view.hostId === selfId(view);
   const turnEndsAt = useTurnEndsAt(view);
   const myTurn = playing && sv.turnId === view.meId;
   const turnSeat = sv.seats.find((s) => s.playerId === sv.turnId);
@@ -119,10 +120,10 @@ function SnakesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
 
   useEffect(() => {
     if (!playing) return;
-    startLevel.current = me?.level ?? null;
+    startLevel.current = personOf(view)?.level ?? null;
     setOverSeen(false);
   }, [view.phase === 'playing']);
-  const myLevel = me?.level ?? null;
+  const myLevel = personOf(view)?.level ?? null;
   useEffect(() => {
     if (view.phase === 'over' && myLevel !== null && startLevel.current !== null && myLevel > startLevel.current) setLevelUp(myLevel);
   }, [view.phase, myLevel]);

@@ -10,6 +10,8 @@ import { mindPlayers } from '../games/mindPlayers';
 import { VoiceSettings } from './VoiceSettings';
 import { chatOn, gameDefaults, gameIsNew, gameListed, useSettings } from '../lib/settings';
 import { WatchTalkRow } from './WatchTalk';
+import { PairsRow } from './SharedSeats';
+import { lobbySides } from '../lib/seatShare';
 import { getLang } from '../lib/i18n/lang';
 import { sayInRoom } from '../lib/roomChat';
 import { watcherMuted } from '../lib/watchTalk';
@@ -368,6 +370,7 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
                 {bots.length > 0 && <span>🤖 {BOT_LEVEL_NAMES[view.config.botLevel ?? 'expert']} bots</span>}
               </>
             )}
+            {lobbySides(view) && <span>👥 2 per side</span>}
             {view.config.voice === false && <span>🔇 No voice</span>}
             {view.config.turnTimer && <span>⏰ {view.config.turnSec ?? TURN_TIMER.turnSec}s turns</span>}
           </div>
@@ -389,11 +392,14 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
           </button>
           <div className="seg game-seg">
             {/* every game in the catalog (folded: only the game picked); one too big for the seated players can't be picked */}
-            {GAME_CATALOG.filter((g) => g.kind === view.config.game || (g.kind === 'bluff' && isBluff) || (gamesOpen && gameListed(settings, g.kind))).map((g) => (
+            {/* Pair up on: a game that shares seats takes 2 people a seat */}
+            {GAME_CATALOG.filter((g) => g.kind === view.config.game || (g.kind === 'bluff' && isBluff) || (gamesOpen && gameListed(settings, g.kind))).map((g) => {
+              const cap = Math.min(5, g.maxPlayers) * (lobbySides({ ...view, config: { ...view.config, game: g.kind } }) ? 2 : 1);
+              return (
               <Option
                 key={g.kind}
                 on={view.config.game === g.kind || (g.kind === 'bluff' && isBluff)}
-                disabled={view.players.length > Math.min(5, g.maxPlayers)}
+                disabled={view.players.length > cap}
                 title={`${g.emoji} ${g.name}${gameIsNew(settings, g) ? ' 🆕' : ''}`}
                 art={
                   <>
@@ -401,7 +407,7 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
                     {gameIsNew(settings, g) && <i className="nt-badge new">New</i>}
                   </>
                 }
-                desc={view.players.length > Math.min(5, g.maxPlayers) ? `Up to ${g.maxPlayers} players: move someone to watching first` : (GAME_DESC[g.kind] ?? g.tagline)}
+                desc={view.players.length > cap ? `Up to ${cap > Math.min(5, g.maxPlayers) ? cap : g.maxPlayers} players: move someone to watching first` : (GAME_DESC[g.kind] ?? g.tagline)}
                 // ranked kept on from before can't come back while bots sit at the table
                 // a switch to another game takes the admin's option defaults for it
                 // folded: the picked tile opens the list; picking a game folds it again
@@ -412,7 +418,8 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
                   setGamesOpen(false);
                 }}
               />
-            ))}
+              );
+            })}
           </div>
           {/* Bluff only: casual or ranked, as big as the game choice */}
           {isBluff && coinsOn && rankedKnown && (
@@ -647,6 +654,9 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
         </>
         )}
       </section>}
+
+      {/* shared seats: one row for every turn-based game */}
+      {isHost && show('game') && <PairsRow view={view} set={set} />}
 
       {/* older servers have no turn timer */}
       {isHost && view.config.turnTimer !== undefined && show('extras') && (

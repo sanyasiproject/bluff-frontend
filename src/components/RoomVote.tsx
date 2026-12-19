@@ -7,11 +7,12 @@ import { cx } from '../lib/cards';
 import { canStartRemoveVote, REMOVE_VOTE, ROOM_PIN_PATTERN, type RoomView } from '../types';
 import type { Actions, PinAsk } from '../useBluff';
 import { Backdrop } from './Overlays';
+import { personOf, selfId } from '../lib/seatShare';
 
 /** the room I'm in, for sheets that only get a player (the tables' seat sheet) */
 export const RoomCtx = createContext<{ view: RoomView | null; actions: Actions } | null>(null);
 
-const nameIn = (view: RoomView, id: string) => [...view.players, ...view.watchers].find((p) => p.id === id)?.name ?? 'Someone';
+const nameIn = (view: RoomView, id: string) => personOf(view, id)?.name ?? 'Someone';
 
 /** "Vote to remove" in a player sheet (the host's too, when allowed), with a confirm step */
 export function VoteRemoveButton({ targetId, onDone }: { targetId: string; onDone?: () => void }) {
@@ -67,8 +68,8 @@ export function VoteBanner({ view, actions }: { view: RoomView | null; actions: 
   const waiting = !!v.awaitingHost;
   const total = (waiting ? REMOVE_VOTE.approveMs : REMOVE_VOTE.ms) / 1000;
   const target = nameIn(view, v.target);
-  const isMe = v.target === view.meId;
-  const iDecide = waiting && view.meId === view.hostId;
+  const isMe = v.target === selfId(view);
+  const iDecide = waiting && selfId(view) === view.hostId;
   return (
     <div className={cx('vote-banner', waiting && 'awaiting')} role="status" aria-live="polite">
       <div className="vote-head">

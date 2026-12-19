@@ -21,6 +21,7 @@ import { SeasonStrip } from './SeasonStrip';
 import { useSettings } from '../lib/settings';
 import { Seat } from './tableParts';
 import { OnTable, seatSpots, TableScene } from './TableScene';
+import { SideCard, sideSpots, type SideSpot } from './LobbySides';
 
 interface Props {
   view: RoomView;
@@ -36,6 +37,8 @@ interface Props {
   settings: ReactNode;
   seatCap: number;
   teamGame: boolean;
+  /** shared seats (Pair up): member ids per side, or null for single seats */
+  sides: string[][] | null;
   ranked: boolean;
   mustLogIn: boolean;
   coinsOn: boolean;
@@ -211,7 +214,25 @@ export function LobbyRoom(props: Props) {
     far = [...others.map((p) => ({ player: p, slot: null })), ...Array.from({ length: free }, () => ({ slot: null }))];
     if (me) near = { player: me, slot: null };
   }
-  const spots = seatSpots(far.length);
+  // shared seats: a card per side instead of single seats (my side at the near rail); one more open seat while every side is full
+  const sideRail = props.sides ? sideSpots(view, props.sides) : null;
+  const maxSides = Math.min(5, gameInfo(view.config.game).maxPlayers);
+  const growSide = !!props.sides && props.sides.length < maxSides && props.sides.every((ids) => ids.length >= 2) && !props.seatsFull;
+  // moving away never leaves my side empty (the server refuses it)
+  const mySideFull = (props.sides?.find((ids) => ids.includes(view.meId))?.length ?? 0) >= 2;
+  const sideCard = (s: SideSpot) => (
+    <SideCard
+      view={view}
+      side={s}
+      isHost={isHost}
+      canMove={!!me && s.people.length < 2 && !s.people.some((p) => p.id === view.meId) && mySideFull}
+      onMove={() => void actions.moveToSide(s.index)}
+      onOpen={() => setSheet(!isHost && props.invite ? { kind: 'invite' } : { kind: 'seat', slot: null })}
+      onPlayer={onPlayer}
+      onRemove={onRemove}
+    />
+  );
+  const spots = seatSpots(sideRail ? sideRail.far.length + (growSide ? 1 : 0) : far.length);
   const bits = summaryBits(view);
   const watchCount = view.watchers.length;
   const requests = isHost ? view.watchRequests.length : 0;
@@ -219,15 +240,30 @@ export function LobbyRoom(props: Props) {
   const canSit = !!seatSheet && seatSheet.slot !== null && !!me && !slots[seatSheet.slot];
 
   return (
-    <main className={cx('screen lobby lobby-room nt-scope', ranked && 'ranked-room', teamGame && 'teams-room')}>
+    <main className={cx('screen lobby lobby-room nt-scope', ranked && 'ranked-room', teamGame && 'teams-room', sideRail && 'pairs-room')}>
       <TableScene ranked={ranked}>
-        {far.map((s, i) => (
-          <OnTable key={s.player?.id ?? `open-${s.slot ?? i}`} x={spots[i].seat.x} y={spots[i].seat.y} stand className="seat-stand room-spot">
-            {s.player ? seatOf(s.player) : openSeat(s.slot)}
-          </OnTable>
-        ))}
+        {sideRail
+          ? [...sideRail.far, null].map((s, i) =>
+              s ? (
+                // a side card is wider and taller than a seat: further out and a little back, clear of the felt sign
+                <OnTable key={`side-${s.index}`} x={Math.min(93, Math.max(7, 50 + (spots[i].seat.x - 50) * 1.4))} y={spots[i].seat.y - 5} stand className="seat-stand room-spot side-spot">
+                  {sideCard(s)}
+                </OnTable>
+              ) : (
+                growSide && (
+                  <OnTable key="side-new" x={spots[i].seat.x} y={spots[i].seat.y} stand className="seat-stand room-spot">
+                    {openSeat(null)}
+                  </OnTable>
+                )
+              ),
+            )
+          : far.map((s, i) => (
+              <OnTable key={s.player?.id ?? `open-${s.slot ?? i}`} x={spots[i].seat.x} y={spots[i].seat.y} stand className="seat-stand room-spot">
+                {s.player ? seatOf(s.player) : openSeat(s.slot)}
+              </OnTable>
+            ))}
         {/* the table's settings as a sign on the felt; the host also gets the Settings button */}
-        <OnTable x={50} y={54} stand className="room-sign-spot">
+        <OnTable x={50} y={sideRail ? 62 : 54} stand className="room-sign-spot">
           <div className="room-sign-stack">
             <div className="room-sign-row">
               <button type="button" className="room-sign" aria-label="Table settings" onClick={() => setDrawer(true)}>
@@ -267,6 +303,12 @@ export function LobbyRoom(props: Props) {
               )}
               {/* my look in this game (everyone sees it at the table) */}
               <MyLookButton kind={view.config.game} level={auth.user ? levelOf(auth.user.stats) : 1} guest={!auth.user} host={isHost} className="room-gear ghost" />
+              {/* Pair up: the host mixes the sides (beside My look, so the sign stays short) */}
+              {isHost && sideRail && view.players.length > 2 && (
+                <button type="button" className="room-gear ghost" onClick={() => void actions.shufflePairs()}>
+                  🔀 Shuffle pairs
+                </button>
+              )}
             </div>
             {isHost && teamGame && slots.every(Boolean) && (
               <button type="button" className="room-gear ghost" onClick={() => void actions.shuffleTeams()}>
@@ -312,7 +354,9 @@ export function LobbyRoom(props: Props) {
         </div>
         {/* me, at the near side of the table */}
         <div className="room-near seat-stand">
-          {near ? (
+          {sideRail?.near ? (
+            sideCard(sideRail.near)
+          ) : near ? (
             near.player ? seatOf(near.player) : openSeat(near.slot)
           ) : (
             meAny && (

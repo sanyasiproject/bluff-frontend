@@ -30,6 +30,7 @@ import { LieRecapBox } from './LieRecap';
 import { SecretsReveal } from './SecretMissions';
 import { RankedLine } from './Ranked';
 import { CupGameOverBar } from '../cups/CupGameOverBar';
+import { matesOf, selfId, sharesSeat } from '../lib/seatShare';
 
 /** open popups, newest last: Escape closes only the top one */
 const openPopups: HTMLElement[] = [];
@@ -626,7 +627,8 @@ function CoinSummary({ view, nameOf, startLevel }: { view: RoomView; nameOf: (id
   if (!view.coinResults) return <p className="muted small">Adding up coins…</p>;
 
   const rows = view.coinResults.filter((r) => everyone.some((p) => p.id === r.playerId && p.registered));
-  const mine = view.coinResults.find((r) => r.playerId === view.meId && r.gamesToday !== null);
+  // my own coins, XP and missions (a seat partner has their own)
+  const mine = view.coinResults.find((r) => r.playerId === selfId(view) && r.gamesToday !== null);
   const showRows = stake > 0 || rows.some((r) => r.bonus > 0 || r.bets !== 0);
   if (!showRows && !mine) return null;
   return (
@@ -676,8 +678,10 @@ export function PlayersSheet({
 }) {
   const people = [
     ...view.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, level: p.level, watching: false, bot: p.bot })),
-    ...view.watchers.map((w) => ({ id: w.id, name: w.name, avatar: w.avatar, level: w.level, watching: true, bot: false })),
-  ].filter((p) => p.id !== view.meId);
+    // seat partners play a seat with its owner (older server builds listed them with the watchers)
+    ...matesOf(view).map((w) => ({ id: w.id, name: w.name, avatar: w.avatar, level: w.level, watching: false, bot: false })),
+    ...view.watchers.map((w) => ({ id: w.id, name: w.name, avatar: w.avatar, level: w.level, watching: !sharesSeat(view, w.id), bot: false })),
+  ].filter((p) => p.id !== selfId(view));
   return (
     <Backdrop onClose={onClose}>
       <h3>People in this room</h3>

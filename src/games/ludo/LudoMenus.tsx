@@ -1,4 +1,5 @@
 // The table's ⋯ menu and its confirm boxes (stop, leave, remove) and watch requests, as at the card tables
+import { personOf, selfId } from '../../lib/seatShare';
 import { useState } from 'react';
 import { LevelBadge } from '../../components/LevelBadge';
 import { Avatar } from '../../components/Avatar';
@@ -17,9 +18,9 @@ export function LudoMenus({ view, actions, panel, setPanel, leaveWhat = 'Your go
   const [confirm, setConfirm] = useState<'stop' | 'leave' | null>(null);
   const [kick, setKick] = useState<{ id: string; name: string } | null>(null);
   const me = view.players.find((p) => p.id === view.meId);
-  const isHost = view.hostId === view.meId;
+  const isHost = view.hostId === selfId(view);
   const playing = view.phase === 'playing';
-  const hostOffline = ![...view.players, ...view.watchers].find((p) => p.id === view.hostId)?.connected;
+  const hostOffline = !personOf(view, view.hostId)?.connected;
   const toggleSound = () => {
     unlockSpeech();
     setSoundOn(!sound);

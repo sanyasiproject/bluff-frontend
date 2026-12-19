@@ -3,13 +3,14 @@ import { useContext, useState } from 'react';
 import { cx } from '../lib/cards';
 import { WATCH_TALK_TEXT } from '../types';
 import { RoomCtx } from './RoomVote';
+import { selfId } from '../lib/seatShare';
 
 /** the host's switch; null for others, offline and older servers (no watchTalk in the view) */
 function useWatchTalk(): { on: boolean; busy: boolean; flip: () => void } | null {
   const room = useContext(RoomCtx);
   const [busy, setBusy] = useState(false);
   const view = room?.view;
-  if (!room || !view || view.meId !== view.hostId || view.watchTalk === undefined) return null;
+  if (!room || !view || selfId(view) !== view.hostId || view.watchTalk === undefined) return null;
   const on = view.watchTalk;
   const flip = () => {
     if (busy) return;

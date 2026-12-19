@@ -1,10 +1,11 @@
-// Domineering rules: little boards (down, across, the ghost, no room, 2 vs 2), then the short lines, 2 vs 2, the lobby options and the controls
+// Domineering rules: little boards (down, across, the ghost, no room, 2 vs 2, an L corner), then the short lines, 2 vs 2, L corners with their 4 turns, the lobby options and the controls
 import '../../styles/land-coinrow-ui.css';
 import '../../styles/land-domineering.css';
 import '../../styles/land-domineering-ui.css';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { PARTY_COLORS } from '../../types';
 import { DomBoard, type DomDir } from './DomBoard';
+import { DOM_TURNS, DomL } from './DomL';
 import { TEAM_SEAT_COLORS } from './domTeams';
 
 export const DOM_RULES = [
@@ -22,8 +23,26 @@ export const DOM_TEAMS = [
   'If a player has no room on their turn, their team loses and both partners of the other team win.',
   'If someone leaves, their partner plays on alone.',
 ];
-const OPTIONS = ['Board: 6 × 6, 7 × 7 or 8 × 8 squares.', "Host lays: Random, Down (Down moves first) or Across. With Random, the last game's loser lays down on Play again.", 'Teams: 2 vs 2 with 4 players.'];
-const CONTROLS = ['Tap a square to see a ghost domino your way, then tap it again or press Place.', 'Dark squares are ones your domino can no longer cover.', 'Moves left counts the spots each player could still use.'];
+/** + L corners on in the lobby */
+export const DOM_CORNERS = [
+  'With + L corners on in the lobby, you may lay an L corner instead of your domino.',
+  'An L corner covers 3 empty squares of a 2 × 2 box, turned any of the 4 ways.',
+  'Both sides may lay L corners. Your domino still goes only your way.',
+  "If you can't lay a domino or an L corner on your turn, you lose.",
+  'Moves left counts dominoes and L corners.',
+];
+const OPTIONS = [
+  'Board: 6 × 6, 7 × 7 or 8 × 8 squares.',
+  "Host lays: Random, Down (Down moves first) or Across. With Random, the last game's loser lays down on Play again.",
+  'Pieces: Dominoes, or + L corners (lay an L corner instead of a domino).',
+  'Teams: 2 vs 2 with 4 players.',
+];
+const CONTROLS = [
+  'Tap a square to see a ghost domino your way, then tap it again or press Place.',
+  'With L corners on, pick Domino or L corner by the board; ⟳ Turn turns the L.',
+  'Dark squares are ones your domino can no longer cover.',
+  'Moves left counts the spots each player could still use.',
+];
 
 const C = [PARTY_COLORS[0], PARTY_COLORS[1]];
 const DIRS: DomDir[] = ['down', 'across'];
@@ -31,6 +50,14 @@ const DIRS: DomDir[] = ['down', 'across'];
 const C4 = [...TEAM_SEAT_COLORS];
 const DIRS4: DomDir[] = ['down', 'across', 'down', 'across'];
 const E = -1;
+// an L each (seat 1's top right, seat 0's bottom right) beside a domino each
+const L_CELLS = [E, 0, 1, 1, E, 0, 1, E, 1, 1, 0, 0, E, E, E, 0];
+const L_LAID = [
+  { seat: 0, cells: [1, 5] },
+  { seat: 1, cells: [2, 3, 6] },
+  { seat: 0, cells: [10, 11, 15] },
+  { seat: 1, cells: [8, 9] },
+];
 
 function Pic({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
   return (
@@ -67,6 +94,9 @@ export function DomineeringRules() {
         <Pic title="2 vs 2" sub="🔵 down, 🟠 across">
           <DomBoard mini size={4} cells={[E, 0, E, 2, E, 0, E, 2, 1, 1, E, E, E, E, 3, 3]} colors={C4} dirs={DIRS4} last={null} live={false} myDir="down" mySeat={0} />
         </Pic>
+        <Pic title="L corner" sub="3 squares, any way round">
+          <DomBoard mini size={4} cells={L_CELLS} laid={L_LAID} colors={C} dirs={DIRS} last={null} live={false} myDir="down" mySeat={0} />
+        </Pic>
       </div>
       <ul>
         {DOM_RULES.map((l) => (
@@ -76,6 +106,23 @@ export function DomineeringRules() {
       <section className="cnr-sec">
         <h4>4 players: 2 vs 2</h4>
         {DOM_TEAMS.map((l) => (
+          <p key={l}>{l}</p>
+        ))}
+      </section>
+      <section className="cnr-sec">
+        <h4>L corners</h4>
+        <div className="dmn-turns" aria-hidden>
+          {DOM_TURNS.map((k) => (
+            <span key={k} className="dmn-turn" style={{ '--dc': C[0] } as CSSProperties}>
+              <i />
+              <i />
+              <i />
+              <i />
+              <DomL corner={k} />
+            </span>
+          ))}
+        </div>
+        {DOM_CORNERS.map((l) => (
           <p key={l}>{l}</p>
         ))}
       </section>

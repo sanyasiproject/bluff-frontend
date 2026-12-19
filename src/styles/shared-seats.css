@@ -1,0 +1,219 @@
+/* ---------- shared seats (Pair up): the host's row, the sides in the lobby, the in-game tag ---------- */
+
+.setting-row.pairs-off b {
+  opacity: 0.6;
+}
+
+/* portrait lobby: one line per side */
+.side-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.side-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.side-line.mine {
+  box-shadow: inset 0 0 0 1.5px var(--gold);
+}
+
+.side-num {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* at a table: "👥 You & Asha" for a few seconds, small, under the top bar's middle; never takes a tap */
+.shared-seat-tag {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 50px);
+  left: 50%;
+  z-index: 40;
+  translate: -50% 0;
+  max-width: min(60vw, 320px);
+  overflow: hidden;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(246, 196, 83, 0.45);
+  color: var(--gold);
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  animation: shared-tag-in 0.4s ease backwards;
+}
+
+@keyframes shared-tag-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* landscape lobby: a side on the rail, up to 2 avatars side by side */
+@media (orientation: landscape) {
+  .side-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 6px 4px;
+    border-radius: 16px;
+    background: rgba(0, 0, 0, 0.32);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.14);
+  }
+
+  .side-card.mine {
+    box-shadow: inset 0 0 0 1.5px rgba(246, 196, 83, 0.7);
+  }
+
+  .side-tag {
+    padding: 0 8px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.6);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .side-card.mine .side-tag {
+    color: var(--gold);
+  }
+
+  .side-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .side-member,
+  .side-slot {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 56px;
+  }
+
+  .side-member.offline .avatar {
+    opacity: 0.5;
+  }
+
+  .side-face {
+    position: relative;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+  }
+
+  .side-face:disabled {
+    opacity: 1;
+  }
+
+  .side-face .avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 6px 12px rgba(0, 0, 0, 0.55);
+  }
+
+  .side-member.me .side-face .avatar {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 0 0 4.5px var(--gold), 0 6px 12px rgba(0, 0, 0, 0.55);
+  }
+
+  .side-ready {
+    position: absolute;
+    top: -4px;
+    right: -8px;
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.75);
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.5);
+    font-size: 9px;
+  }
+
+  .side-name {
+    max-width: 76px;
+    overflow: hidden;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.72);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .side-member .room-crown {
+    top: -12px;
+  }
+
+  .side-member .room-x {
+    top: -6px;
+    right: 0;
+  }
+
+  .side-slot {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+  }
+
+  .side-slot .open-ring {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 2px dashed rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--muted);
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  /* I can move here: the same gold glow as an open seat */
+  .side-slot.go .open-ring {
+    border-color: rgba(246, 196, 83, 0.8);
+    background: radial-gradient(closest-side, rgba(246, 196, 83, 0.22), rgba(0, 0, 0, 0.35));
+    box-shadow: 0 0 14px 2px rgba(246, 196, 83, 0.3);
+    color: var(--gold);
+  }
+
+  .side-slot-label {
+    padding: 0 7px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.6);
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .side-slot.go .side-slot-label {
+    color: var(--gold);
+  }
+}

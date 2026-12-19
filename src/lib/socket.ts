@@ -14,8 +14,9 @@ export const socket = io(SERVER_URL, {
   tryAllTransports: true,
   // ready: this app has the lobby's Ready button (older apps never hold up a start)
   // games: the registry games this app can draw (the server refuses to start one an app lacks)
+  // pairs: this app can show shared seats (Pair up)
   // twists: this app shows the Kismat card and makes Seedhi claims; rang: it plays Rang and Crazy 7's power cards
-  auth: (cb) => cb({ token: loadAuthToken() ?? '', ready: true, twists: true, rang: true, games: [...PLUGGED_GAMES] }),
+  auth: (cb) => cb({ token: loadAuthToken() ?? '', ready: true, twists: true, rang: true, games: [...PLUGGED_GAMES], pairs: true }),
 });
 
 /** reconnect so the server picks up a login or logout */

@@ -4,6 +4,7 @@ import { isMuted, useMuteVersion } from '../lib/mute';
 import { markSeen, sayInRoom, unreadOf, useRoomChatSync, useRoomMessages } from '../lib/roomChat';
 import { chatOn, useSettings } from '../lib/settings';
 import { ROOM_CHAT_LENGTH, type RoomMessage, type RoomView } from '../types';
+import { selfId } from '../lib/seatShare';
 
 const timeOf = (at: number) => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
@@ -12,12 +13,12 @@ export function useRoomChat(view: RoomView | undefined, open: boolean): { list: 
   useRoomChatSync(view?.code ?? null);
   useMuteVersion();
   const all = useRoomMessages();
-  const list = view ? all.filter((m) => m.from === view.meId || !isMuted({ id: m.from, username: m.username })) : [];
+  const list = view ? all.filter((m) => m.from === selfId(view) || !isMuted({ id: m.from, username: m.username })) : [];
   // reading the tray counts as seen, also for lines that come in while it's open
   useEffect(() => {
     if (open) markSeen();
   }, [open, list.length]);
-  return { list, unread: view ? unreadOf(list, view.meId) : 0 };
+  return { list, unread: view ? unreadOf(list, selfId(view)) : 0 };
 }
 
 /** everything said in this room, oldest first; stays scrolled to the newest line */

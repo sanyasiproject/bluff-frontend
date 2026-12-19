@@ -23,6 +23,7 @@ import { StreakMark, TurnCountdown } from './TurnTimer';
 import { VoiceSettings } from './VoiceSettings';
 import { CupRoomChip } from '../cups/CupRoomChip';
 import { CupPeekButton } from '../cups/CupPeek';
+import { amSeated, onlyWatchers } from '../lib/seatShare';
 
 interface SeatProps {
   player: PublicPlayer;
@@ -204,7 +205,7 @@ export function GameMenu({
           : `${c.bluffRule === 'one' ? 'Pick one card' : 'Show all cards'}${view.kismat ? ` · 🍀 ${rankPlural(view.kismat)} wild` : c.kismat ? ' · 🍀 Kismat card' : ''}${c.seedhi ? ' · 🪜 Seedhi' : ''}`}{' '}
         ·{' '}
         {c.stake > 0 ? `🪙 ${formatCoins(c.stake)} each` : 'Free game'}
-        {view.watchers.length > 0 && ` · 👀 ${view.watchers.length} watching`}
+        {onlyWatchers(view).length > 0 && ` · 👀 ${onlyWatchers(view).length} watching`}
       </p>
       <div className="menu-buttons">
         <button className="btn block" onClick={onToggleSound}>
@@ -230,7 +231,7 @@ export function GameMenu({
         )}
         {onLeave && (
           <button className="btn block ghost danger-text" onClick={onLeave}>
-            🚪 {view.players.some((p) => p.id === view.meId) && view.phase === 'playing' ? 'Leave game' : 'Leave room'}
+            🚪 {amSeated(view) && view.phase === 'playing' ? 'Leave game' : 'Leave room'}
           </button>
         )}
       </div>

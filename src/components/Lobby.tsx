@@ -49,6 +49,8 @@ import { LockChip } from './RoomVote';
 import { liveCount, voiceSelf, watcherMuted } from '../lib/watchTalk';
 import { PresetsButton } from './RoomPresets';
 import { MyLookButton } from './MyLooks';
+import { lobbySides } from '../lib/seatShare';
+import { SidesPanel } from './SharedSeats';
 
 /** a player's division and tier, small, for lobby rows at a ranked table */
 function RankMini({ rank }: { rank: NonNullable<PublicPlayer['rank']> }) {
@@ -183,8 +185,10 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   const voiceOn = useVoiceOn();
   // anyone can sit out and watch, or take a free seat again
   const meWatching = view.watchers.find((w) => w.id === view.meId);
-  // the game's own seat limit (Ludo 4), never above the room's 5
-  const maxSeats = Math.min(5, gameInfo(view.config.game).maxPlayers);
+  // shared seats (Pair up): member ids per side while it's on, else null
+  const sides = lobbySides(view);
+  // the game's own seat limit (Ludo 4), never above the room's 5; 2 people a seat with Pair up
+  const maxSeats = Math.min(5, gameInfo(view.config.game).maxPlayers) * (sides ? 2 : 1);
   const seatsFull = view.players.length >= maxSeats;
   // back from the lobby leaves the room, like the Leave button
   useBack(() => void actions.leave());
@@ -233,17 +237,21 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   const short = stake > 0 ? view.players.filter((p) => p.registered && (p.coins ?? 0) < stake) : [];
   // people who haven't tapped I'm ready (the host, bots and older apps always count as ready)
   const notReady = view.players.filter((p) => !p.bot && p.id !== view.hostId && !p.ready);
+  // the game's seats: sides with Pair up, else players
+  const seatCount = sides ? sides.filter((ids) => ids.length > 0).length : view.players.length;
   // Domineering: 2 players, or 4 in 2 vs 2
-  const seatsBlock = mindSeatsBlock(view.config.game, view.players.length, !!teamGame);
+  const seatsBlock = mindSeatsBlock(view.config.game, seatCount, !!teamGame);
   const startBlock =
-    view.players.length < 2 && gameInfo(view.config.game).minPlayers <= 2
-      ? 'Need at least 2 players'
-      : view.players.length < gameInfo(view.config.game).minPlayers
-        ? `${gameInfo(view.config.game).name} needs exactly ${gameInfo(view.config.game).minPlayers} players: add bots to fill the seats`
+    seatCount < 2 && gameInfo(view.config.game).minPlayers <= 2
+      ? sides ? 'Need at least 2 sides' : 'Need at least 2 players'
+      : seatCount < gameInfo(view.config.game).minPlayers
+        ? sides
+          ? `${gameInfo(view.config.game).name} needs ${gameInfo(view.config.game).minPlayers} sides: add bots to fill them`
+          : `${gameInfo(view.config.game).name} needs exactly ${gameInfo(view.config.game).minPlayers} players: add bots to fill the seats`
       : bots.length === view.players.length
         ? 'Someone has to play with the bots'
       : view.players.length > maxSeats
-        ? `${gameInfo(view.config.game).name} is for up to ${maxSeats} players: move someone to watching`
+        ? sides ? 'Too many players for 2 per side' : `${gameInfo(view.config.game).name} is for up to ${maxSeats} players: move someone to watching`
       : teamGame && view.players.length !== 4
         ? 'Teams need exactly 4 players'
         : seatsBlock
@@ -587,6 +595,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
         settings={settingsBody(tab)}
         seatCap={seatCap}
         teamGame={teamGame}
+        sides={sides}
         ranked={ranked}
         mustLogIn={mustLogIn}
         coinsOn={coinsOn}
@@ -705,6 +714,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
       </section>
 
       {teamGame && <TeamSlots view={view} actions={actions} isHost={isHost} />}
+      {sides && <SidesPanel view={view} actions={actions} isHost={isHost} />}
 
       {view.watchers.length > 0 && (
         <section className="panel">

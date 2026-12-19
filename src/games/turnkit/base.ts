@@ -1,4 +1,5 @@
 // Shared state for the turn-based party tables (Darts, Dots and Boxes, Colour Wars): names, bubbles, seats, banners, level-up
+import { personOf, selfId } from '../../lib/seatShare';
 import { useEffect, useRef, useState } from 'react';
 import { useBack } from '../../lib/back';
 import { PARTY_COLORS, type RoomView } from '../../types';
@@ -36,7 +37,7 @@ export function usePartyBase(view: RoomView, bubbles: ChatBubble[], order: strin
 
   const me = view.players.find((p) => p.id === view.meId);
   const playing = view.phase === 'playing';
-  const isHost = view.hostId === view.meId;
+  const isHost = view.hostId === selfId(view);
   const people = [...view.players, ...view.leftPlayers];
   const name = (id: string | null | undefined) => (id === view.meId ? 'You' : (people.find((p) => p.id === id)?.name ?? 'Someone'));
   const fresh = bubbles.filter((b) => Date.now() - b.at < BUBBLE_MS);
@@ -53,10 +54,10 @@ export function usePartyBase(view: RoomView, bubbles: ChatBubble[], order: strin
 
   useEffect(() => {
     if (!playing) return;
-    startLevel.current = me?.level ?? null;
+    startLevel.current = personOf(view)?.level ?? null;
     setOverSeen(false);
   }, [playing]);
-  const myLevel = me?.level ?? null;
+  const myLevel = personOf(view)?.level ?? null;
   useEffect(() => {
     if (view.phase === 'over' && myLevel !== null && startLevel.current !== null && myLevel > startLevel.current) setLevelUp(myLevel);
   }, [view.phase, myLevel]);

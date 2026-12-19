@@ -1,3 +1,4 @@
+import { seatOwnerOf } from '../lib/seatShare';
 import { useEffect, useRef, useState } from 'react';
 import { ENTRY_MS, makeBurst, WIN_MS } from '../lib/fx/bursts';
 import { animate, fitCanvas } from '../lib/fx/engine';
@@ -70,7 +71,9 @@ export function ShopFx({ view }: { view: RoomView | null }) {
     const winner = view.winnerIds.map((id) => view.players.find((p) => p.id === id)).find((p) => p?.shop?.win);
     if (!winner?.shop?.win) return;
     const emoji = winner.shop.win === 'win-goldrain' ? '💰' : winner.shop.win === 'win-thunder' ? '⚡' : '🎆';
-    push({ kind: 'win', id: winner.shop.win, label: `${emoji} ${winner.id === view.meId ? 'Your' : `${winner.name}'s`} win`, at: winner.id === view.meId ? null : winner.id });
+    // my seat's win (a shared seat's too)
+    const mine = winner.id === (seatOwnerOf(view, view.meId) ?? view.meId);
+    push({ kind: 'win', id: winner.shop.win, label: `${emoji} ${mine ? 'Your' : `${winner.name}'s`} win`, at: mine ? null : winner.id });
   }, [phase]);
 
   const current = queue[0];

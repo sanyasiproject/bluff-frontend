@@ -1,3 +1,4 @@
+import { personOf, selfId } from '../lib/seatShare';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { cx } from '../lib/cards';
 import { compactCoins, formatCoins } from '../lib/coins';
@@ -425,8 +426,8 @@ function RangTableInner({ view, actions, bubbles, auth, notes = [] }: TableProps
   const playing = view.phase === 'playing';
   const myTurn = playing && !!rg && view.turnId === view.meId;
   const turnEndsAt = useTurnEndsAt(view);
-  const isHost = view.hostId === view.meId;
-  const hostOffline = ![...view.players, ...view.watchers].find((p) => p.id === view.hostId)?.connected;
+  const isHost = view.hostId === selfId(view);
+  const hostOffline = !personOf(view, view.hostId)?.connected;
   const myIndex = view.players.findIndex((p) => p.id === view.meId);
   const opponents = myIndex < 0 ? view.players : [...view.players.slice(myIndex + 1), ...view.players.slice(0, myIndex)];
   /** who plays after me, in the current direction */
@@ -472,7 +473,7 @@ function RangTableInner({ view, actions, bubbles, auth, notes = [] }: TableProps
     prevMarks.current = null;
     setActs({});
     setChoice(null);
-    startLevel.current = me?.level ?? null;
+    startLevel.current = personOf(view)?.level ?? null;
     levelShown.current = false;
     const freshDeal = !!rg && rg.pileCount === 1 && view.players.every((p) => p.cardCount <= handSize + 1);
     if (!freshDeal) return;
@@ -643,7 +644,7 @@ function RangTableInner({ view, actions, bubbles, auth, notes = [] }: TableProps
   const oneCard = playing ? view.players.filter((p) => p.cardCount === 1).map((p) => p.id) : [];
   useOneCardAlert(oneCard);
   const [levelUp, setLevelUp] = useState<number | null>(null);
-  const myLevel = view.coinResults?.find((r) => r.playerId === view.meId)?.level ?? null;
+  const myLevel = view.coinResults?.find((r) => r.playerId === selfId(view))?.level ?? null;
   useEffect(() => {
     if (view.phase !== 'over' || levelShown.current || myLevel === null || startLevel.current === null || myLevel <= startLevel.current) return;
     levelShown.current = true;

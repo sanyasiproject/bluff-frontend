@@ -1,4 +1,5 @@
 // The Raja Mantri Chor Sipahi table: a festive wooden table with a rangoli, a big chit by each player's card on the rails, the Mantri's guess and the score
+import { personOf, selfId } from '../../lib/seatShare';
 import '../../styles/land-ludo-hud.css';
 import '../../styles/land-ludo-over.css';
 import '../../styles/land-rmcs.css';
@@ -91,7 +92,7 @@ function RmcsTableInner({ view, actions, bubbles, auth, notes = [], rv }: TableP
 
   const me = view.players.find((p) => p.id === view.meId);
   const playing = view.phase === 'playing';
-  const isHost = view.hostId === view.meId;
+  const isHost = view.hostId === selfId(view);
   const people = [...view.players, ...view.leftPlayers];
   const name = (id: string | null | undefined) => (id === view.meId ? 'You' : (people.find((p) => p.id === id)?.name ?? 'Someone'));
   const fresh = bubbles.filter((b) => Date.now() - b.at < BUBBLE_MS);
@@ -116,10 +117,10 @@ function RmcsTableInner({ view, actions, bubbles, auth, notes = [], rv }: TableP
 
   useEffect(() => {
     if (!playing) return;
-    startLevel.current = me?.level ?? null;
+    startLevel.current = personOf(view)?.level ?? null;
     setOverSeen(false);
   }, [playing]);
-  const myLevel = me?.level ?? null;
+  const myLevel = personOf(view)?.level ?? null;
   useEffect(() => {
     if (view.phase === 'over' && myLevel !== null && startLevel.current !== null && myLevel > startLevel.current) setLevelUp(myLevel);
   }, [view.phase, myLevel]);

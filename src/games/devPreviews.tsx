@@ -1,10 +1,10 @@
-// Dev only (?homePreview=guest|busy, ?lobbyPreview=ludo (&busy=1 signed in with unread messages), &host=0 a player who isn't the host, &watch=1 a watcher): Home and the lobby on fake data, no server
+// Dev only (?homePreview=guest|busy, ?lobbyPreview=ludo (&busy=1 signed in with unread messages), &host=0 a player who isn't the host, &watch=1 a watcher, &pairs=1 Pair up on with 2 more people): Home and the lobby on fake data, no server
 import { useMemo, useState } from 'react';
 import { Home } from '../components/Home';
 import { Lobby } from '../components/Lobby';
 import { devSeedUnread } from '../lib/dm';
 import { devSeedFriends } from '../lib/onlineFriends';
-import type { FriendView, GameConfig, GameKind, PublicPlayer, PublicUser, RoomView } from '../types';
+import { gameInfo, type FriendView, type GameConfig, type GameKind, type PublicPlayer, type PublicUser, type RoomView } from '../types';
 import type { Auth } from '../useAuth';
 import type { Actions } from '../useBluff';
 
@@ -51,12 +51,17 @@ export function LobbyPreview() {
   // &watch=1: I watch; &host=0: I play but Asha is the host
   const watch = q.get('watch') === '1';
   const host = !watch && q.get('host') !== '0';
+  const pairs = q.get('pairs') === '1';
   const [config, setConfig] = useState<GameConfig>(
-    () => ({ game: kind, opts: {}, stake: 0, decks: 1, bluffRule: 'all', peeks: 0, shields: 0, bets: false, teams: false, handSize: 7, maxPicks: 1, stack7: false, voice: true, turnTimer: false, turnSec: 30, botLevel: 'normal', kismat: false, seedhi: false }) as unknown as GameConfig,
+    () => ({ game: kind, opts: {}, stake: 0, decks: 1, bluffRule: 'all', peeks: 0, shields: 0, bets: false, teams: false, pairs, handSize: 7, maxPicks: 1, stack7: false, voice: true, turnTimer: false, turnSec: 30, botLevel: 'normal', kismat: false, seedhi: false }) as unknown as GameConfig,
   );
+  const players = [...(watch ? [] : [player('me', 'You', false)]), ...(host ? [] : [player('h1', 'Asha', false)]), player('b1', 'Priya', true), player('b2', 'Raju', true), ...(pairs ? [player('p1', 'Ravi', false), { ...player('p2', 'Neha', false), ready: false }] : [])];
+  // Pair up: sides of 2 in seat order, as many as the server makes
+  const sideCount = Math.min(gameInfo(kind).maxPlayers, Math.max(2, Math.ceil(players.length / 2)));
+  const sides = config.pairs ? Array.from({ length: sideCount }, (_, i) => players.slice(i * 2, i * 2 + 2).map((p) => p.id)) : null;
   const view = {
-    code: 'DEVX', meId: 'me', hostId: host ? 'me' : 'h1', phase: 'lobby', config,
-    players: [...(watch ? [] : [player('me', 'You', false)]), ...(host ? [] : [player('h1', 'Asha', false)]), player('b1', 'Priya', true), player('b2', 'Raju', true)],
+    code: 'DEVX', meId: 'me', hostId: host ? 'me' : 'h1', phase: 'lobby', config, sides,
+    players,
     watchers: watch ? [player('me', 'You', false)] : [], turnId: null, watchRequests: [], swapAsks: [], slots: null, teams: null, leftPlayers: [], winnerIds: [], loserIds: [],
   } as unknown as RoomView;
   const actions = useMemo(

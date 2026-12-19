@@ -74,16 +74,18 @@ import * as gifts from './hi.gifts';
 import * as history from './hi.history';
 import * as wideFix from './hi.wideFix';
 import * as account from './hi.account';
+import * as pairsHi from './hi.pairs';
 import type { Dict, Pattern } from './types';
 
 // later files win on the same exact line
-const dicts: Dict[] = [looks.D, darts.D, support.D, account.D, wideFix.D, bingo.D, nava.D, rasta.D, ank.D, tapu.D, sprint.D, kanche.D, goti.D, sikka.D, history.D, gifts.D, privateRooms.D, offline.D, adminStats.D, adminOps.D, adminRooms.D, gridGames.D, newGames.D, chess.D, chessRules.D, common.D, fruitSpikes.D, dartsDots.D, cards.D, titles.D, home.D, lobby1.D, lobby2.D, table.D, over.D, crazy7.D, rang.D, profile.D, social.D, missions.D, shop.D, league.D, extra.D, land.D, landHome.D, landLobby.D, landPages.D, landPages2.D, landOverlays.D, landTable.D, landC7.D, landRang.D, games2.D, ludo.D, errors.D, fairplay.D, splitLines.D, cups.D, cupsCreate.D, cupsHub.D, cupsBracket.D, cupsCase.D, cupsSample.D, cupsVoice.D, nimHi.D, wythoffHi.D, fibnimHi.D, grundyHi.D, staircaseHi.D, coinrowHi.D, stonerowHi.D, chompHi.D, domineeringHi.D, aainaHi.D, khazanaHi.D];
+const dicts: Dict[] = [looks.D, darts.D, support.D, account.D, wideFix.D, bingo.D, nava.D, rasta.D, ank.D, tapu.D, sprint.D, kanche.D, goti.D, sikka.D, history.D, gifts.D, privateRooms.D, offline.D, adminStats.D, adminOps.D, adminRooms.D, gridGames.D, newGames.D, chess.D, chessRules.D, common.D, fruitSpikes.D, dartsDots.D, cards.D, titles.D, home.D, lobby1.D, lobby2.D, table.D, over.D, crazy7.D, rang.D, profile.D, social.D, missions.D, shop.D, league.D, extra.D, land.D, landHome.D, landLobby.D, landPages.D, landPages2.D, landOverlays.D, landTable.D, landC7.D, landRang.D, games2.D, ludo.D, errors.D, fairplay.D, splitLines.D, cups.D, cupsCreate.D, cupsHub.D, cupsBracket.D, cupsCase.D, cupsSample.D, cupsVoice.D, nimHi.D, wythoffHi.D, fibnimHi.D, grundyHi.D, staircaseHi.D, coinrowHi.D, stonerowHi.D, chompHi.D, domineeringHi.D, aainaHi.D, khazanaHi.D, pairsHi.D];
 
 export const HI_DICT = new Map<string, string>(dicts.flatMap((d) => Object.entries(d)));
 
 // specific screens first, the server's broad lines last
 export const HI_PATTERNS: Pattern[] = [
   ...account.P,
+  ...pairsHi.P,
   ...wideFix.P,
   ...history.P,
   ...gifts.P,

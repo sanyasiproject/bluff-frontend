@@ -35,6 +35,7 @@ import {
   type ServerRestarting,
 } from './types';
 import { mutedMember } from './lib/mute';
+import { personOf, seatOwnerOf } from './lib/seatShare';
 import { resetServerClock, sampleServerTime, sampleView } from './lib/serverClock';
 import { sfx } from './lib/sounds';
 import { openCup } from './cups/nav';
@@ -274,7 +275,7 @@ export function useBluff() {
       // muted by me: nothing from them reaches me
       if (mutedMember(v, c.from)) return;
       const who =
-        c.from === v?.meId ? 'You' : ([...(v?.players ?? []), ...(v?.watchers ?? [])].find((p) => p.id === c.from)?.name ?? 'Someone');
+        c.from === v?.meId ? 'You' : ((v && personOf(v, c.from)?.name) ?? 'Someone');
       const set = chatSetOf(v?.config.game);
       const text = set.messages[c.index] ?? '';
       // dropped on the last play: it pops onto the pile instead of floating up
@@ -294,16 +295,23 @@ export function useBluff() {
         else speak(text, false, voiceShiftOf(c.from));
       }
       // one place only: at the table, another player's message is a bubble on their seat; my own, a watcher's and the lobby's float up
-      const onSeat = !!v && v.phase !== 'lobby' && c.from !== v.meId && v.players.some((p) => p.id === c.from);
-      if (onSeat) setBubbles((prev) => [...prev.slice(-10), { key: ++noteSeq, from: c.from, text, at: Date.now() }]);
+      // shared seats: a partner's bubble goes on the seat they share; my own seat's (my partner's) floats up with their name
+      const seat = v && v.phase !== 'lobby' ? seatOwnerOf(v, c.from) : null;
+      const onSeat = !!v && seat !== null && c.from !== v.meId && seat !== seatOwnerOf(v, v.meId);
+      if (onSeat) setBubbles((prev) => [...prev.slice(-10), { key: ++noteSeq, from: seat, text, at: Date.now() }]);
       else setReactions((prev) => [...prev.slice(-12), { key: ++noteSeq, emoji: '', text, who, at: Date.now() }]);
+    };
+    // at a table a seat partner has no seat of their own: their throws fly from and land on the seat they share
+    const atSeat = (id: string) => {
+      const v = viewRef.current;
+      return (v && v.phase !== 'lobby' && seatOwnerOf(v, id)) || id;
     };
     const onThrow = (t: ThrowEvent) => {
       if (mutedMember(viewRef.current, t.from)) return;
-      setFlyers((prev) => [...prev.slice(-8), { key: ++noteSeq, from: t.from, to: t.to, emoji: THROWS[t.index] ?? '❓', count: 1 }]);
+      setFlyers((prev) => [...prev.slice(-8), { key: ++noteSeq, from: atSeat(t.from), to: atSeat(t.to), emoji: THROWS[t.index] ?? '❓', count: 1 }]);
     };
     const onGift = (g: GiftEvent) => {
-      setFlyers((prev) => [...prev.slice(-8), { key: ++noteSeq, from: g.from, to: g.to, emoji: '🪙', count: 5, label: `+🪙 ${g.amount}` }]);
+      setFlyers((prev) => [...prev.slice(-8), { key: ++noteSeq, from: atSeat(g.from), to: atSeat(g.to), emoji: '🪙', count: 5, label: `+🪙 ${g.amount}` }]);
     };
     const onGiftReceived = (g: GiftReceived) => pushNote('info', `🎁 ${g.fromName} sent you 🪙 ${g.amount}`);
     // the server is shutting down for a deploy or restart; it comes back and the rejoin follows
@@ -609,6 +617,9 @@ export function useBluff() {
       gameLooks: (looks: GameLooks) => request('game:looks', looks).catch(() => undefined),
       shuffleTeams: () => run(() => request('room:teams')),
       moveToSlot: (slot: number) => run(() => request('room:slot', { slot })),
+      /** shared seats (Pair up): move myself to a side with room; the host shuffles the pairs */
+      moveToSide: (side: number) => run(() => request('room:side', { side })),
+      shufflePairs: () => run(() => request('room:pairs')),
       askSwap: (memberId: string) => run(() => request('room:swap', { memberId })),
       answerSwap: (memberId: string, accept: boolean) => run(() => request('room:swapAnswer', { memberId, accept })),
       chat: (kind: ChatKind, index: number) => run(() => request('chat:send', { kind, index })),

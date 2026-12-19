@@ -1,4 +1,5 @@
 // The Ludo table: tilted 3D board, standing gotis, a 3D dice and the players at their base corners
+import { personOf, selfId } from '../../lib/seatShare';
 import '../../styles/land-ludo.css';
 import '../../styles/land-ludo-goti.css';
 import '../../styles/land-ludo-dice.css';
@@ -74,7 +75,7 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
   const me = view.players.find((p) => p.id === view.meId);
   const watching = !me;
   const playing = view.phase === 'playing';
-  const isHost = view.hostId === view.meId;
+  const isHost = view.hostId === selfId(view);
   const turnEndsAt = useTurnEndsAt(view);
   const mySeat = lv.seats.find((s) => s.playerId === view.meId);
   const turns = turnsFor(mySeat?.color ?? lv.seats[0]?.color);
@@ -124,10 +125,10 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
   // a new game: remember my level for the level-up moment
   useEffect(() => {
     if (!playing) return;
-    startLevel.current = me?.level ?? null;
+    startLevel.current = personOf(view)?.level ?? null;
     setOverSeen(false);
   }, [view.phase === 'playing']);
-  const myLevel = me?.level ?? null;
+  const myLevel = personOf(view)?.level ?? null;
   useEffect(() => {
     if (view.phase === 'over' && myLevel !== null && startLevel.current !== null && myLevel > startLevel.current) setLevelUp(myLevel);
   }, [view.phase, myLevel]);
