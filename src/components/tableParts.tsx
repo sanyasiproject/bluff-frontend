@@ -14,6 +14,7 @@ import { LiveMark } from './LiveVoice';
 import { MuteButton, MuteMark } from './MuteButton';
 import { Backdrop } from './Overlays';
 import { GiftRow, ThrowRow } from './PlayerActions';
+import { HowToPlay } from './HowToPlay';
 import { SeatRank } from './Ranked';
 import { RoomCtx, VoteRemoveButton } from './RoomVote';
 import { watcherMuted } from '../lib/watchTalk';
@@ -188,6 +189,9 @@ export function GameMenu({
 }) {
   const winner = view.players.find((p) => p.place === 1);
   const c = view.config;
+  // 📘 How to play takes the menu's place over the table; Got it goes back to the game
+  const [rules, setRules] = useState(false);
+  if (rules) return <HowToPlay config={c} onClose={onClose} />;
   return (
     <Backdrop onClose={onClose}>
       <h3>Room {view.code}</h3>
@@ -212,6 +216,9 @@ export function GameMenu({
       </p>
       <TapPlaceRow game={c.game} />
       <div className="menu-buttons">
+        <button className="btn block" onClick={() => setRules(true)}>
+          📘 How to play
+        </button>
         <button className="btn block" onClick={onToggleSound}>
           {sound ? '🔊 Sound on · tap to mute' : '🔇 Sound off · tap to turn on'}
         </button>

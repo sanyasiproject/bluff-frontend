@@ -12,6 +12,8 @@ export const D: Dict = {
   'Only the host changes the game: tap one to suggest it': 'गेम सिर्फ़ होस्ट बदलता है: सुझाने के लिए किसी पर टैप करो',
   'Only the host changes the game': 'गेम सिर्फ़ होस्ट बदलता है',
   'via staked games': 'दाँव वाले गेम से',
+  // chess rules while they load (lobby Help and the in-game 📘 How to play)
+  'Loading the rules…': 'नियम लोड हो रहे हैं…',
 };
 
 export const P: Pattern[] = [
