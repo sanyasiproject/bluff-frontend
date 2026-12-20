@@ -195,6 +195,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
       <div className="home-stage hub-stage nt-stage">
         <HomeFeatured
           kind={featured}
+          user={auth.user}
           onPlay={openGame}
           onCode={() => setPlay(true)}
           chip={
@@ -216,7 +217,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
         />
         <div className="nt-side">
           {maintenance && settings && <MaintenanceCard maintenance={settings.maintenance} canRejoin={!!saved && online} />}
-          <GameHub onPick={openGame} />
+          <GameHub auth={auth} onPick={openGame} />
           {/* cups that need me: a ready match (▶ with its countdown), a lobby filling up, or a guest's cup link */}
           <CupHomeStrip onLogin={() => setAccountSheet('login')} />
           {serverStatus && <div className="home-sub">{serverStatus}</div>}

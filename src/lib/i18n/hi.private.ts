@@ -61,6 +61,8 @@ export const D: Dict = {
 };
 
 export const P: Pattern[] = [
+  // a game's favourite star asks this before the general Remove line here
+  [/^Remove (.+) from favourites\?$/, (m) => `${m[1]} को पसंदीदा से हटाएँ?`],
   [/^Remove (.+)\?$/, '$1 को हटाएँ?'],
   [/^Room (\w{4}): ask the host for its 4-digit PIN\.$/, 'रूम $1: होस्ट से 4 अंकों का PIN पूछें।'],
   [/^\? More than half of the others must say yes within 30 s\.$/, '? 30 सेकंड में आधे से ज़्यादा बाकी लोगों को हाँ कहना होगा।'],

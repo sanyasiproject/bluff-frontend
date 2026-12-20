@@ -21,7 +21,8 @@ import { colorName } from '../turnkit/ColorMark';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { RailSeat } from '../turnkit/RailSeat';
-import { coinsText, melaBoard, melaColor, melaColorName, melaGrid, melaPlan, plotsText, RULE_LABEL, whyNot } from './geom';
+import { TEAM_COLOR_NAMES, TEAM_MARKS, TEAM_NAMES } from '../mindkit/sides';
+import { coinsText, melaBoard, melaColorName, melaGrid, melaPaint, melaPlan, plotsText, RULE_LABEL, whyNot } from './geom';
 import { MelaMap, type MelaFresh } from './MelaMap';
 import { MelaPanel, MelaRecap, StallChip } from './MelaPanel';
 import { melaSfx } from './sounds';
@@ -66,17 +67,25 @@ function MelaInner({ view, actions, bubbles, auth, notes = [], mv }: TableProps 
   const leftIds = view.leftPlayers.map((p) => p.id);
   const isOut = (id: string) => mv.out.includes(id) || leftIds.includes(id);
   const seatOf = (id: string | null | undefined) => mv.seats.indexOf(id ?? '');
-  const colorOf = (id: string | null | undefined) => melaColor(seatOf(id));
+  const duo = !!mv.teams;
+  const colorOf = (id: string | null | undefined) => melaPaint(duo, seatOf(id));
+  // 2v2: teams, each player's own coins, the team result
+  const teamOf = (id: string): 0 | 1 | null => (mv.teams ? (mv.teams[0].includes(id) ? 0 : 1) : null);
+  const ownOf = (id: string) => mv.ownScores?.[id] ?? mv.scores[id] ?? 0;
+  const teamLine = mv.teamScores ? `${TEAM_MARKS[0]} ${mv.teamScores[0]} · ${TEAM_MARKS[1]} ${mv.teamScores[1]}` : '';
+  const tie = duo && mv.teams!.every((x) => x.some((id) => mv.winnerIds.includes(id)));
+  const wonTeam = mv.winnerIds.length ? teamOf(mv.winnerIds[0]) : null;
+  const teamResult = !duo || !mv.winnerIds.length ? '' : tie ? 'Tie' : wonTeam !== null ? `${TEAM_NAMES[wonTeam]} wins` : '';
   const mySeat = seatOf(view.meId);
   const myTurn = playing && !mv.over && mv.turnId === view.meId && mySeat >= 0 && !mv.out.includes(view.meId);
   const live = myTurn && !busy;
   const inPlay = mv.seats.flatMap((id, s) => (isOut(id) ? [] : [s]));
   const { cols, rows } = melaGrid(mv);
-  const board = useMemo(() => melaBoard(mv, inPlay), [mv.plots, mv.edges, mv.rule, inPlay.join()]);
+  const board = useMemo(() => melaBoard(mv, inPlay), [mv.plots, mv.edges, mv.rule, inPlay.join(), duo]);
   const legal = useMemo(() => (myTurn ? new Set(mv.legal) : null), [myTurn, mv.legal]);
   const plan = useMemo(
-    () => (myTurn && pick !== null && legal?.has(pick) ? melaPlan(mv.plots, board.nb, mv.rule, mySeat, inPlay, pick) : null),
-    [myTurn, pick, legal, mv.plots, board, mv.rule, mySeat, inPlay.join()],
+    () => (myTurn && pick !== null && legal?.has(pick) ? melaPlan(mv.plots, board.nb, mv.rule, mySeat, inPlay, pick, duo) : null),
+    [myTurn, pick, legal, mv.plots, board, mv.rule, mySeat, inPlay.join(), duo],
   );
   const free = mv.plots.filter((p) => p.owner < 0).length;
   const last = mv.last;
@@ -128,7 +137,8 @@ function MelaInner({ view, actions, bubbles, auth, notes = [], mv }: TableProps 
     tm.later(() => melaSfx.win(), 500);
     if (iWon && !reducedMotion()) tm.later(() => confettiAt(boardRef.current, { count: 70, spread: 1.1 }), 600);
     const w = top[0];
-    if (w) show({ text: iWon ? (top.length > 1 ? 'You share the win! 🎪' : 'The fair is yours! 🎪') : `${name(w)} wins`, sub: coinsText(mv.scores[w] ?? 0), tone: iWon ? 'gold' : 'info' }, 500, 1900);
+    if (w && teamResult) show({ text: teamResult, sub: teamLine, tone: iWon ? 'gold' : 'info' }, 500, 1900);
+    else if (w) show({ text: iWon ? (top.length > 1 ? 'You share the win! 🎪' : 'The fair is yours! 🎪') : `${name(w)} wins`, sub: coinsText(mv.scores[w] ?? 0), tone: iWon ? 'gold' : 'info' }, 500, 1900);
   }, [view.phase]);
 
   const send = async (move: MelaMoveInput) => {
@@ -164,7 +174,7 @@ function MelaInner({ view, actions, bubbles, auth, notes = [], mv }: TableProps 
     else status = `${turnName} is choosing a plot`;
   }
   const waiting = playing && mv.turnId && !myTurn ? `${turnName} is choosing a plot` : view.phase === 'over' ? 'Game over' : '';
-  const myScore = mv.scores[view.meId] ?? 0;
+  const myScore = ownOf(view.meId);
   const infoMine = me && (
     <div className="ml-info">
       <p className="tinfo-counts">
@@ -182,8 +192,8 @@ function MelaInner({ view, actions, bubbles, auth, notes = [], mv }: TableProps 
   ];
   const rankOf = (id: string) => 1 + order.filter((x) => (mv.scores[x] ?? 0) > (mv.scores[id] ?? 0)).length;
   const placeOf = (id: string) => mv.places[id] ?? rankOf(id);
-  const overLine = (id: string) => (isOut(id) ? `👋 Left · ${coinsText(mv.scores[id] ?? 0)}` : coinsText(mv.scores[id] ?? 0));
-  const myName = melaColorName(mySeat) ?? colorName(colorOf(view.meId));
+  const overLine = (id: string) => (isOut(id) ? `👋 Left · ${coinsText(ownOf(id))}` : coinsText(ownOf(id)));
+  const myName = duo && mySeat >= 0 ? TEAM_COLOR_NAMES[mySeat % 2] : (melaColorName(mySeat) ?? colorName(colorOf(view.meId)));
 
   return (
     <main className={cx('table lu-table pt-table pr-wide ml-table', myTurn && 'pt-my-turn')} style={{ ['--turn-col' as string]: mv.turnId ? colorOf(mv.turnId) : '#fff' } as CSSProperties}>
@@ -203,6 +213,8 @@ function MelaInner({ view, actions, bubbles, auth, notes = [], mv }: TableProps 
           onTap={onTap}
           whose={whose}
           label="The fairground: plots joined by paths"
+          duo={duo}
+          me={mySeat}
         />
       </div>
       <div className="pr-rail pr-left ml-seats" data-n={order.length}>
@@ -211,6 +223,7 @@ function MelaInner({ view, actions, bubbles, auth, notes = [], mv }: TableProps 
           const out = isOut(id);
           const score = mv.scores[id] ?? 0;
           const bonus = mv.bonus[id] ?? 0;
+          const team = teamOf(id);
           return (
             <div key={id} className="pr-slot">
               <RailSeat
@@ -231,10 +244,11 @@ function MelaInner({ view, actions, bubbles, auth, notes = [], mv }: TableProps 
                 myTurnText="Your turn!"
                 skin="ml-seat"
                 chip
-                chipName={melaColorName(seatOf(id))}
+                chipName={team === null ? melaColorName(seatOf(id)) : TEAM_COLOR_NAMES[team]}
                 icon={<StallChip color={colorOf(id)} dim={out} />}
               >
                 <span className="ml-row">
+                  {team !== null && <span className="ml-own">{`${TEAM_MARKS[team]} own ${ownOf(id)}`}</span>}
                   <span>{`🏪 ${stallsOf(id)}`}</span>
                   {bonus > 0 && <span className="ml-bonus">{`🎟️ +${bonus}`}</span>}
                   {out && <span>👋</span>}
@@ -245,6 +259,7 @@ function MelaInner({ view, actions, bubbles, auth, notes = [], mv }: TableProps 
         })}
       </div>
       <div className="pr-rail pr-right ml-side">
+        {teamLine && <p className="ml-teams">{teamLine}</p>}
         <MelaPanel av={mv} mine={myTurn} busy={busy} plan={plan} free={free} waiting={waiting} log={log} onPlace={onPlace} onSwap={onSwap} />
       </div>
       <PartyChrome
@@ -265,6 +280,12 @@ function MelaInner({ view, actions, bubbles, auth, notes = [], mv }: TableProps 
         over={
           overReady && (
             <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={(id) => colorOf(id)} line={overLine} onNext={() => base.setOverSeen(true)}>
+              {teamResult && !view.stopped && (
+                <p className="ml-teamwin">
+                  <b>{teamResult}</b>
+                  <span>{teamLine}</span>
+                </p>
+              )}
               {!view.stopped && <MelaRecap av={mv} cols={cols} rows={rows} />}
             </PartyOver>
           )

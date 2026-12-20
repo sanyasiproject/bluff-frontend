@@ -6,7 +6,8 @@ import { cx } from '../lib/cards';
 import { lastGame } from '../games/lastPlayed';
 import { FEATURE_ROTATE_MS, useFeatureRotation, useFeatureSwipe } from '../lib/featureRotation';
 import { gameIsNew, listedGames, useSettings } from '../lib/settings';
-import { byPopularity, GAME_CATALOG, gameInfo, type GameKind, type PublicSettings } from '../types';
+import { homeOrder } from '../lib/favGames';
+import { GAME_CATALOG, gameInfo, type GameKind, type PublicSettings, type PublicUser } from '../types';
 import '../styles/feature-rotate.css';
 
 /** the game to feature: the first new one, else the one played last, else the first in the catalog (only games on Home) */
@@ -25,11 +26,14 @@ interface Props {
   onCode: () => void;
   /** rejoin / waiting chip, shown over the art */
   chip?: ReactNode;
+  /** the logged-in player: their favourite games lead the order */
+  user?: PublicUser | null;
 }
 
-export function HomeFeatured({ kind: start, onPlay, onCode, chip }: Props) {
+export function HomeFeatured({ kind: start, onPlay, onCode, chip, user = null }: Props) {
   const settings = useSettings();
-  const list = useMemo(() => byPopularity(listedGames(settings), settings?.popular, (g) => gameIsNew(settings, g)).map((x) => x.kind), [settings]);
+  // the same order as the game list: my favourites, then NEW, then most played
+  const list = useMemo(() => homeOrder(listedGames(settings), settings, (g) => gameIsNew(settings, g), user).map((x) => x.kind), [settings, user]);
   // held: a finger or the mouse on the card keeps this game
   const [held, setHeld] = useState(false);
   const { kind, step } = useFeatureRotation(start, list, held);

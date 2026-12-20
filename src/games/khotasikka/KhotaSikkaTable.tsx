@@ -19,7 +19,7 @@ import { PartyOver } from '../turnkit/PartyOver';
 import { RailSeat } from '../turnkit/RailSeat';
 import { Balance } from './Balance';
 import { DirRow, JugaadButton, LockClock, MainButtons, PanChoice } from './Controls';
-import { dirWord, pts, seatColor, seatColorName } from './logic';
+import { dirWord, duoOf, pts, seatColor, seatColorName } from './logic';
 import { Notebook } from './Notebook';
 import { Tray } from './Tray';
 import { useKhota } from './useKhota';
@@ -42,7 +42,9 @@ function KhotaInner({ view, actions, bubbles, auth, notes = [], kv }: TableProps
   const order = useSeatOrder(view, kv.seats);
   const base = usePartyBase(view, bubbles, order);
   const { me, playing, name, bubbleOf, show } = base;
-  const colorOf = (id: string | null | undefined) => seatColor(order.indexOf(id ?? ''));
+  // 2v2: everything in a seat colour takes its team's colour
+  const duo = duoOf(kv, view.meId);
+  const colorOf = (id: string | null | undefined) => duo.paint(id, seatColor(order.indexOf(id ?? '')));
   const turnEndsAt = useTurnEndsAt(view);
   const overReady = useOverReady(view, 2600);
   const meId = view.meId;
@@ -88,7 +90,9 @@ function KhotaInner({ view, actions, bubbles, auth, notes = [], kv }: TableProps
     if (!f) return '';
     return `coin ${f.coin} ${dirWord(f.dir)}${kv.caught.some((c) => c.owner === id) ? ' · caught' : ' · never caught'}`;
   };
-  const overLine = (id: string) => (isOut(id) ? `👋 Left the game · ${pts(kv.scores[id] ?? 0)}` : `${pts(kv.scores[id] ?? 0)} · ${fakeLine(id)}`);
+  // 2v2: each player's own points (the team's are in the end line)
+  const ownPts = (id: string) => (duo.on ? `${duo.mark(id)} own ${pts(duo.own(id) ?? 0)}` : pts(kv.scores[id] ?? 0));
+  const overLine = (id: string) => (isOut(id) ? `👋 Left the game · ${ownPts(id)}` : `${ownPts(id)} · ${fakeLine(id)}`);
   const turnCol = kv.phase === 'weigh' && kv.turnId ? colorOf(kv.turnId) : mySeat >= 0 ? colorOf(meId) : '#f6c453';
   const cols = kv.coins === 12 ? 4 : 5;
 
@@ -116,17 +120,21 @@ function KhotaInner({ view, actions, bubbles, auth, notes = [], kv }: TableProps
                 onTap={pl && pl.id !== meId ? () => base.setTarget(pl.id) : undefined}
                 big={score}
                 bigKey={score}
-                label={out ? 'out' : score === 1 || score === -1 ? 'point' : 'points'}
+                label={out ? 'out' : duo.on ? 'team' : score === 1 || score === -1 ? 'point' : 'points'}
                 turnText="Weighing"
                 myTurnText="Weigh!"
                 skin="ks-seat"
                 chip
-                chipName={seatColorName(kv.seats.indexOf(id))}
+                chipName={duo.chip(id) ?? seatColorName(kv.seats.indexOf(id))}
               >
+                {duo.on && <span className="ks-row team">{`${duo.mark(id)} own ${duo.own(id) ?? 0}`}</span>}
                 {out ? (
                   <span className="ks-row out">👋 Left the game</span>
                 ) : lockStep && playing && !kv.over ? (
-                  <span className={cx('ks-row', lockedNow ? 'locked' : 'wait')}>{lockedNow ? '✓ Locked' : 'Choosing…'}</span>
+                  // 2v2: the own row shares the line, so just the mark
+                  <span className={cx('ks-row', lockedNow ? 'locked' : 'wait')} aria-label={duo.on ? (lockedNow ? 'Locked' : 'Choosing') : undefined}>
+                    {duo.on ? (lockedNow ? '✓' : '…') : lockedNow ? '✓ Locked' : 'Choosing…'}
+                  </span>
                 ) : (
                   <span className="ks-row plain">{`⚖️ ${kv.weighsLeft[id] ?? 0} left`}</span>
                 )}
@@ -137,12 +145,13 @@ function KhotaInner({ view, actions, bubbles, auth, notes = [], kv }: TableProps
         })}
       </div>
       <div className="ks-stage">
-        <Balance {...s.balance} mine={kv.myForgery?.coin ?? null} />
+        <Balance {...s.balance} mine={kv.myForgery?.coin ?? null} mate={s.mateCoin} />
         <Tray looks={s.looks} cols={cols} onTap={s.tap} label={s.noting ? 'Coins: tap to mark your notes' : 'Coins'} />
         <DirRow s={s} mine={s.mineLine} />
       </div>
       <div className="pr-rail pr-right ks-side">
         <div className="ks-side-top">
+          {duo.banner && <span className="ks-teams">{duo.banner}</span>}
           <LockClock s={s} kv={kv} />
           <JugaadButton s={s} kv={kv} />
         </div>
@@ -163,11 +172,16 @@ function KhotaInner({ view, actions, bubbles, auth, notes = [], kv }: TableProps
         leaveWhat="Your fake stays in the coins but you score no more"
         kickWhat="Their fake stays in the coins but they score no more"
         watchNote="👀 Watching · fakes stay secret till the end"
-        youAre={mySeat >= 0 ? { color: colorOf(meId), name: seatColorName(mySeat) } : undefined}
+        youAre={mySeat >= 0 ? { color: colorOf(meId), name: duo.chip(meId) ?? seatColorName(mySeat) } : undefined}
         over={
           overReady && (
             <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={(id) => colorOf(id)} line={overLine} onNext={() => base.setOverSeen(true)}>
-              {!view.stopped && <p className="ks-over-line">{`⚖️ ${kv.history.length} weighings · 🚨 ${kv.caught.length} of ${kv.seats.length} fakes caught`}</p>}
+              {!view.stopped && (
+                <div>
+                  {duo.endLine && <p className="ks-over-line">{`${duo.endLine} · ${duo.banner}`}</p>}
+                  <p className="ks-over-line">{`⚖️ ${kv.history.length} weighings · 🚨 ${kv.caught.length} of ${kv.seats.length} fakes caught`}</p>
+                </div>
+              )}
             </PartyOver>
           )
         }

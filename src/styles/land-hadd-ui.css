@@ -298,3 +298,55 @@
     margin-top: 0;
   }
 }
+
+/* ---------- 2v2: the team scores, each player's own points, the team result ---------- */
+
+.hd-teams {
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--t0) 26%, rgba(0, 0, 0, 0.4)), color-mix(in srgb, var(--t1) 26%, rgba(0, 0, 0, 0.4)));
+  color: #fff3c4;
+  font-size: 15px;
+  font-weight: 900;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.hd-teams.me0 {
+  box-shadow: inset 3px 0 0 var(--t0);
+}
+
+.hd-teams.me1 {
+  box-shadow: inset -3px 0 0 var(--t1);
+}
+
+.hd-own {
+  margin-left: 5px;
+  color: rgba(246, 233, 200, 0.7);
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.hd-teamwin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 4px 0 10px;
+  color: #fff3c4;
+}
+
+.hd-teamwin b {
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.hd-teamwin span {
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0.85;
+}

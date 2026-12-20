@@ -7,13 +7,16 @@ import { lastGame } from '../games/lastPlayed';
 import { cx } from '../lib/cards';
 import { loadPref, savePref } from '../lib/storage';
 import { gameIsNew, listedGames, useSettings } from '../lib/settings';
-import { byPopularity, GAME_CATEGORIES, type GameCategory, type GameKind } from '../types';
+import { homeOrder } from '../lib/favGames';
+import { GAME_CATEGORIES, type GameCategory, type GameKind } from '../types';
+import type { Auth } from '../useAuth';
+import { FavGameButton } from './FavGameButton';
 
 type Cat = 'all' | GameCategory;
 const CAT_KEY = 'hubCategory';
 const isCat = (v: string | null): v is Cat => v === 'all' || GAME_CATEGORIES.some((c) => c.id === v);
 
-export function GameHub({ onPick }: { onPick: (kind: GameKind) => void }) {
+export function GameHub({ auth, onPick }: { auth?: Auth; onPick: (kind: GameKind) => void }) {
   const [cat, setCat] = useState<Cat>(() => {
     const v = loadPref(CAT_KEY);
     return isCat(v) ? v : 'all';
@@ -25,8 +28,10 @@ export function GameHub({ onPick }: { onPick: (kind: GameKind) => void }) {
   };
   // games an admin hid or switched off are left out (still playable by code); the one played last keeps its ▶ mark
   const settings = useSettings();
-  // NEW games first, then most played by everyone (the server's last 30 days)
-  const shown = byPopularity(listedGames(settings), settings?.popular, (g) => gameIsNew(settings, g));
+  // my favourite games first (most played by me first), then NEW games, then most played by everyone (the server's last 30 days)
+  const user = auth?.user ?? null;
+  const favs = new Set(user?.favGames ?? []);
+  const shown = homeOrder(listedGames(settings), settings, (g) => gameIsNew(settings, g), user);
   const games = shown.filter((g) => cat === 'all' || g.category === cat);
   const count = (c: GameCategory) => shown.filter((g) => g.category === c).length;
   return (
@@ -43,10 +48,10 @@ export function GameHub({ onPick }: { onPick: (kind: GameKind) => void }) {
       </nav>
       <div className="hub-grid" role="list">
         {games.map((g, i) => (
+          // the tile and, for logged-in players, its favourite star (a separate button over the art)
+          <div key={g.kind} role="listitem" className={cx('hub-cell', favs.has(g.kind) && 'fav')}>
           <button
-            key={g.kind}
             type="button"
-            role="listitem"
             className={cx('hub-tile', g.kind === last && 'last')}
             style={{ '--c1': g.colors[0], '--c2': g.colors[1], '--i': i } as CSSProperties}
             aria-label={`${g.name}: ${g.tagline}. ${g.minPlayers === g.maxPlayers ? g.maxPlayers : `${g.minPlayers} to ${g.maxPlayers}`} players`}
@@ -66,6 +71,8 @@ export function GameHub({ onPick }: { onPick: (kind: GameKind) => void }) {
               </span>
             </span>
           </button>
+          {user && auth && <FavGameButton name={g.name} on={favs.has(g.kind)} onSet={(on) => auth.setFavGame(g.kind, on)} />}
+          </div>
         ))}
       </div>
     </section>

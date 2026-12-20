@@ -20,7 +20,7 @@ import { usePartyBase, useSeatOrder } from '../turnkit/base';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { RailSeat } from '../turnkit/RailSeat';
-import { BANDAR_COLOR_NAMES, BANDAR_COLORS, bandarColor, bandarPlan, initialOf, MOVE_ARROWS, MOVE_NAMES, moveTargets, nextMonkeyAfter, planHint, useBandarLog, useLockLeft, usePrevKids } from './bits';
+import { BANDAR_COLOR_NAMES, bandarColor, bandarPlan, duoOf, initialOf, MOVE_ARROWS, MOVE_NAMES, moveTargets, nextMonkeyAfter, planHint, useBandarLog, useLockLeft, usePrevKids } from './bits';
 import { BandarYard, type BandarPop } from './BandarYard';
 import { bandarSfx } from './sounds';
 
@@ -45,9 +45,13 @@ function BandarInner({ view, actions, bubbles, auth, notes = [], bv }: TableProp
   const meId = view.meId;
   const people = [...view.players, ...view.leftPlayers];
   const plain = (id: string) => people.find((p) => p.id === id)?.name ?? '?';
-  const colorOf = (id: string | null | undefined) => bandarColor(bv.seats.indexOf(id ?? ''));
+  // 2v2: kids, gates and seats take their team's colour
+  const duo = duoOf(bv, meId);
+  const colorOf = (id: string | null | undefined) => duo.paint(id, bandarColor(bv.seats.indexOf(id ?? '')));
+  const seatColors = bv.seats.map((id) => colorOf(id));
   const nameOf = (s: number) => name(bv.seats[s]);
   const mySeat = bv.seats.indexOf(meId);
+  const mateSeat = duo.partner ? bv.seats.indexOf(duo.partner) : -1;
   const seated = !!me && mySeat >= 0;
   const myKid = seated ? bv.kids[mySeat] : null;
   const inPlay = seated && !!myKid && myKid.cell >= 0 && !bv.out.includes(meId) && !bv.over;
@@ -102,6 +106,7 @@ function BandarInner({ view, actions, bubbles, auth, notes = [], bv }: TableProp
     }, 420);
     if (seated && meId in l.caught) show({ text: 'Bandar aaya! You got caught', sub: l.caught[meId] > 0 ? `A monkey snatched ${l.caught[meId]} · back to your gate` : 'Back to your gate', tone: 'red' }, 450, 1900);
     else if (seated && l.picked[meId]) show({ text: 'You picked a mango 🥭', tone: 'good' }, 450, 1300);
+    else if (seated && duo.partner && duo.partner in l.caught) show({ text: 'Your partner got caught 🐒', tone: 'info' }, 450, 1500);
     else if (l.newMonkey) show({ text: 'One more monkey joins 🐒', tone: 'info' }, 450, 1500);
   }, [bv.last?.round]);
 
@@ -141,8 +146,8 @@ function BandarInner({ view, actions, bubbles, auth, notes = [], bv }: TableProp
     pick(k);
   };
 
-  const plan = live && move !== null ? bandarPlan(bv, mySeat, move, banana) : null;
-  const lockedPlan = open && bv.myLock && mySeat >= 0 ? bandarPlan(bv, mySeat, bv.myLock.move, bv.myLock.banana) : null;
+  const plan = live && move !== null ? bandarPlan(bv, mySeat, move, banana, mateSeat) : null;
+  const lockedPlan = open && bv.myLock && mySeat >= 0 ? bandarPlan(bv, mySeat, bv.myLock.move, bv.myLock.banana, mateSeat) : null;
   const shown = plan ?? lockedPlan;
   const hint = plan ? planHint(plan) : null;
   const marks = bv.seats.map((id) => initialOf(plain(id)));
@@ -161,7 +166,7 @@ function BandarInner({ view, actions, bubbles, auth, notes = [], bv }: TableProp
   const infoMine = (
     <p className="tinfo-counts">
       <span>{`🐒 ${bv.monkeys.length} monkeys · ${bv.rounds} rounds`}</span>
-      {seated && <span>{`🥭 ${mangoText(scoreOf(meId))}`}</span>}
+      {seated && <span>{`🥭 ${mangoText(duo.own(meId) ?? scoreOf(meId))}`}</span>}
     </p>
   );
   const tips = ['Stay a little less near than a friend: monkeys chase the nearest kid', 'Lure monkeys onto each other: two on one square squabble', 'Save the banana for when monkeys close in on you', 'Ties go to the kid with more mangoes: leaders get chased'];
@@ -175,7 +180,7 @@ function BandarInner({ view, actions, bubbles, auth, notes = [], bv }: TableProp
     <main className={cx('table lu-table pt-table pr-wide bn-table', live && 'pt-my-turn')} style={{ '--turn-col': myColor } as CSSProperties}>
       <div className="lu-room bn-room" aria-hidden />
       <div className="bn-layout">
-        <aside className={cx('bn-seats', order.length > 3 && 'many', order.length > 4 && 'crowd')}>
+        <aside className={cx('bn-seats', order.length > 3 && 'many', order.length > 4 && 'crowd', duo.on && 'duo')}>
           {order.map((id, s) => {
             const pl = view.players.find((x) => x.id === id);
             const out = bv.kids[s].cell < 0 || bv.out.includes(id);
@@ -194,11 +199,12 @@ function BandarInner({ view, actions, bubbles, auth, notes = [], bv }: TableProp
                 onTap={pl && id !== meId ? () => base.setTarget(pl.id) : undefined}
                 big={scoreOf(id)}
                 bigKey={scoreOf(id)}
-                label={scoreOf(id) === 1 ? 'mango' : 'mangoes'}
+                label={duo.on ? 'team' : scoreOf(id) === 1 ? 'mango' : 'mangoes'}
                 skin={cx('bn-seat', done && open && 'locked')}
                 icon={<i className="bn-chip-token" style={{ '--pc': colorOf(id) } as CSSProperties}>{marks[s]}</i>}
               >
                 <span className="bn-seat-line">
+                  {duo.on && <em className="bn-tag own">{`${duo.mark(id)} own ${duo.own(id) ?? 0}`}</em>}
                   {bv.over ? (
                     <em className="bn-tag">{place === 1 ? '🏆 First' : place ? `#${place}` : ''}</em>
                   ) : out ? (
@@ -209,8 +215,9 @@ function BandarInner({ view, actions, bubbles, auth, notes = [], bv }: TableProp
                         🍌
                       </em>
                       {open && (
-                        <em key={done ? 'y' : 'n'} className={cx('bn-tick', done && 'on')}>
-                          {done ? '✓ Locked' : '… Choosing'}
+                        <em key={done ? 'y' : 'n'} className={cx('bn-tick', done && 'on')} aria-label={duo.on ? (done ? 'Locked' : 'Choosing') : undefined}>
+                          {/* 2v2: the own tag shares the line, so just the mark */}
+                          {duo.on ? (done ? '✓' : '…') : done ? '✓ Locked' : '… Choosing'}
                         </em>
                       )}
                     </>
@@ -230,7 +237,7 @@ function BandarInner({ view, actions, bubbles, auth, notes = [], bv }: TableProp
               mangoes={bv.mangoes}
               kids={bv.kids}
               monkeys={bv.monkeys}
-              colors={BANDAR_COLORS}
+              colors={seatColors}
               marks={marks}
               me={seated ? mySeat : -1}
               targets={live ? targets : undefined}
@@ -253,6 +260,7 @@ function BandarInner({ view, actions, bubbles, auth, notes = [], bv }: TableProp
             )}
             {left !== null && <i className="bn-bar" style={{ transform: `scaleX(${share})` }} aria-hidden />}
           </div>
+          {duo.banner && <p className="bn-teams">{duo.banner}</p>}
           {!bv.over && <p className="bn-grow">{grow !== null ? `🐒 ${bv.monkeys.length} monkeys · one more after round ${grow}` : `🐒 ${bv.monkeys.length} monkeys`}</p>}
           {seated && inPlay && open && (
             <>
@@ -284,7 +292,7 @@ function BandarInner({ view, actions, bubbles, auth, notes = [], bv }: TableProp
               <li key={r.round}>
                 <b>{`Round ${r.round}`}</b>
                 {r.items.map((x, i) => (
-                  <span key={i} style={{ '--pc': bandarColor(x.seat) } as CSSProperties}>
+                  <span key={i} style={{ '--pc': seatColors[x.seat] } as CSSProperties}>
                     {x.text}
                   </span>
                 ))}
@@ -312,8 +320,14 @@ function BandarInner({ view, actions, bubbles, auth, notes = [], bv }: TableProp
         kickWhat="Their kid leaves the courtyard"
         watchNote="👀 Watching · you'll play next game"
         myIcon={<i className="bn-chip-token" style={{ '--pc': myColor } as CSSProperties}>{seated ? marks[mySeat] : '?'}</i>}
-        youAre={seated ? { color: myColor, name: BANDAR_COLOR_NAMES[mySeat % BANDAR_COLOR_NAMES.length] } : undefined}
-        over={overReady && <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={(id) => colorOf(id)} line={(id) => mangoText(scoreOf(id))} onNext={() => base.setOverSeen(true)} />}
+        youAre={seated ? { color: myColor, name: duo.chip(meId) ?? BANDAR_COLOR_NAMES[mySeat % BANDAR_COLOR_NAMES.length] } : undefined}
+        over={
+          overReady && (
+            <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={(id) => colorOf(id)} line={(id) => (duo.on ? `${duo.mark(id)} own ${mangoText(duo.own(id) ?? 0)}` : mangoText(scoreOf(id)))} onNext={() => base.setOverSeen(true)}>
+              {!view.stopped && duo.endLine && <p className="bn-endteam">{`${duo.endLine} · ${duo.banner}`}</p>}
+            </PartyOver>
+          )
+        }
       />
     </main>
   );

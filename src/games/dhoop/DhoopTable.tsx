@@ -21,7 +21,8 @@ import { RailSeat } from '../turnkit/RailSeat';
 import { DhoopBoard } from './Board';
 import { useLockDeadline } from './clock';
 import { DhoopDock } from './Dock';
-import { dayOf, phaseName, pts, seatColor, seatColorName } from './logic';
+import { TEAM_COLOR_NAMES, TEAM_COLORS, TEAM_MARKS } from '../mindkit/sides';
+import { dayOf, dhoopTeam, dhoopTeamResult, phaseName, pieceColor, pts, seatColorName } from './logic';
 import { dhoopSfx } from './sounds';
 import { useDhoop, type DhoopFx } from './useDhoop';
 
@@ -51,7 +52,9 @@ function DhoopInner({ view, actions, bubbles, auth, notes = [], dv }: TableProps
   const base = usePartyBase(view, bubbles, order);
   const { me, name, bubbleOf, show } = base;
   const boardRef = useRef<HTMLDivElement>(null);
-  const colorOf = (id: string | null | undefined) => seatColor(dv.seats.indexOf(id ?? ''));
+  // 2v2: seats and pieces in their team's colour
+  const colorOf = (id: string | null | undefined) => pieceColor(dv, dv.seats.indexOf(id ?? ''));
+  const teamOf = (seat: number): 0 | 1 | null => (dv.teams && seat >= 0 ? (seat % 2 === 0 ? 0 : 1) : null);
   const nameOfSeat = (s: number) => name(dv.seats[s] ?? '');
   const fx: DhoopFx = {
     pick: dhoopSfx.pick,
@@ -131,10 +134,22 @@ function DhoopInner({ view, actions, bubbles, auth, notes = [], dv }: TableProps
             can={st.can}
             onTap={st.tap}
             label="The solar park: tap a cell to plan"
+            team={dhoopTeam(dv)}
+            colorOf={(s) => pieceColor(dv, s)}
           />
         </div>
       </div>
       <div className="pr-rail pr-left dh-seats" data-n={order.length}>
+        {dv.teams && dv.teamScores && (
+          <p className="dh-teambar">
+            {([0, 1] as const).map((t) => (
+              <span key={t} className={cx('dh-tb', dv.teamScores![t] > dv.teamScores![1 - t] && 'lead')} style={{ '--tc': TEAM_COLORS[t] } as CSSProperties}>
+                <i aria-hidden>{TEAM_MARKS[t]}</i>
+                <b>{dv.teamScores![t]}</b>
+              </span>
+            ))}
+          </p>
+        )}
         {order.map((id) => {
           const pl = view.players.find((x) => x.id === id);
           const out = isOut(id);
@@ -143,6 +158,8 @@ function DhoopInner({ view, actions, bubbles, auth, notes = [], dv }: TableProps
           const sold = last?.sold[id] ?? 0;
           const lockedNow = dv.lock.locked.includes(id);
           const choosing = st.playing && !out;
+          const team = teamOf(seat);
+          const own = dv.ownScores?.[id];
           return (
             <div key={id} className="pr-slot">
               <RailSeat
@@ -161,8 +178,9 @@ function DhoopInner({ view, actions, bubbles, auth, notes = [], dv }: TableProps
                 label={out ? 'out' : score === 1 ? 'point' : 'points'}
                 skin="dh-seat"
                 chip
-                chipName={seatColorName(seat)}
+                chipName={team !== null ? TEAM_COLOR_NAMES[team] : seatColorName(seat)}
               >
+                {team !== null && own !== undefined && <span className="dh-row own">{`${TEAM_MARKS[team]} own ${own}`}</span>}
                 {out ? (
                   <span className="dh-row out">👋 Left</span>
                 ) : (
@@ -193,8 +211,14 @@ function DhoopInner({ view, actions, bubbles, auth, notes = [], dv }: TableProps
         leaveWhat="Your pieces stay in the park but you score no more"
         kickWhat="Their pieces stay in the park but they score no more"
         watchNote="👀 Watching · you'll play next game"
-        youAre={mySeat >= 0 ? { color: colorOf(view.meId), name: seatColorName(mySeat) } : undefined}
-        over={overReady && <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={(id) => colorOf(id)} line={overLine} onNext={() => base.setOverSeen(true)} />}
+        youAre={mySeat >= 0 ? { color: colorOf(view.meId), name: teamOf(mySeat) !== null ? TEAM_COLOR_NAMES[teamOf(mySeat)!] : seatColorName(mySeat) } : undefined}
+        over={
+          overReady && (
+            <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={(id) => colorOf(id)} line={overLine} onNext={() => base.setOverSeen(true)}>
+              {!view.stopped && dhoopTeamResult(dv) && <p className="dh-over-team">{dhoopTeamResult(dv)}</p>}
+            </PartyOver>
+          )
+        }
       />
     </main>
   );

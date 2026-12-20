@@ -495,3 +495,46 @@
     margin-top: 0;
   }
 }
+
+/* ---------- 2v2: the team banner over the clock, the winning team under the podium ---------- */
+
+.rb-teams {
+  flex: none;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.38);
+  color: #fff3c4;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-over-team {
+  color: #fff3c4;
+  font-weight: 900;
+}
+
+.rb-over-recap {
+  display: grid;
+  gap: 4px;
+  align-content: center;
+}
+
+.rb-over-recap .rb-over-line {
+  margin: 0;
+}
+
+/* 2v2: the clock keeps its height under the banner; short screens get a slimmer banner */
+.rb-side:has(> .rb-teams) > .rb-clock {
+  flex: none;
+}
+
+@media (max-height: 460px) {
+  .rb-teams {
+    padding: 3px 8px;
+    font-size: 12.5px;
+  }
+}

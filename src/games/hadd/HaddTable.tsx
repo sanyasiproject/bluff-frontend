@@ -20,7 +20,8 @@ import { usePartyBase, useSeatOrder } from '../turnkit/base';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { RailSeat } from '../turnkit/RailSeat';
-import { haddColor, HADD_COLOR_NAMES, haddHint, haddPreview, initialOf, useHaddLog, useLockLeft } from './bits';
+import { TEAM_COLOR_NAMES, TEAM_COLORS, TEAM_MARKS, TEAM_NAMES } from '../mindkit/sides';
+import { HADD_COLOR_NAMES, haddHint, haddPaint, haddPreview, initialOf, useHaddLog, useLockLeft } from './bits';
 import { HaddBoard, type HaddFx } from './HaddBoard';
 import { haddSfx } from './sounds';
 
@@ -45,7 +46,11 @@ function HaddInner({ view, actions, bubbles, auth, notes = [], hv }: TableProps 
   const meId = view.meId;
   const people = [...view.players, ...view.leftPlayers];
   const plain = (id: string) => people.find((p) => p.id === id)?.name ?? '?';
-  const colorOf = (id: string | null | undefined) => haddColor(hv.seats.indexOf(id ?? ''));
+  const colorOf = (id: string | null | undefined) => haddPaint(hv, hv.seats.indexOf(id ?? ''));
+  // 2v2: teams, my team, each player's own points
+  const teamOf = (id: string): 0 | 1 | null => (hv.teams ? (hv.teams[0].includes(id) ? 0 : 1) : null);
+  const ownOf = (id: string): number | null => hv.ownScores?.[id] ?? null;
+  const colors = hv.seats.map((_, s) => haddPaint(hv, s));
   const nameOf = (s: number) => name(hv.seats[s]);
   const mySeat = hv.seats.indexOf(meId);
   const seated = !!me && mySeat >= 0;
@@ -135,6 +140,11 @@ function HaddInner({ view, actions, bubbles, auth, notes = [], hv }: TableProps 
   const lockHint = open && hv.myLock !== null && mySeat >= 0 ? haddHint(hv, mySeat, hv.myLock, nameOf) : null;
   const cellsText = (n: number) => `${n} ${n === 1 ? 'cell' : 'cells'}`;
   const scoreOf = (id: string) => hv.scores[id] ?? 0;
+  const myTeam = seated ? teamOf(meId) : null;
+  const teamLine = hv.teamScores ? `${TEAM_MARKS[0]} ${hv.teamScores[0]} · ${TEAM_MARKS[1]} ${hv.teamScores[1]}` : '';
+  const tie = !!hv.teams && hv.teams.every((t) => t.some((id) => hv.winnerIds.includes(id)));
+  const wonTeam = hv.winnerIds.length ? teamOf(hv.winnerIds[0]) : null;
+  const teamResult = !hv.teams || !hv.winnerIds.length ? '' : tie ? 'Tie' : wonTeam !== null ? `${TEAM_NAMES[wonTeam]} wins` : '';
 
   let status = '';
   if (open) {
@@ -146,13 +156,14 @@ function HaddInner({ view, actions, bubbles, auth, notes = [], hv }: TableProps 
   const infoMine = (
     <p className="tinfo-counts">
       <span>{`🗺️ ${hv.size} × ${hv.size} field · ${hv.turns} turns`}</span>
-      {seated && <span>{`🏠 ${cellsText(hv.cells[meId] ?? 0)} · ${scoreOf(meId)} points`}</span>}
+      {seated && <span>{`🏠 ${cellsText(hv.cells[meId] ?? 0)} · ${ownOf(meId) ?? scoreOf(meId)} points`}</span>}
     </p>
   );
   const tips = ['Claim empty cells early: nobody can stop a claim but a clash', 'Fortify big cells: a rival must chip every level', 'A cell with a piece on it cannot be chipped', 'Two picks on one cell both bounce, except its owner'];
   const rank = (id: string) => 1 + order.filter((o) => scoreOf(o) > scoreOf(id) || (scoreOf(o) === scoreOf(id) && (hv.cells[o] ?? 0) > (hv.cells[id] ?? 0))).length;
   const placeOf = (id: string) => hv.places[id] ?? rank(id);
   const myColor = seated ? colorOf(meId) : '#f6c453';
+  const youAre = myTeam !== null ? { color: TEAM_COLORS[myTeam], name: TEAM_COLOR_NAMES[myTeam] } : seated ? { color: myColor, name: HADD_COLOR_NAMES[mySeat % HADD_COLOR_NAMES.length] } : undefined;
   const lockText = myLocked ? '🔒 Locked in' : busy ? 'Locking…' : 'Lock in';
   const share = left === null ? 0 : Math.min(1, (left * 1000) / HADD_LOCK_MS);
 
@@ -166,6 +177,8 @@ function HaddInner({ view, actions, bubbles, auth, notes = [], hv }: TableProps 
             const out = hv.pos[s] < 0 || hv.out.includes(id);
             const done = hv.lock.locked.includes(id);
             const place = hv.places[id];
+            const team = teamOf(id);
+            const own = ownOf(id);
             return (
               <RailSeat
                 key={id}
@@ -179,7 +192,7 @@ function HaddInner({ view, actions, bubbles, auth, notes = [], hv }: TableProps 
                 onTap={pl && id !== meId ? () => base.setTarget(pl.id) : undefined}
                 big={scoreOf(id)}
                 bigKey={scoreOf(id)}
-                label={cellsText(hv.cells[id] ?? 0)}
+                label={team === null ? cellsText(hv.cells[id] ?? 0) : `${TEAM_MARKS[team]} ${cellsText(hv.cells[id] ?? 0)}`}
                 skin={cx('hd-seat', done && open && 'locked')}
                 icon={<i className="hd-chip-token" style={{ '--pc': colorOf(id) } as CSSProperties}>{marks[s]}</i>}
               >
@@ -193,6 +206,7 @@ function HaddInner({ view, actions, bubbles, auth, notes = [], hv }: TableProps 
                       {done ? '✓ Locked' : '… Choosing'}
                     </em>
                   ) : null}
+                  {own !== null && <em className="hd-own">{`own ${own}`}</em>}
                 </span>
               </RailSeat>
             );
@@ -200,10 +214,15 @@ function HaddInner({ view, actions, bubbles, auth, notes = [], hv }: TableProps 
         </aside>
         <div className="hd-boardwrap" ref={boardRef}>
           <div className="hd-frame">
-            <HaddBoard size={hv.size} value={hv.value} owner={hv.owner} level={hv.level} pos={hv.pos} marks={marks} names={names} reach={live ? reach : undefined} sel={live ? sel : null} locked={hv.myLock} me={mySeat} fx={fx} onTap={tap} />
+            <HaddBoard size={hv.size} value={hv.value} owner={hv.owner} level={hv.level} pos={hv.pos} marks={marks} names={names} reach={live ? reach : undefined} sel={live ? sel : null} locked={hv.myLock} me={mySeat} fx={fx} onTap={tap} colors={colors} />
           </div>
         </div>
         <aside className="hd-side">
+          {teamLine && (
+            <p className={cx('hd-teams', myTeam !== null && `me${myTeam}`)} style={{ '--t0': TEAM_COLORS[0], '--t1': TEAM_COLORS[1] } as CSSProperties}>
+              {teamLine}
+            </p>
+          )}
           <div className="hd-clock">
             <span className="hd-turn">{hv.over ? 'Final field' : `Turn ${hv.turn} / ${hv.turns}`}</span>
             {left !== null && (
@@ -238,7 +257,7 @@ function HaddInner({ view, actions, bubbles, auth, notes = [], hv }: TableProps 
             {log.map((t) => (
               <li key={t.turn}>
                 <b>{`Turn ${t.turn}`}</b>
-                {t.items.length === 0 ? <span>Nothing changed</span> : t.items.map((x) => <span key={x.seat} style={{ '--pc': haddColor(x.seat) } as CSSProperties}>{x.text}</span>)}
+                {t.items.length === 0 ? <span>Nothing changed</span> : t.items.map((x) => <span key={x.seat} style={{ '--pc': colors[x.seat] } as CSSProperties}>{x.text}</span>)}
               </li>
             ))}
           </ol>
@@ -258,8 +277,19 @@ function HaddInner({ view, actions, bubbles, auth, notes = [], hv }: TableProps 
         kickWhat="Their piece leaves the field; their cells stay"
         watchNote="👀 Watching · you'll play next game"
         myIcon={<i className="hd-chip-token" style={{ '--pc': myColor } as CSSProperties}>{seated ? marks[mySeat] : '?'}</i>}
-        youAre={seated ? { color: myColor, name: HADD_COLOR_NAMES[mySeat % HADD_COLOR_NAMES.length] } : undefined}
-        over={overReady && <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={(id) => colorOf(id)} line={(id) => `${scoreOf(id)} points · ${cellsText(hv.cells[id] ?? 0)}`} onNext={() => base.setOverSeen(true)} />}
+        youAre={youAre}
+        over={
+          overReady && (
+            <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={(id) => colorOf(id)} line={(id) => `${ownOf(id) ?? scoreOf(id)} points · ${cellsText(hv.cells[id] ?? 0)}`} onNext={() => base.setOverSeen(true)}>
+              {teamResult && !view.stopped && (
+                <p className="hd-teamwin">
+                  <b>{teamResult}</b>
+                  <span>{teamLine}</span>
+                </p>
+              )}
+            </PartyOver>
+          )
+        }
       />
     </main>
   );

@@ -245,3 +245,22 @@
     transition: none;
   }
 }
+
+/* ---------- 2v2: the winning team under the podium ---------- */
+
+.im-over-team {
+  margin: 4px 0 8px;
+  color: #fff3c4;
+  font-weight: 900;
+  text-align: center;
+}
+
+.im-over-recap {
+  display: grid;
+  gap: 4px;
+  align-content: center;
+}
+
+.im-over-recap .im-over-team {
+  margin: 0;
+}

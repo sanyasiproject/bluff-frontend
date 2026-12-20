@@ -21,7 +21,8 @@ import { RailSeat } from '../turnkit/RailSeat';
 import { BarsaatBoard } from './Board';
 import { useLockDeadline } from './clock';
 import { BarsaatDock } from './Dock';
-import { fmt, plus, pts, seatColor, seatColorName } from './logic';
+import { TEAM_COLOR_NAMES, TEAM_MARKS, TEAM_NAMES } from '../mindkit/sides';
+import { fmt, paintOf, plus, pts, seatColorName } from './logic';
 import { barsaatSfx } from './sounds';
 import { useBarsaat, type BarsaatFx } from './useBarsaat';
 
@@ -46,7 +47,14 @@ function BarsaatInner({ view, actions, bubbles, auth, notes = [], bv }: TablePro
   const base = usePartyBase(view, bubbles, order);
   const { me, playing, name, bubbleOf, show } = base;
   const boardRef = useRef<HTMLDivElement>(null);
-  const colorOf = (id: string | null | undefined) => seatColor(bv.seats.indexOf(id ?? ''));
+  const colorOf = (id: string | null | undefined) => paintOf(bv, bv.seats.indexOf(id ?? ''));
+  // 2v2: teams, each player's own points, the team result
+  const teamOf = (id: string): 0 | 1 | null => (bv.teams ? (bv.teams[0].includes(id) ? 0 : 1) : null);
+  const ownOf = (id: string) => bv.ownScores?.[id] ?? bv.scores[id] ?? 0;
+  const teamLine = bv.teamScores ? `${TEAM_MARKS[0]} ${fmt(bv.teamScores[0])} · ${TEAM_MARKS[1]} ${fmt(bv.teamScores[1])}` : '';
+  const tie = !!bv.teams && bv.teams.every((x) => x.some((id) => bv.winnerIds.includes(id)));
+  const wonTeam = bv.winnerIds.length ? teamOf(bv.winnerIds[0]) : null;
+  const teamResult = !bv.teams || !bv.winnerIds.length ? '' : tie ? 'Tie' : wonTeam !== null ? `${TEAM_NAMES[wonTeam]} wins` : '';
   const nameOfSeat = (s: number) => name(bv.seats[s] ?? '');
   const fx: BarsaatFx = {
     pick: barsaatSfx.pick,
@@ -80,7 +88,8 @@ function BarsaatInner({ view, actions, bubbles, auth, notes = [], bv }: TablePro
     tm.later(() => barsaatSfx.win(), 900);
     if (iWon) tm.later(() => confettiAt(boardRef.current, { count: 70, spread: 1.1 }), 1000);
     const w = view.winnerIds[0];
-    if (w) show({ text: iWon ? (view.winnerIds.length > 1 ? 'You share the win! 🌧️' : 'The monsoon is yours! 🌧️') : `${name(w)} wins`, sub: pts(bv.scores[w] ?? 0), tone: iWon ? 'gold' : 'info' }, 900, 1900);
+    if (w && teamResult) show({ text: teamResult, sub: teamLine, tone: iWon ? 'gold' : 'info' }, 900, 1900);
+    else if (w) show({ text: iWon ? (view.winnerIds.length > 1 ? 'You share the win! 🌧️' : 'The monsoon is yours! 🌧️') : `${name(w)} wins`, sub: pts(bv.scores[w] ?? 0), tone: iWon ? 'gold' : 'info' }, 900, 1900);
   }, [view.phase]);
 
   // someone left: they score no more
@@ -94,7 +103,7 @@ function BarsaatInner({ view, actions, bubbles, auth, notes = [], bv }: TablePro
 
   const last = bv.last;
   const mySeat = bv.seats.indexOf(view.meId);
-  const myScore = bv.scores[view.meId] ?? 0;
+  const myScore = ownOf(view.meId);
   const infoMine = me && (
     <div className="bs-info">
       <p className="tinfo-counts">
@@ -106,7 +115,8 @@ function BarsaatInner({ view, actions, bubbles, auth, notes = [], bv }: TablePro
   );
   const rankOf = (id: string) => 1 + order.filter((x) => (bv.scores[x] ?? 0) > (bv.scores[id] ?? 0)).length;
   const placeOf = (id: string) => bv.places[id] ?? rankOf(id);
-  const overLine = (id: string) => (isOut(id) ? `👋 Left · ${pts(bv.scores[id] ?? 0)}` : pts(bv.scores[id] ?? 0));
+  const overLine = (id: string) => (isOut(id) ? `👋 Left · ${pts(ownOf(id))}` : pts(ownOf(id)));
+  const myTeam = mySeat >= 0 ? teamOf(view.meId) : null;
   const turnCol = bv.phase === 'draft' && bv.turnId ? colorOf(bv.turnId) : mySeat >= 0 ? colorOf(view.meId) : '#fff';
   const label = bv.mode === 'nadi' ? 'The island: tap a land square' : 'The fields board: tap a square';
 
@@ -115,7 +125,7 @@ function BarsaatInner({ view, actions, bubbles, auth, notes = [], bv }: TablePro
       <div className="lu-room bs-room" aria-hidden />
       <div className="lu-stage pt-stage">
         <div ref={boardRef} className="lu-plane pt-plane bs-stage">
-          <BarsaatBoard bv={bv} shown={st.shown} real={bv.height} names={nameOfSeat} sel={st.sel} flips={st.flips} badges={st.badges} rings={st.rings} pops={st.pops} can={st.can} onTap={st.tap} label={label} />
+          <BarsaatBoard bv={bv} shown={st.shown} real={bv.height} names={nameOfSeat} sel={st.sel} flips={st.flips} badges={st.badges} rings={st.rings} pops={st.pops} can={st.can} onTap={st.tap} label={label} me={mySeat} />
         </div>
       </div>
       <div className="pr-rail pr-left bs-seats" data-n={order.length}>
@@ -127,6 +137,7 @@ function BarsaatInner({ view, actions, bubbles, auth, notes = [], bv }: TablePro
           const got = last?.gained[id] ?? 0;
           const lockedNow = bv.lock.locked.includes(id);
           const choosing = playing && bv.phase === 'build' && !out;
+          const team = teamOf(id);
           return (
             <div key={id} className="pr-slot">
               <RailSeat
@@ -147,8 +158,9 @@ function BarsaatInner({ view, actions, bubbles, auth, notes = [], bv }: TablePro
                 myTurnText="Pick a field!"
                 skin="bs-seat"
                 chip
-                chipName={seatColorName(seat)}
+                chipName={team === null ? seatColorName(seat) : TEAM_COLOR_NAMES[team]}
               >
+                {team !== null && <span className="bs-row own">{`${TEAM_MARKS[team]} own ${fmt(ownOf(id))}`}</span>}
                 {out ? (
                   <span className="bs-row out">👋 Left</span>
                 ) : choosing ? (
@@ -179,8 +191,19 @@ function BarsaatInner({ view, actions, bubbles, auth, notes = [], bv }: TablePro
         leaveWhat="The island stays as it is but you score no more"
         kickWhat="The island stays as it is but they score no more"
         watchNote="👀 Watching · you'll play next game"
-        youAre={mySeat >= 0 ? { color: colorOf(view.meId), name: seatColorName(mySeat) } : undefined}
-        over={overReady && <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={(id) => colorOf(id)} line={overLine} onNext={() => base.setOverSeen(true)} />}
+        youAre={mySeat >= 0 ? { color: colorOf(view.meId), name: myTeam === null ? seatColorName(mySeat) : TEAM_COLOR_NAMES[myTeam] } : undefined}
+        over={
+          overReady && (
+            <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={(id) => colorOf(id)} line={overLine} onNext={() => base.setOverSeen(true)}>
+              {teamResult && !view.stopped && (
+                <p className="bs-teamwin">
+                  <b>{teamResult}</b>
+                  <span>{teamLine}</span>
+                </p>
+              )}
+            </PartyOver>
+          )
+        }
       />
     </main>
   );

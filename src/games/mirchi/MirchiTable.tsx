@@ -17,7 +17,7 @@ import { PartyOver } from '../turnkit/PartyOver';
 import { RailSeat } from '../turnkit/RailSeat';
 import { MirchiControls, MirchiMine } from './Controls';
 import { ChilliIcon, Field } from './Field';
-import { plantable, seatColor, seatColorName } from './logic';
+import { duoOf, plantable, seatColor, seatColorName } from './logic';
 import { useMirchi } from './useMirchi';
 
 export function MirchiTable(props: TableProps) {
@@ -46,8 +46,10 @@ function MirchiInner({ view, actions, bubbles, auth, notes = [], mv }: TableProp
     return actions.gameMove({ kind: 'mirchi', move });
   };
   const s = useMirchi(view, mv, send, (id) => name(id));
-  const colorOf = (seat: number) => seatColor(seat);
-  const colorById = (id: string) => seatColor(mv.seats.indexOf(id));
+  // 2v2: diggers, burnt pods and seats take their team's colour
+  const duo = duoOf(mv, meId);
+  const colorOf = (seat: number) => duo.paint(mv.seats[seat], seatColor(seat));
+  const colorById = (id: string) => colorOf(mv.seats.indexOf(id));
   const myColor = s.seat >= 0 ? colorOf(s.seat) : '#f6c453';
   const choosing = s.live && !s.locked;
   const allowed = s.live && !s.locked && mv.phase === 'plant' ? new Set(mv.open.flatMap((_, i) => (plantable(mv, i) ? [i] : []))) : null;
@@ -89,14 +91,18 @@ function MirchiInner({ view, actions, bubbles, auth, notes = [], mv }: TableProp
                 onTap={pl && !mine ? () => base.setTarget(pl.id) : undefined}
                 big={big}
                 bigKey={String(big)}
-                label={mv.over ? undefined : out ? 'out' : 'points'}
+                label={mv.over ? undefined : out ? 'out' : duo.on ? 'team' : 'points'}
                 skin="mz-seat"
                 chip={order.length < 4}
-                chipName={seatColorName(seat)}
+                chipName={duo.chip(id) ?? seatColorName(seat)}
               >
                 {!mv.over && !out && (
                   <span className="mz-seatrow">
-                    <em className={cx('mz-tick', !locked && 'wait')}>{locked ? '✓ Locked' : '… Choosing'}</em>
+                    {duo.on && <em className="mz-own">{`${duo.mark(id)} own ${duo.own(id) ?? 0}`}</em>}
+                    {/* 2v2: the own tag shares the line, so just the mark */}
+                    <em className={cx('mz-tick', !locked && 'wait')} aria-label={duo.on ? (locked ? 'Locked' : 'Choosing') : undefined}>
+                      {duo.on ? (locked ? '✓' : '…') : locked ? '✓ Locked' : '… Choosing'}
+                    </em>
                     {carried > 0 && <span>{`🧺 ${carried}`}</span>}
                   </span>
                 )}
@@ -125,6 +131,7 @@ function MirchiInner({ view, actions, bubbles, auth, notes = [], mv }: TableProp
             <ChilliIcon size={16} />
             <b>{roundText}</b>
           </p>
+          {duo.banner && <p className="mz-teams">{duo.banner}</p>}
           {s.toast && <p key={s.toast.key} className={cx('mz-toast', s.toast.tone)}>{s.toast.text}</p>}
           {s.seated && !mv.over && <MirchiMine v={mv} meId={meId} />}
           <MirchiControls v={mv} s={s} color={myColor} />
@@ -150,11 +157,16 @@ function MirchiInner({ view, actions, bubbles, auth, notes = [], mv }: TableProp
         leaveWhat="Your diggers stop and your points stay"
         kickWhat="Their diggers stop and their points stay"
         watchNote="👀 Watching · you'll play next game"
-        youAre={s.seat >= 0 ? { color: myColor, name: seatColorName(s.seat) } : undefined}
+        youAre={s.seat >= 0 ? { color: myColor, name: duo.chip(meId) ?? seatColorName(s.seat) } : undefined}
         over={
           overReady && (
-            <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorById} line={(id) => (mv.out.includes(id) ? 'Left the game' : `${mv.scores[id] ?? 0} points`)} onNext={() => base.setOverSeen(true)}>
-              {!view.stopped && <p className="mz-over-line">{`🔥 ${mv.burnt.length} chillies burnt in ${mv.rounds} rounds`}</p>}
+            <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorById} line={(id) => (mv.out.includes(id) ? 'Left the game' : duo.on ? `${duo.mark(id)} own ${duo.own(id) ?? 0} points` : `${mv.scores[id] ?? 0} points`)} onNext={() => base.setOverSeen(true)}>
+              {!view.stopped && (
+                <div>
+                  {duo.endLine && <p className="mz-over-line">{`${duo.endLine} · ${duo.banner}`}</p>}
+                  <p className="mz-over-line">{`🔥 ${mv.burnt.length} chillies burnt in ${mv.rounds} rounds`}</p>
+                </div>
+              )}
             </PartyOver>
           )
         }

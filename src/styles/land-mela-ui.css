@@ -236,3 +236,57 @@
     margin-top: 0;
   }
 }
+
+/* ---------- 2v2: the team scores over the panel, each player's own coins, my own stalls, the team result ---------- */
+
+.ml-teams {
+  flex: none;
+  margin: 0 0 6px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.42);
+  color: #fff3c4;
+  font-size: 15px;
+  font-weight: 900;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ml-own {
+  color: rgba(246, 233, 200, 0.85);
+  white-space: nowrap;
+}
+
+/* 2v2: my stalls carry a white dot, my partner's don't */
+.ml-plot.me .ml-stall::after {
+  content: '';
+  position: absolute;
+  top: 44%;
+  left: 9%;
+  width: 20%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.45);
+}
+
+.ml-teamwin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 4px 0 10px;
+  color: #fff3c4;
+}
+
+.ml-teamwin b {
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.ml-teamwin span {
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0.85;
+}

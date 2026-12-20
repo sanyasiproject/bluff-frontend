@@ -733,7 +733,8 @@ export function summaryBits(view: RoomView): string[] {
   } else {
     bits.push(c.decks === 2 ? '2 decks' : '1 deck', c.bluffRule === 'one' ? 'Pick one' : 'Show all');
   }
-  if (c.teams && c.game !== 'crazy7' && gameInfo(c.game).teams) bits.push('👥 2 vs 2');
+  // a plugged game's own summary may already say 2 vs 2
+  if (c.teams && c.game !== 'crazy7' && gameInfo(c.game).teams && !bits.includes('👥 2 vs 2')) bits.push('👥 2 vs 2');
   return bits;
 }
 

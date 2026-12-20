@@ -19,6 +19,7 @@ import { usePartyBase, useSeatOrder } from '../turnkit/base';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { RailSeat } from '../turnkit/RailSeat';
+import { TEAM_COLORS, TEAM_MARKS, TEAM_NAMES } from '../mindkit/sides';
 import { forYou, knifePieces, logLines, PILE_COLORS, PILE_NAMES, pieceShort, scoreWith } from './logic';
 import { HissaBoard, HissaTally, type BoardMode } from './Parts';
 import { hissaSfx } from './sounds';
@@ -41,7 +42,13 @@ function HissaInner({ view, actions, bubbles, auth, notes = [], hv }: TableProps
   const order = useSeatOrder(view, hv.seats);
   const tm = useTimeouts();
   const base = usePartyBase(view, bubbles, order);
-  const { me, playing, name, colorOf, bubbleOf, show } = base;
+  const { me, playing, name, bubbleOf, show } = base;
+  // 2v2 (hv.teams set): seats 0 & 2 against 1 & 3, coloured by team; only teams score
+  const teams = !!hv.teams;
+  const teamOf = (id: string | null | undefined) => (teams ? Math.max(0, hv.seats.indexOf(id ?? '')) % 2 : -1);
+  const colorOf = (id: string | null | undefined) => (teams ? TEAM_COLORS[teamOf(id)] : base.colorOf(id));
+  // 2v2: the winning team, or 2 for a tie
+  const winTeam = teams && view.winnerIds.length ? (hv.teams!.every((tm) => tm.some((id) => view.winnerIds.includes(id))) ? 2 : teamOf(view.winnerIds[0])) : -1;
   const [busy, setBusy] = useState(false);
   const [knives, setKnives] = useState<number[]>([]);
   const [piles, setPiles] = useState<number[]>([]);
@@ -82,7 +89,8 @@ function HissaInner({ view, actions, bubbles, auth, notes = [], hv }: TableProps
     if (hv.pieces && !was.pieces) hissaSfx.cut();
     if (hv.taken.filter(Boolean).length > (was.round === hv.round ? was.taken.filter(Boolean).length : 0)) hissaSfx.take();
     const mine = (hv.scores[view.meId] ?? 0) - (was.scores[view.meId] ?? 0);
-    if (mine !== 0 && me && hv.round === was.round) show({ text: mine > 0 ? `🧺 +${mine} for you` : `${mine} for you`, sub: 'Majorities moved', tone: mine > 0 ? 'gold' : 'red' }, 300, 1300);
+    const whom = teams ? 'your team' : 'you';
+    if (mine !== 0 && me && hv.round === was.round) show({ text: mine > 0 ? `🧺 +${mine} for ${whom}` : `${mine} for ${whom}`, sub: 'Majorities moved', tone: mine > 0 ? 'gold' : 'red' }, 300, 1300);
     const last = hv.last;
     if (last && last.auto && last.playerId === view.meId && last.seq !== was.last?.seq) actions.toast(last.type === 'cut' ? "⏰ Time's up: a cut was made for you" : "⏰ Time's up: a piece was taken for you");
   }, [hv.moves, hv.round, hv.phase]);
@@ -112,7 +120,8 @@ function HissaInner({ view, actions, bubbles, auth, notes = [], hv }: TableProps
     tm.later(() => hissaSfx.win(), 500);
     if (iWon) tm.later(() => confettiAt(boardRef.current, { count: 70, spread: 1.1 }), 600);
     const w = top[0];
-    if (w) show({ text: iWon ? (top.length > 1 ? 'You share the win! 🧺' : 'The market is yours! 🧺') : `${name(w)} wins`, sub: pts(hv.scores[w] ?? 0), tone: iWon ? 'gold' : 'info' }, 500, 1900);
+    if (w && teams) show({ text: winTeam === 2 ? 'Tie 🤝' : iWon ? 'Your team wins! 🧺' : `${TEAM_NAMES[teamOf(w)]} wins`, sub: pts(hv.scores[w] ?? 0), tone: iWon ? 'gold' : 'info' }, 500, 1900);
+    else if (w) show({ text: iWon ? (top.length > 1 ? 'You share the win! 🧺' : 'The market is yours! 🧺') : `${name(w)} wins`, sub: pts(hv.scores[w] ?? 0), tone: iWon ? 'gold' : 'info' }, 500, 1900);
   }, [view.phase]);
 
   const send = async (move: HissaMoveInput) => {
@@ -170,17 +179,20 @@ function HissaInner({ view, actions, bubbles, auth, notes = [], hv }: TableProps
     else status = who ? `${who} is choosing a piece` : busy ? 'Taking…' : pick !== null ? 'Tap Take to take this piece' : 'Your pick: tap a glowing piece';
   } else if (playing && hv.phase === 'choose') status = `Round ${hv.round} shared out`;
   const myScore = hv.scores[view.meId] ?? 0;
+  const myTeam = teams && hv.seats.includes(view.meId) ? teamOf(view.meId) : -1;
   const infoMine = me && (
     <div className="hs-info">
       <p className="tinfo-counts">
         <span>{`🔪 Round ${hv.round} of ${hv.rounds}`}</span>
-        <span>{`🧺 You have ${pts(myScore)}`}</span>
+        <span>{myTeam >= 0 ? `${TEAM_MARKS[myTeam]} Your team has ${pts(myScore)}` : `🧺 You have ${pts(myScore)}`}</span>
       </p>
     </div>
   );
-  const tips = ['The most baskets of a good scores 6, the next most 3', 'Cut so the piece left for you is still worth having', 'A spoiled tile costs 2: hide it next to something good', 'Watch which goods your rivals are collecting'];
+  const tips = teams
+    ? ['Your team pools its baskets: majorities count you both', 'A good your partner already leads needs no more baskets', 'Cut so the last piece still helps your team', 'A spoiled tile costs your team 2']
+    : ['The most baskets of a good scores 6, the next most 3', 'Cut so the piece left for you is still worth having', 'A spoiled tile costs 2: hide it next to something good', 'Watch which goods your rivals are collecting'];
   const placeOf = (id: string) => hv.places[id] ?? 1 + order.filter((x) => (hv.scores[x] ?? 0) > (hv.scores[id] ?? 0)).length;
-  const overLine = (id: string) => (leftIds.includes(id) || isOut(id) ? `👋 Left · ${pts(hv.scores[id] ?? 0)}` : pts(hv.scores[id] ?? 0));
+  const overLine = (id: string) => (leftIds.includes(id) || isOut(id) ? `👋 Left · ${pts(hv.scores[id] ?? 0)}` : teams ? `${TEAM_MARKS[teamOf(id)]} ${pts(hv.scores[id] ?? 0)}` : pts(hv.scores[id] ?? 0));
   const pieceOwnerText = (id: string) => {
     if (!hv.pieces) return null;
     const i = hv.taken.indexOf(id);
@@ -211,7 +223,7 @@ function HissaInner({ view, actions, bubbles, auth, notes = [], hv }: TableProps
                 onTap={pl && pl.id !== view.meId ? () => base.setTarget(pl.id) : undefined}
                 big={score}
                 bigKey={score}
-                label={out ? 'out' : Math.abs(score) === 1 ? 'point' : 'points'}
+                label={out ? 'out' : teams ? `${TEAM_MARKS[teamOf(id)]} team ${Math.abs(score) === 1 ? 'point' : 'points'}` : Math.abs(score) === 1 ? 'point' : 'points'}
                 turnText={hv.phase === 'cut' ? 'Cutting' : 'Choosing'}
                 myTurnText={hv.phase === 'cut' ? 'Cut!' : 'Pick!'}
                 skin="hs-seat"
@@ -250,7 +262,7 @@ function HissaInner({ view, actions, bubbles, auth, notes = [], hv }: TableProps
             </ul>
           )}
           {choosing && (
-            <p className={cx('hs-gain', !gain && 'none')}>{gain ? `${pieceShort(pickTiles)} · ${forYou(gain.after - gain.now)}` : 'Tap a glowing piece'}</p>
+            <p className={cx('hs-gain', !gain && 'none')}>{gain ? `${pieceShort(pickTiles)} · ${forYou(gain.after - gain.now, teams)}` : 'Tap a glowing piece'}</p>
           )}
           {!myTurn && (
             <ul className="hs-log" aria-label="What happened">
@@ -276,13 +288,19 @@ function HissaInner({ view, actions, bubbles, auth, notes = [], hv }: TableProps
         mine={myTurn}
         infoMine={infoMine}
         tips={tips}
-        leaveWhat="Your baskets stay but you take no more pieces"
-        kickWhat="Their baskets stay but they take no more pieces"
+        leaveWhat={teams ? 'Your baskets stay with your team; your partner plays on alone' : 'Your baskets stay but you take no more pieces'}
+        kickWhat={teams ? 'Their baskets stay with their team; their partner plays on alone' : 'Their baskets stay but they take no more pieces'}
         watchNote="👀 Watching · you'll play next game"
+        youAre={myTeam >= 0 ? { color: TEAM_COLORS[myTeam], name: TEAM_NAMES[myTeam] } : undefined}
         over={
           overReady && (
             <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={overLine} onNext={() => base.setOverSeen(true)}>
-              {!view.stopped && <HissaTally v={hv} colorOf={colorOf} initial={(id) => (Array.from(plain(id))[0] ?? '?').toUpperCase()} />}
+              {!view.stopped && (
+                <div className="hs-over-recap">
+                  {winTeam >= 0 && <p className="hs-over-team">{winTeam === 2 ? '🤝 Tie' : `🏆 ${TEAM_NAMES[winTeam]} wins`}</p>}
+                  <HissaTally v={hv} colorOf={colorOf} initial={(id) => (Array.from(plain(id))[0] ?? '?').toUpperCase()} />
+                </div>
+              )}
             </PartyOver>
           )
         }

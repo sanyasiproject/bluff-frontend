@@ -21,7 +21,8 @@ import { usePartyBase, useSeatOrder } from '../turnkit/base';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { RailSeat } from '../turnkit/RailSeat';
-import { IMLI_COLOR_NAMES, imliColor, imliTrace, pitBadge, planLine, seedsOf, sowLine } from './logic';
+import { TEAM_MARKS, TEAM_NAMES } from '../mindkit/sides';
+import { IMLI_COLOR_NAMES, imliSeatColor, imliTeamLine, imliTrace, pitBadge, planLine, seedsOf, sowLine } from './logic';
 import { ImliRing, type ImliPop, type ImliReplay } from './Ring';
 import { imliSfx } from './sounds';
 import { useImliHints } from './hints';
@@ -45,7 +46,15 @@ function ImliInner({ view, actions, bubbles, auth, notes = [], iv }: TableProps 
   const tm = useTimeouts();
   const base = usePartyBase(view, bubbles, order);
   const { me, playing, name, bubbleOf, show } = base;
-  const colorOf = (id: string | null | undefined) => imliColor(iv.seats.indexOf(id ?? ''));
+  // 2v2 (iv.teams set): partners sit opposite and wear their team's colour; banks pool by team
+  const teams = !!iv.teams;
+  const colorOf = (id: string | null | undefined) => imliSeatColor(iv, iv.seats.indexOf(id ?? ''));
+  const teamOf = (id: string | null | undefined) => (teams ? Math.max(0, iv.seats.indexOf(id ?? '')) % 2 : -1);
+  const myTeam = teams && iv.seats.includes(view.meId) ? teamOf(view.meId) : -1;
+  const partnerOf = (id: string) => (teams ? (iv.teams!.find((tm) => tm.includes(id))?.find((x) => x !== id) ?? null) : null);
+  const teamLine = imliTeamLine(iv);
+  // 2v2: the winning team, or 2 for a tie
+  const winTeam = teams && view.winnerIds.length ? (iv.teams!.every((tm) => tm.some((id) => view.winnerIds.includes(id))) ? 2 : teamOf(view.winnerIds[0])) : -1;
   const [busy, setBusy] = useState(false);
   const [pick, setPick] = useState<number | null>(null);
   const [again] = useTapAgainToPlace();
@@ -108,7 +117,9 @@ function ImliInner({ view, actions, bubbles, auth, notes = [], iv }: TableProps 
     }, landAt);
     tm.later(() => setPops((p) => p.filter((x) => x.key !== key)), landAt + 1300);
     const gainMine = who === view.meId ? last.capture + last.kittyWon + last.toll : 0;
+    const gainMate = who !== view.meId && who === partnerOf(view.meId) ? last.capture + last.kittyWon + last.toll : 0;
     if (gainMine > 0 && last.capture) show({ text: `🫘 +${gainMine} for you`, sub: last.kittyWon ? `Captured ${last.capture} and the kitty's ${last.kittyWon}` : `Captured ${last.capture}`, tone: 'gold' }, landAt, 1400);
+    else if (gainMate > 0 && last.capture) show({ text: `🫘 +${gainMate} for your team`, sub: `Your partner captured ${last.capture}`, tone: 'good' }, landAt, 1300);
     else if (two && last.stray && who !== view.meId) show({ text: '🫘 +1 for you', sub: `${name(who)}'s last seed strayed to you`, tone: 'good' }, landAt, 1300);
     if (last.auto && who === view.meId) actions.toast("⏰ Time's up: a pit was sown for you");
     if (who !== view.meId) navigator.vibrate?.(15);
@@ -150,7 +161,8 @@ function ImliInner({ view, actions, bubbles, auth, notes = [], iv }: TableProps 
     tm.later(() => imliSfx.win(), wait);
     if (iWon) tm.later(() => confettiAt(boardRef.current, { count: 70, spread: 1.1 }), wait + 100);
     const w = top[0];
-    if (w) show({ text: iWon ? (top.length > 1 ? 'You share the win! 🫘' : 'The most seeds are yours! 🫘') : `${name(w)} wins`, sub: seedsOf(iv.scores[w] ?? 0), tone: iWon ? 'gold' : 'info' }, wait, 1900);
+    if (w && teams) show({ text: winTeam === 2 ? 'Tie 🤝' : iWon ? 'Your team wins! 🫘' : `${TEAM_NAMES[teamOf(w)]} wins`, sub: seedsOf(iv.scores[w] ?? 0), tone: iWon ? 'gold' : 'info' }, wait, 1900);
+    else if (w) show({ text: iWon ? (top.length > 1 ? 'You share the win! 🫘' : 'The most seeds are yours! 🫘') : `${name(w)} wins`, sub: seedsOf(iv.scores[w] ?? 0), tone: iWon ? 'gold' : 'info' }, wait, 1900);
   }, [view.phase]);
 
   // one sow at a time, even when a tap and a click land together
@@ -180,7 +192,8 @@ function ImliInner({ view, actions, bubbles, auth, notes = [], iv }: TableProps 
   const badges = myTurn && hints ? iv.pits.map((_, i) => pitBadge(iv, i)) : null;
   const lastWho = iv.last?.playerId ?? null;
   const centerBig = two ? String(onRing) : `🏺 ${iv.kitty}`;
-  const centerSmall = two ? 'seeds on the ring' : `kitty · ${onRing} on the ring`;
+  // 2v2: the team banner in the ring's middle
+  const centerSmall = teamLine ?? (two ? 'seeds on the ring' : `kitty · ${onRing} on the ring`);
   let status = '';
   if (playing) {
     if (dealing) status = 'Dealing the next game…';
@@ -192,14 +205,17 @@ function ImliInner({ view, actions, bubbles, auth, notes = [], iv }: TableProps 
     <div className="im-info">
       <p className="tinfo-counts">
         {iv.games > 1 && <span>{`🫘 Game ${iv.game} of ${iv.games}`}</span>}
-        <span>{`🏦 You have ${seedsOf(iv.scores[view.meId] ?? 0)}`}</span>
+        <span>{myTeam >= 0 ? `${TEAM_MARKS[myTeam]} Your team has ${seedsOf(iv.scores[view.meId] ?? 0)}` : `🏦 You have ${seedsOf(iv.scores[view.meId] ?? 0)}`}</span>
+        {myTeam >= 0 && <span>{`🏦 You banked ${seedsOf(iv.ownScores?.[view.meId] ?? 0)}`}</span>}
         <span>{`⭕ ${seedsOf(onRing)} on the ring`}</span>
       </p>
     </div>
   );
-  const tips = ['Every pit is shared: sow whichever pit helps you most', 'Your last seed captures a pit holding 1 to 4 seeds', 'Full pits (5) pay you a toll as your seeds pass', "Watch what your sow leaves for the next player: they sow the same ring"];
+  const tips = teams
+    ? ['Your team pools its seeds: a capture by your partner counts for you too', 'Turns go 🔵, 🟠, 🔵, 🟠: a rival sows right after you', 'Leave no pit holding 1 to 4 seeds where a rival can land', 'Your last seed captures a pit holding 1 to 4 seeds']
+    : ['Every pit is shared: sow whichever pit helps you most', 'Your last seed captures a pit holding 1 to 4 seeds', 'Full pits (5) pay you a toll as your seeds pass', "Watch what your sow leaves for the next player: they sow the same ring"];
   const placeOf = (id: string) => iv.places[id] ?? 1 + order.filter((x) => (iv.scores[x] ?? 0) > (iv.scores[id] ?? 0)).length;
-  const overLine = (id: string) => (isOut(id) ? `👋 Left · ${seedsOf(iv.scores[id] ?? 0)}` : seedsOf(iv.scores[id] ?? 0));
+  const overLine = (id: string) => (isOut(id) ? `👋 Left · ${seedsOf(iv.scores[id] ?? 0)}` : teams ? `🫘 own ${iv.ownScores?.[id] ?? 0}` : seedsOf(iv.scores[id] ?? 0));
 
   return (
     <main className={cx('table lu-table pt-table pr-wide im-table', myTurn && 'pt-my-turn')} style={{ ['--turn-col' as string]: iv.turnId ? colorOf(iv.turnId) : '#f6c453' } as CSSProperties}>
@@ -244,7 +260,7 @@ function ImliInner({ view, actions, bubbles, auth, notes = [], iv }: TableProps 
                 onTap={pl && pl.id !== view.meId ? () => base.setTarget(pl.id) : undefined}
                 big={score}
                 bigKey={score}
-                label={out ? 'out' : score === 1 ? 'seed' : 'seeds'}
+                label={out ? 'out' : teams ? `${TEAM_MARKS[teamOf(id)]} own ${iv.ownScores?.[id] ?? 0}` : score === 1 ? 'seed' : 'seeds'}
                 turnText="Sowing"
                 myTurnText="Sow!"
                 skin="im-seat"
@@ -285,11 +301,22 @@ function ImliInner({ view, actions, bubbles, auth, notes = [], iv }: TableProps 
         mine={myTurn}
         infoMine={infoMine}
         tips={tips}
-        leaveWhat="Your banked seeds stay, but you sow no more"
-        kickWhat="Their banked seeds stay, but they sow no more"
+        leaveWhat={teams ? 'Your banked seeds stay with your team; your partner sows on alone' : 'Your banked seeds stay, but you sow no more'}
+        kickWhat={teams ? 'Their banked seeds stay with their team; their partner sows on alone' : 'Their banked seeds stay, but they sow no more'}
         watchNote="👀 Watching · you'll play next game"
-        youAre={{ color: colorOf(view.meId), name: IMLI_COLOR_NAMES[Math.max(0, iv.seats.indexOf(view.meId)) % IMLI_COLOR_NAMES.length] }}
-        over={overReady && <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={overLine} onNext={() => base.setOverSeen(true)} />}
+        youAre={{ color: colorOf(view.meId), name: myTeam >= 0 ? TEAM_NAMES[myTeam] : IMLI_COLOR_NAMES[Math.max(0, iv.seats.indexOf(view.meId)) % IMLI_COLOR_NAMES.length] }}
+        over={
+          overReady && (
+            <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={overLine} onNext={() => base.setOverSeen(true)}>
+              {!view.stopped && winTeam >= 0 && teamLine && (
+                <div className="im-over-recap">
+                  <p className="im-over-team">{winTeam === 2 ? '🤝 Tie' : `🏆 ${TEAM_NAMES[winTeam]} wins`}</p>
+                  <p className="im-over-team">{teamLine}</p>
+                </div>
+              )}
+            </PartyOver>
+          )
+        }
       />
     </main>
   );

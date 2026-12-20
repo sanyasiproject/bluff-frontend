@@ -18,7 +18,8 @@ import { usePartyBase, useSeatOrder } from '../turnkit/base';
 import { PartyChrome } from '../turnkit/PartyChrome';
 import { PartyOver } from '../turnkit/PartyOver';
 import { RailSeat } from '../turnkit/RailSeat';
-import { anyStallAt, initialOf, myRunners, planText, raatColor, RAAT_COLOR_NAMES, raatPlanOf, routeOf, useLockLeft, useRaatDist, useRaatLog } from './logic';
+import { TEAM_MARKS, TEAM_NAMES } from '../mindkit/sides';
+import { anyStallAt, initialOf, myRunners, planText, RAAT_COLOR_NAMES, raatPlanOf, raatSeatColors, raatSides, routeOf, useLockLeft, useRaatDist, useRaatLog } from './logic';
 import { MarketBoard, type RaatFx, type RaatRoute } from './MarketBoard';
 import { raatSfx } from './sounds';
 
@@ -43,7 +44,11 @@ function RaatInner({ view, actions, bubbles, auth, notes = [], rv }: TableProps 
   const meId = view.meId;
   const people = [...view.players, ...view.leftPlayers];
   const plain = (id: string) => people.find((p) => p.id === id)?.name ?? '?';
-  const colorOf = (id: string | null | undefined) => raatColor(rv.seats.indexOf(id ?? ''));
+  // 2v2 (rv.teams set): everything a seat owns wears its team's colour
+  const teams = !!rv.teams;
+  const colors = raatSeatColors(rv);
+  const seatColor = (seat: number) => colors[Math.max(0, seat)] ?? colors[0];
+  const colorOf = (id: string | null | undefined) => seatColor(rv.seats.indexOf(id ?? ''));
   const mySeat = rv.seats.indexOf(meId);
   const seated = !!me && mySeat >= 0;
   const mine = useMemo(() => (seated ? myRunners(rv, mySeat) : []), [rv.runners, mySeat, seated]);
@@ -84,7 +89,10 @@ function RaatInner({ view, actions, bubbles, auth, notes = [], rv }: TableProps 
     }, 380);
     if (myOpen) {
       const rate = rv.stalls[myOpen.stall]?.rate ?? 0;
-      if (myOpen.seats.length > 1) show({ text: `Split the ${rate} stall`, sub: `${myOpen.each} each`, tone: 'info' }, 400, 1500);
+      // 2v2: a split is between teams; with only my partner it is all ours
+      const sides = raatSides(rv, myOpen.seats);
+      if (sides > 1) show({ text: `Split the ${rate} stall`, sub: teams ? `${myOpen.each} a team` : `${myOpen.each} each`, tone: 'info' }, 400, 1500);
+      else if (myOpen.seats.length > 1) show({ text: `+${myOpen.each}`, sub: `You and your partner opened the ${rate} stall`, tone: 'gold' }, 400, 1500);
       else show({ text: `+${myOpen.each}`, sub: `You opened the ${rate} stall`, tone: 'gold' }, 400, 1500);
     }
   }, [lastKey]);
@@ -147,6 +155,12 @@ function RaatInner({ view, actions, bubbles, auth, notes = [], rv }: TableProps 
   const still = rv.seats.filter((id) => !rv.out.includes(id));
   const waiting = still.filter((id) => !rv.lock.locked.includes(id)).length;
   const scoreOf = (id: string) => rv.scores[id] ?? 0;
+  // 2v2: what a player earned themselves, and the team banner
+  const ownOf = (id: string) => rv.ownScores?.[id] ?? null;
+  const teamOf = (id: string) => (teams ? rv.seats.indexOf(id) % 2 : -1);
+  const myTeam = seated ? teamOf(meId) : -1;
+  const banner = teams && rv.teamScores ? `${TEAM_MARKS[0]} ${rv.teamScores[0]} · ${TEAM_MARKS[1]} ${rv.teamScores[1]}` : null;
+  const winTeam = teams && rv.over && rv.winnerIds.length ? (rv.teams![0].some((id) => rv.winnerIds.includes(id)) && rv.teams![1].some((id) => rv.winnerIds.includes(id)) ? 2 : teamOf(rv.winnerIds[0])) : -1;
   const stallsOf = (seat: number) => rv.stalls.filter((s) => s.openedBy.includes(seat)).length;
   const stallsText = (n: number) => `${n} ${n === 1 ? 'stall' : 'stalls'}`;
   const closedLeft = rv.stalls.filter((s) => s.openedBy.length === 0).length;
@@ -165,15 +179,18 @@ function RaatInner({ view, actions, bubbles, auth, notes = [], rv }: TableProps 
       <span>{`🏮 Market ${rv.market} of ${rv.markets} · ${rv.stalls.length} stalls`}</span>
       {rv.advanced && <span>⚙️ Setup stalls: 2 minutes, double pay</span>}
       {seated && <span>{`💰 ${scoreOf(meId)} so far`}</span>}
+      {myTeam >= 0 && <span>{`${TEAM_MARKS[myTeam]} ${TEAM_NAMES[myTeam]} · your share ${ownOf(meId) ?? 0}`}</span>}
     </p>
   );
-  const tips = ['A stall pays its rate for every minute left: open big ones early', 'Count lanes: a rival nearer to a stall gets there first', 'Send your two runners different ways', 'Two openers in one minute split the pay'];
+  const tips = teams
+    ? ['Your team pools its money: four runners, one purse', 'Partners opening a stall together keep it all; two teams split it', 'Count lanes: leave a stall your partner reaches first', 'Your partner cannot see your orders: spread out']
+    : ['A stall pays its rate for every minute left: open big ones early', 'Count lanes: a rival nearer to a stall gets there first', 'Send your two runners different ways', 'Two openers in one minute split the pay'];
   const rank = (id: string) => 1 + order.filter((o) => scoreOf(o) > scoreOf(id)).length;
   const placeOf = (id: string) => rv.places[id] ?? rank(id);
   const myColor = seated ? colorOf(meId) : '#f6c453';
   const share = left === null ? 0 : Math.min(1, (left * 1000) / RAAT_LOCK_MS);
   const token = (seat: number, k?: number) => (
-    <i className="rb-chip-token" style={{ '--pc': raatColor(seat) } as CSSProperties}>
+    <i className="rb-chip-token" style={{ '--pc': seatColor(seat) } as CSSProperties}>
       {marks[seat] ?? '?'}
       {k !== undefined && <sub>{k + 1}</sub>}
     </i>
@@ -202,7 +219,7 @@ function RaatInner({ view, actions, bubbles, auth, notes = [], rv }: TableProps 
                 onTap={pl && id !== meId ? () => base.setTarget(pl.id) : undefined}
                 big={scoreOf(id)}
                 bigKey={scoreOf(id)}
-                label={stallsText(stallsOf(s))}
+                label={teams ? `${TEAM_MARKS[s % 2]} own ${ownOf(id) ?? 0}` : stallsText(stallsOf(s))}
                 skin={cx('rb-seat', locked && open && 'locked')}
                 icon={token(s)}
               >
@@ -223,10 +240,15 @@ function RaatInner({ view, actions, bubbles, auth, notes = [], rv }: TableProps 
         </aside>
         <div className="rb-boardwrap" ref={boardRef}>
           <div className="rb-frame">
-            <MarketBoard nodes={rv.nodes} lanes={rv.lanes} stalls={rv.stalls} gates={rv.gates} runners={rv.runners} marks={marks} names={names} me={seated ? mySeat : -1} orders={inPlay ? orders : null} routes={routes} steer={inPlay ? steer : null} fx={fx} onTap={live ? tap : undefined} label={`Market ${rv.market}`} />
+            <MarketBoard nodes={rv.nodes} lanes={rv.lanes} stalls={rv.stalls} gates={rv.gates} runners={rv.runners} marks={marks} colors={colors} names={names} me={seated ? mySeat : -1} orders={inPlay ? orders : null} routes={routes} steer={inPlay ? steer : null} fx={fx} onTap={live ? tap : undefined} label={`Market ${rv.market}`} />
           </div>
         </div>
         <aside className="rb-side">
+          {banner && (
+            <p className="rb-teams" aria-label="Team scores">
+              {banner}
+            </p>
+          )}
           <div className="rb-clock">
             <span className="rb-min">{rv.over ? 'Market closed' : `Market ${rv.market}/${rv.markets} · Minute ${rv.minute}/${rv.minutes}`}</span>
             {left !== null && inPlay && !myLocked && (
@@ -269,7 +291,7 @@ function RaatInner({ view, actions, bubbles, auth, notes = [], rv }: TableProps 
             {log.map((x) => (
               <li key={x.key} className={x.tone}>
                 {x.seats.map((s, j) => (
-                  <i key={j} className="rb-dot" style={{ '--pc': raatColor(s) } as CSSProperties} aria-hidden />
+                  <i key={j} className="rb-dot" style={{ '--pc': seatColor(s) } as CSSProperties} aria-hidden />
                 ))}
                 <span>{x.text}</span>
               </li>
@@ -287,12 +309,24 @@ function RaatInner({ view, actions, bubbles, auth, notes = [], rv }: TableProps 
         mine={live && !myLocked}
         infoMine={infoMine}
         tips={tips}
-        leaveWhat="Your runners leave the market; your money stays"
-        kickWhat="Their runners leave the market; their money stays"
+        leaveWhat={teams ? 'Your runners leave the market; your money stays with your team and your partner plays on alone' : 'Your runners leave the market; your money stays'}
+        kickWhat={teams ? 'Their runners leave the market; their money stays with their team' : 'Their runners leave the market; their money stays'}
         watchNote="👀 Watching · you'll play next game"
         myIcon={token(seated ? mySeat : 0)}
-        youAre={seated ? { color: myColor, name: RAAT_COLOR_NAMES[mySeat % RAAT_COLOR_NAMES.length] } : undefined}
-        over={overReady && <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={(id) => colorOf(id)} line={(id) => `💰 ${scoreOf(id)}`} onNext={() => base.setOverSeen(true)}>{!view.stopped && <p className="rb-over-line">{`🏮 ${rv.markets === 1 ? '1 market' : `${rv.markets} markets`} played`}</p>}</PartyOver>}
+        youAre={seated ? { color: myColor, name: myTeam >= 0 ? TEAM_NAMES[myTeam] : RAAT_COLOR_NAMES[mySeat % RAAT_COLOR_NAMES.length] } : undefined}
+        over={
+          overReady && (
+            <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={(id) => colorOf(id)} line={(id) => (teams ? `💰 own ${ownOf(id) ?? 0}` : `💰 ${scoreOf(id)}`)} onNext={() => base.setOverSeen(true)}>
+              {!view.stopped && (
+                <div className="rb-over-recap">
+                  {winTeam >= 0 && <p className="rb-over-line rb-over-team">{winTeam === 2 ? '🤝 Tie' : `🏆 ${TEAM_NAMES[winTeam]} wins`}</p>}
+                  {banner && <p className="rb-over-line rb-teams">{banner}</p>}
+                  <p className="rb-over-line">{`🏮 ${rv.markets === 1 ? '1 market' : `${rv.markets} markets`} played`}</p>
+                </div>
+              )}
+            </PartyOver>
+          )
+        }
       />
     </main>
   );
