@@ -319,7 +319,7 @@ export function AdminPanel({ auth, onBack, onWatch }: { auth: Auth; onBack: () =
                     {u.blocked && !u.deleted && <span className="tag danger-tag">Blocked</span>}
                     {u.deleted && <span className="tag danger-tag">Deleted</span>}
                     <span className="muted small admin-user-sub">
-                      @{u.username} · {u.stats.gamesPlayed} games · {u.lastLoginAt ? `last login ${timeAgo(u.lastLoginAt)}` : 'never logged in'}
+                      @{u.username} · {u.stats.gamesPlayed} games · {u.online ? '🟢 online now' : u.lastSeen ? `seen ${timeAgo(u.lastSeen)}` : u.lastLoginAt ? `last login ${timeAgo(u.lastLoginAt)}` : 'never logged in'}
                     </span>
                   </span>
                   <span className="coin-chip">🪙 {compactCoins(u.coins)}</span>
