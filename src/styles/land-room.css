@@ -446,6 +446,11 @@
   .lobby-room .room-sign-spot.crowded .room-sign-tools .room-sign-row {
     display: contents;
   }
+
+  /* 6 to 8 seats (5+ on the far rail): the far seats a little smaller, so neighbours don't overlap */
+  .lobby-room.many-room .on-table.room-spot {
+    scale: calc(var(--seat-k) * 0.86);
+  }
 }
 
 /* phones sideways: every lobby keeps its buttons on one line under the sign */

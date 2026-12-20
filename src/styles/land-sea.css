@@ -270,6 +270,45 @@
   font-size: 12px;
 }
 
+/* 5 to 8 fleets (3 or 4 cards a rail): the mini sea moves to the card's right side, the card keeps one block of text */
+.pr-rail:is([data-n='3'], [data-n='4']) {
+  --sb-mini: clamp(36px, 8.4dvh, 62px);
+}
+
+.pr-rail:is([data-n='3'], [data-n='4']) .sb-seat {
+  padding-right: calc(var(--sb-mini) + 14px);
+}
+
+.pr-rail:is([data-n='3'], [data-n='4']) .sb-seat .sb-mini {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: var(--sb-mini);
+  margin: 0;
+  translate: 0 -50%;
+}
+
+.pr-rail:is([data-n='3'], [data-n='4']) .sb-seat .sb-held {
+  font-size: 10.5px;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.pr-rail:is([data-n='3'], [data-n='4']) .sb-seat .pr-extra:not(:has(.sb-held)) {
+  margin: 0;
+}
+
+/* the turn clock back in the card's corner, past the mini sea */
+.pr-rail:is([data-n='3'], [data-n='4']) .sb-seat .seat-clock {
+  right: calc(-8px - var(--sb-mini) - 6px);
+}
+
+.pr-rail:is([data-n='3'], [data-n='4']) .sb-arrow {
+  right: -5px;
+  top: -5px;
+  font-size: 12px;
+}
+
 /* game over: every fleet in a swipeable strip under the podium, by place */
 .sb-fleets-wrap {
   display: grid;

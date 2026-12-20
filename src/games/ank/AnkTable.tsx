@@ -256,7 +256,8 @@ function AnkInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps &
               ids={order}
               placeOf={placeOf}
               colorOf={(id) => (id === view.meId ? GOLD : CHALK)}
-              line={(id) => `${sv.scores[id] ?? 0} points · ${sv.exacts[id] ?? 0} exact`}
+              // 5 to 8 steps are narrow: points only
+              line={(id) => (order.length > 4 ? `${sv.scores[id] ?? 0} points` : `${sv.scores[id] ?? 0} points · ${sv.exacts[id] ?? 0} exact`)}
               onNext={() => base.setOverSeen(true)}
             />
           )

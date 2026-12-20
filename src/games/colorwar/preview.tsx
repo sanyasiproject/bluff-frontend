@@ -1,4 +1,4 @@
-// Dev only (?colorwarPreview=1, =mid, =over; &n=2..4, &size=5|7|8|10): Colour Wars on a fake room with the real rule and simple bots
+// Dev only (?colorwarPreview=1, =mid, =over; &n=2..8, &size=5|7|8|10): Colour Wars on a fake room with the real rule and simple bots
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GAME_LOOKS, type ColorWarView, type RoomView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';

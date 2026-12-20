@@ -30,6 +30,11 @@ const SPOTS: Record<number, [number, number][]> = {
   3: [[50, 84], [17, 28], [83, 28]],
   4: [[50, 84], [14, 48], [50, 15], [86, 48]],
 };
+/** 5 to 8 seats: evenly round an oval, me at the bottom, then clockwise (left, top, right) */
+const ringSpot = (k: number, n: number): [number, number] => {
+  const a = Math.PI / 2 + (2 * Math.PI * k) / n;
+  return [Math.round((50 + 38 * Math.cos(a)) * 10) / 10, Math.round((48 + 36 * Math.sin(a)) * 10) / 10];
+};
 const toward = ([x, y]: [number, number], k: number): [number, number] => [x + (50 - x) * k, y + (48 - y) * k];
 
 export function BombTable(props: TableProps) {
@@ -58,7 +63,10 @@ function BombInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps 
 
   const at = Math.max(0, order.indexOf(view.meId));
   const n = order.length;
-  const spotOf = (id: string): [number, number] => (SPOTS[n] ?? SPOTS[4])[(order.indexOf(id) - at + n) % n] ?? [50, 50];
+  const spotOf = (id: string): [number, number] => {
+    const k = (order.indexOf(id) - at + n) % n;
+    return n > 4 ? ringSpot(k, n) : ((SPOTS[n] ?? SPOTS[4])[k] ?? [50, 50]);
+  };
   const bombSpot = (id: string) => toward(spotOf(id), 0.74);
   const holder = bv.holder;
   const live = playing && bv.phase === 'play' && !!holder;
@@ -113,7 +121,7 @@ function BombInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps 
   const fast = bv.lastPass && bv.lastPass.ms < 1500 ? bv.lastPass : null;
 
   return (
-    <main className={cx('table lu-table pt-table bp-table', fx.shake && 'bp-shake', iHold && 'pt-my-turn')} style={{ ['--turn-col' as string]: holder ? colorOf(holder) : '#fff' } as CSSProperties}>
+    <main className={cx('table lu-table pt-table bp-table', n > 4 && 'bp-many', fx.shake && 'bp-shake', iHold && 'pt-my-turn')} style={{ ['--turn-col' as string]: holder ? colorOf(holder) : '#fff' } as CSSProperties}>
       <div className="lu-room bp-room" aria-hidden />
       <div ref={arenaRef} className="bp-arena">
         <div className="bp-felt" aria-hidden />
@@ -192,7 +200,7 @@ function BombInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps 
         leaveWhat="You drop out of the circle"
         kickWhat="They drop out of the circle"
         watchNote="👀 Watching · you'll play next game"
-        over={overReady && <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={(id) => `❤️ ${bv.hearts[id] ?? 0} hearts left`} onNext={() => base.setOverSeen(true)} />}
+        over={overReady && <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={(id) => (n > 4 ? `❤️ ${bv.hearts[id] ?? 0}` : `❤️ ${bv.hearts[id] ?? 0} hearts left`)} onNext={() => base.setOverSeen(true)} />}
       />
     </main>
   );

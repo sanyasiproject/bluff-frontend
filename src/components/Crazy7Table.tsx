@@ -640,7 +640,7 @@ export function Crazy7Table({ view, actions, bubbles, auth, notes = [] }: { view
   ];
 
   return (
-    <main className={cx('table c7-table', myTurn && 'my-turn-table', view.config.ranked && 'ranked-table')}>
+    <main className={cx('table c7-table', myTurn && 'my-turn-table', view.config.ranked && 'ranked-table', spots.length >= 5 && 'many-seats')}>
       <TableScene ranked={view.config.ranked}>
         {land && (
           <>

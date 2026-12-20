@@ -28,6 +28,8 @@ import { dartsSfx } from './sounds';
 
 const FLIGHT_MS = 280;
 const PLACES = ['1st', '2nd', '3rd', '4th'];
+/** "1st" … "8th" */
+const placeWord = (n: number) => PLACES[n - 1] ?? `${n}th`;
 
 export function DartsTable(props: TableProps) {
   const dv = props.view.plugged?.kind === 'darts' ? props.view.plugged.darts : null;
@@ -126,7 +128,7 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
         const place = dv.places[last.playerId];
         // placed at once, or waiting while the others finish the round (a bull-off if someone else hits zero too)
         const sub = place
-          ? `${who} ${who === 'You' ? 'finish' : 'finishes'} ${PLACES[place - 1] ?? ''}`
+          ? `${who} ${who === 'You' ? 'finish' : 'finishes'} ${placeWord(place)}`
           : dv.bullOff?.ids.includes(last.playerId)
             ? `${who} hit zero · bull-off next`
             : `${who} hit zero · the others finish the round`;
@@ -289,7 +291,7 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
                 turnSec={view.config.turnSec}
                 onTap={p && p.id !== view.meId ? () => base.setTarget(p.id) : undefined}
                 skin="da-slate"
-                big={place ? `🏁 ${PLACES[place - 1]}` : dv.left[id]}
+                big={place ? `🏁 ${placeWord(place)}` : dv.left[id]}
                 bigKey={place ? `p${place}` : dv.left[id]}
                 label={place ? 'checked out' : atZero ? 'hit zero' : 'left'}
                 turnText={bo ? 'Bull-off' : 'Throwing'}

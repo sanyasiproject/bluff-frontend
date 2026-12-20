@@ -61,6 +61,47 @@
   width: 100%;
 }
 
+/* 5 to 8 seats round the oval: narrower, slimmer cards */
+.bp-many .bp-spot {
+  width: clamp(100px, 13vw, 170px);
+}
+
+.bp-many .bp-spot .pr-seat {
+  padding: 4px 6px;
+  border-radius: 14px;
+}
+
+.bp-many .bp-spot .pr-seat .seat > .avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 15px;
+}
+
+.bp-many .bp-spot .pr-label {
+  font-size: 9px;
+}
+
+@media (min-height: 640px) and (min-width: 900px) {
+  .bp-many .bp-spot .pr-seat {
+    padding: 8px 10px;
+    border-radius: 18px;
+  }
+
+  .bp-many .bp-spot .pr-seat .seat > .avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 21px;
+  }
+
+  .bp-many .bp-spot .pr-seat .seat-name {
+    font-size: 15px;
+  }
+
+  .bp-many .bp-spot .pr-label {
+    font-size: 11px;
+  }
+}
+
 .bp-spot.holding .pr-seat {
   animation: bp-hold 0.5s ease-in-out infinite;
 }

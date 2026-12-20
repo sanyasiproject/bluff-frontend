@@ -6,9 +6,9 @@ import type { PublicPlayer } from '../../types';
 import type { ChatBubble } from '../../useBluff';
 import { ColorMark, colorName } from './ColorMark';
 
-/** corners → which rail and where on it (top or bottom) */
-export const railOf = (corner: string): 'l' | 'r' => (corner === 'tl' || corner === 'bl' ? 'l' : 'r');
-const railRank = (corner: string) => (corner === 'tl' || corner === 'tr' ? 0 : 1);
+/** corners → which rail and where on it (top or bottom); 5 to 8 seats use rail spots l0…l3 / r0…r3, top first (railSpotOf in base.ts) */
+export const railOf = (corner: string): 'l' | 'r' => (corner === 'tl' || corner === 'bl' || /^l\d$/.test(corner) ? 'l' : 'r');
+const railRank = (corner: string) => (/^[lr]\d$/.test(corner) ? Number(corner[1]) : corner === 'tl' || corner === 'tr' ? 0 : 1);
 
 interface Props {
   player: PublicPlayer | undefined;
@@ -89,17 +89,19 @@ export function RailSeat({ player, goneName, color, turn, mine, out, bubble, tur
   );
 }
 
-/** two side rails of seat cards; each item says its corner */
+/** two side rails of seat cards; each item says its corner. data-n: cards on that rail (3 or 4 with 5 to 8 seats: compact cards) */
 export function Rails({ items }: { items: { id: string; corner: string; node: ReactNode }[] }) {
   const side = (s: 'l' | 'r') =>
     items
       .filter((x) => railOf(x.corner) === s)
       .sort((a, b) => railRank(a.corner) - railRank(b.corner))
       .map((x) => <div key={x.id} className="pr-slot">{x.node}</div>);
+  const left = side('l');
+  const right = side('r');
   return (
     <>
-      <div className="pr-rail pr-left">{side('l')}</div>
-      <div className="pr-rail pr-right">{side('r')}</div>
+      <div className="pr-rail pr-left" data-n={left.length}>{left}</div>
+      <div className="pr-rail pr-right" data-n={right.length}>{right}</div>
     </>
   );
 }

@@ -1,4 +1,4 @@
-// Dev only (?dartsPreview=1, =finish, =bulloff, =over; &n=2..4, &start=301|501, &darts=1|2|3, &look=0..3): Darts on a fake room with the real
+// Dev only (?dartsPreview=1, =finish, =bulloff, =over; &n=2..8, &start=301|501, &darts=1|2|3, &look=0..3): Darts on a fake room with the real
 // scoring and bots, whole rounds and bull-offs like the server; each seat throws a different flight design (seat i gets design i + look)
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { dartScore, DART_NUMBERS, DART_RINGS, type DartsView, type DartThrow } from '../../types';
@@ -93,10 +93,10 @@ export function DartsPreview() {
   const start = q.get('start') === '501' ? 501 : 301;
   const perTurn = [1, 2, 3].includes(Number(q.get('darts'))) ? Number(q.get('darts')) : 1;
   const [v, setV] = useState<DartsView>(() => {
-    const left = Object.fromEntries(ids.map((id, i) => [id, mode === 'finish' ? [40, 57, 120, 88][i] : start]));
+    const left = Object.fromEntries(ids.map((id, i) => [id, mode === 'finish' ? [40, 57, 120, 88, 32, 96, 141, 60][i] : start]));
     const s: DartsView = { start, perTurn, round: 1, waiting: [], bullOff: null, left, turnId: 'me', thrown: [], turnStart: left.me, last: null, places: {} };
     // two players hit zero in round 7: a bull-off for 1st, me to throw
-    if (mode === 'bulloff') return { ...s, round: 7, left: Object.fromEntries(ids.map((id, i) => [id, [0, 0, 64, 121][i]])), bullOff: { ids: ids.slice(0, 2), thrown: [], place: 1, round: 1 } };
+    if (mode === 'bulloff') return { ...s, round: 7, left: Object.fromEntries(ids.map((id, i) => [id, [0, 0, 64, 121, 85, 40, 150, 99][i]])), bullOff: { ids: ids.slice(0, 2), thrown: [], place: 1, round: 1 } };
     if (mode !== 'over') return s;
     return { ...s, turnId: null, round: 12, left: Object.fromEntries(ids.map((id, i) => [id, i === 0 ? 0 : i * 37])), places: Object.fromEntries(ids.map((id, i) => [id, i + 1])) };
   });

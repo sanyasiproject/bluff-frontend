@@ -41,9 +41,9 @@ export function OnTable({ x, y, stand, className, children, z = 2 }: { x: number
  */
 export function seatSpots(n: number) {
   return Array.from({ length: n }, (_, i) => {
-    // spread over the far arc, kept off the near corners where the hand is
+    // spread over the far arc, kept off the near corners where the hand is; 5 to 7 opponents (6 to 8 seats) reach further round the sides
     const a = Math.PI + ((i + 0.5) / n) * Math.PI;
-    const squeeze = n === 1 ? 1 : 0.8;
+    const squeeze = n === 1 ? 1 : n >= 5 ? 0.92 : 0.8;
     const t = (3 * Math.PI) / 2 + (a - (3 * Math.PI) / 2) * squeeze;
     const seat = { x: 50 + 47 * Math.cos(t), y: 50 + 47 * Math.sin(t) };
     const cards = { x: 50 + 34 * Math.cos(t), y: 52 + 32 * Math.sin(t), turn: (t * 180) / Math.PI + 90 };

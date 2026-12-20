@@ -285,6 +285,139 @@
   text-shadow: none;
 }
 
+/* seats 5 to 8: purple, orange, pink and white gotis */
+.lu-c-purple { --c: #9c5ce6; --c2: #45207a; --c3: #dcc0ff; }
+.lu-c-orange { --c: #fb8c00; --c2: #8a4300; --c3: #ffd08a; }
+.lu-c-pink { --c: #ec5f9a; --c2: #7d1d4a; --c3: #ffc2db; }
+.lu-c-white { --c: #e6e6e6; --c2: #6f6f6f; --c3: #ffffff; }
+
+.sn-tag:is(.lu-c-orange, .lu-c-pink, .lu-c-white) {
+  color: #3a2400;
+  text-shadow: none;
+}
+
+/* 5 to 8 seats: a column of slim cards each side of the board (me at the bottom left), the dice stays at the right edge */
+.table.lu-table.sn-table.sn-many {
+  --seat-w: 136px;
+}
+
+/* centred in its share of the side, hugging the card so the turn pill sits on it */
+.lu-seat.sn-seat.sn-rail {
+  top: calc((var(--k) + 0.5) * 100% / var(--m));
+  bottom: auto;
+  translate: 0 -50%;
+}
+
+.lu-seat.sn-seat.sn-rail-l {
+  right: calc(100% + 1%);
+}
+
+.lu-seat.sn-seat.sn-rail-r {
+  left: calc(100% + 1%);
+}
+
+/* a card on its side: the avatar left, the name, colour chip and square to its right */
+.sn-many .lu-seat.sn-seat > .seat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  gap: 1px 6px;
+  padding: 4px 6px;
+  border-radius: 14px;
+}
+
+.sn-many .lu-seat.sn-seat > .seat > .avatar {
+  --av: 32px;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 32px;
+  height: 32px;
+}
+
+.sn-many .lu-seat.sn-seat .seat-name {
+  grid-column: 2;
+  font-size: 11px;
+}
+
+.sn-many .lu-seat.sn-seat .lu-seat-tags {
+  grid-column: 2;
+  justify-content: flex-start;
+  gap: 2px 4px;
+}
+
+.sn-many .lu-seat.sn-seat .cm-chip {
+  margin: 0;
+  font-size: 10px;
+}
+
+.sn-many .lu-seat.sn-seat .sn-big {
+  flex-basis: auto;
+  font-size: 16px;
+  text-align: left;
+}
+
+.sn-many .lu-seat.sn-seat .sn-big.small {
+  font-size: 10px;
+}
+
+.sn-many .lu-seat.sn-seat .lu-tag {
+  display: none;
+}
+
+.sn-many .sn-yourturn {
+  top: -9px;
+  font-size: 10px;
+}
+
+@media (min-height: 640px) and (min-width: 900px) {
+  .table.lu-table.sn-table.sn-many {
+    --seat-w: 146px;
+  }
+
+  /* room for an upright card again: avatar on top, the rest under it */
+  .sn-many .lu-seat.sn-seat > .seat {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: 6px 8px 7px;
+    border-radius: 18px;
+  }
+
+  .sn-many .lu-seat.sn-seat > .seat > .avatar {
+    --av: 46px;
+    grid-row: auto;
+    width: 46px;
+    height: 46px;
+  }
+
+  .sn-many .lu-seat.sn-seat .seat-name,
+  .sn-many .lu-seat.sn-seat .lu-seat-tags {
+    grid-column: 1;
+    justify-content: center;
+  }
+
+  .sn-many .lu-seat.sn-seat .sn-big {
+    flex-basis: 100%;
+    text-align: center;
+  }
+
+  .sn-many .lu-seat.sn-seat .cm-chip {
+    font-size: 12px;
+  }
+
+  .sn-many .lu-seat.sn-seat .seat-name {
+    font-size: 13px;
+  }
+
+  .sn-many .lu-seat.sn-seat .sn-big {
+    font-size: 24px;
+  }
+
+  .sn-many .lu-seat.sn-seat .lu-tag {
+    display: inline-flex;
+  }
+}
+
 /* game over: each player's ladders, snakes and bites */
 .sn-recap ul {
   display: grid;
@@ -297,6 +430,12 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
+}
+
+/* 5 to 8 players: the recap in two columns so Continue stays in view */
+.sn-recap.many ul {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
 }
 
 /* an upright window: the board fills the width */

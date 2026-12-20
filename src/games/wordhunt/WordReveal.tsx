@@ -50,7 +50,8 @@ export function WordReveal({ wv, ids, meId, name, colorOf, onClose, onNext }: Pr
           </button>
         )}
       </header>
-      <div className="wh-cols" style={{ ['--cols' as string]: cols.length } as CSSProperties}>
+      {/* 5 to 8 players: two rows of columns */}
+      <div className={cx('wh-cols', cols.length > 4 && 'rows2')} style={{ ['--cols' as string]: cols.length > 4 ? Math.ceil(cols.length / 2) : cols.length } as CSSProperties}>
         {cols.map((id, k) => {
           const words = [...(r.words[id] ?? [])].sort((a, b) => Number(!!b.unique) - Number(!!a.unique) || b.word.length - a.word.length);
           return (

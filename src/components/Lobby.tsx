@@ -15,6 +15,8 @@ import {
   levelOf,
   RANK_DIVISIONS,
   rankName,
+  seatLimitOf,
+  seatRulesOf,
   type FriendsResponse,
   type FriendView,
   type GameConfig,
@@ -172,7 +174,7 @@ function SwapPopup({ view, actions }: { view: RoomView; actions: Actions }) {
   );
 }
 
-/** 5 players + 7 watchers, same limit as the server */
+/** seated players plus watchers (up to 8 seats in a casual room), same limit as the server */
 const ROOM_LIMIT = 12;
 
 const names = (players: PublicPlayer[]) => players.map((p) => p.name).join(', ');
@@ -187,8 +189,8 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   const meWatching = view.watchers.find((w) => w.id === view.meId);
   // shared seats (Pair up): member ids per side while it's on, else null
   const sides = lobbySides(view);
-  // the game's own seat limit (Ludo 4), never above the room's 5; 2 people a seat with Pair up
-  const maxSeats = Math.min(5, gameInfo(view.config.game).maxPlayers) * (sides ? 2 : 1);
+  // the table's seats (seatLimitOf: the game's own limit, up to 8 casual, 5 ranked / cup / Pair up, 2v2 4); 2 people a seat with Pair up
+  const maxSeats = seatLimitOf(view.config.game, seatRulesOf(view.config, !!view.cupMatch)) * (sides ? 2 : 1);
   const seatsFull = view.players.length >= maxSeats;
   // back from the lobby leaves the room, like the Leave button
   useBack(() => void actions.leave());

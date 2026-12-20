@@ -1,6 +1,6 @@
-// Dev only (?tapuPreview=1|mid|over&n=2..4&size=7|8): Tapu on a fake room with a tiny rule engine and random bots
+// Dev only (?tapuPreview=1|mid|over&n=2..8&size=7|8): Tapu on a fake room with a tiny rule engine and random bots
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { GAME_LOOKS, tapuMoves, tapuSinkable, tapuStarts, type RoomView, type TapuMoveInput, type TapuView } from '../../types';
+import { GAME_LOOKS, tapuMoves, tapuSinkable, tapuSizeOf, tapuStarts, type RoomView, type TapuMoveInput, type TapuView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
 import { TapuTable } from './TapuTable';
 
@@ -59,7 +59,8 @@ export function TapuPreview() {
   const q = new URLSearchParams(location.search);
   const mode = q.get('tapuPreview') ?? '1';
   const n = fakeCount();
-  const size = q.get('size') === '8' ? 8 : 7;
+  // 6 or more players get a bigger island, as on the server
+  const size = tapuSizeOf(q.get('size') === '8' ? 8 : 7, n);
   const ids = FAKE_IDS.slice(0, n);
   const [v, setV] = useState<TapuView>(() => {
     const pieces = tapuStarts(size, n);

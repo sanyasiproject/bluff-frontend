@@ -1,4 +1,4 @@
-// Dev only (?ankPreview=1|play|reveal|over&n=2..4&time=s&look=classic|wood|slate|gold|cycle): Ank Nishana on a fake room with a tiny round runner and bots;
+// Dev only (?ankPreview=1|play|reveal|over&n=2..8&time=s&look=classic|wood|slate|gold|cycle): Ank Nishana on a fake room with a tiny round runner and bots;
 // `look` is my tile design (cycle: the next one every 4 s)
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ANK_LARGE, ANK_SMALL, ankApply, ankPoints, ankRun, GAME_LOOKS, type AnkAnswer, type AnkOp, type AnkStep, type AnkView } from '../../types';

@@ -1,5 +1,5 @@
 // Sikka Line recap beside the podium: the final stand with the line struck through, and how the game ended
-import { PARTY_COLORS, type SikkaView } from '../../types';
+import { PARTY_COLORS_8, type SikkaView } from '../../types';
 import type { CoinLook } from './designs';
 import { MiniStand } from './SikkaArt';
 
@@ -13,7 +13,7 @@ export function SikkaRecap({ sv, names, looks }: { sv: SikkaView; names: (ids: s
   const lined = sv.win && sv.win.length > 1 && sv.winners.length > 0;
   return (
     <div className="sk-recap">
-      <MiniStand id="skend" cols={sv.cols} rows={sv.rows} cells={sv.cells} palette={PARTY_COLORS} looks={looks} win={sv.win} label="The final board" />
+      <MiniStand id="skend" cols={sv.cols} rows={sv.rows} cells={sv.cells} palette={PARTY_COLORS_8} looks={looks} win={sv.win} label="The final board" />
       <ul>
         {lined ? (
           <li>

@@ -1,4 +1,4 @@
-// Dev only (?seaPreview=1|battle|over&n=2..4&powers=off&look=0..3): Sea Battle on a fake room (hidden fleets kept here, per-player views, every fleet shown at the end), bots fire at random;
+// Dev only (?seaPreview=1|battle|over&n=2..8&powers=off&look=0..3): Sea Battle on a fake room (hidden fleets kept here, per-player views, every fleet shown at the end), bots fire at random;
 // each seat has a different ship design (seat i gets design i + look): =over shows every fleet in its owner's design
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { seaRandomFleet, seaShipCells, SEA_POWERS, SEA_SIZE, type PluggedView, type SeaMoveInput, type SeaPower, type SeaShip, type SeaShotView, type SeaView } from '../../types';

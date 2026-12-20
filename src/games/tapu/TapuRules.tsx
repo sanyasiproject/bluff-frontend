@@ -18,6 +18,7 @@ export function tapuRuleLines(config?: GameConfig): string[] {
     "Gotis can't share a tile or cross the water.",
     "If you can't step at the start of your turn, you're out.",
     'The last one who can still move wins.',
+    'With 6 or more players the island is 2 tiles bigger each way.',
   ];
 }
 

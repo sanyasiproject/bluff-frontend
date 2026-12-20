@@ -20,7 +20,7 @@ import { cx } from '../../lib/cards';
 import { confettiAt, reducedMotion } from '../../lib/motion';
 import { sfx } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
-import { levelOf, LUDO_COLOR_HEX, SNAKES_BITE_BACK, type LudoColor, type SnakesView } from '../../types';
+import { levelOf, SNAKES_BITE_BACK, type LudoColor, type SnakesView } from '../../types';
 import { Dice } from '../ludo/Dice';
 import { DiceDock } from '../ludo/DiceDock';
 import type { Banner } from '../ludo/LudoHud';
@@ -29,7 +29,9 @@ import { LudoMenus, type LudoPanel } from '../ludo/LudoMenus';
 import { lookOfPlayer, useLudoLooks } from '../ludo/looks';
 import { ludoSfx } from '../ludo/sounds';
 import type { TableProps } from '../registry';
-import { colorName, GOTI_HEX, MiniGoti, YouAreBanner } from '../turnkit/ColorMark';
+import { railSpotOf } from '../turnkit/base';
+import { MiniGoti, YouAreBanner } from '../turnkit/ColorMark';
+import { snakesColorName, snakesGotiHex, snakesHex } from './colors';
 import { CORNERS, tokenSpots } from './geometry';
 import { SnakesBoard } from './SnakesBoard';
 import { SnakesOver } from './SnakesOver';
@@ -93,7 +95,13 @@ function SnakesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
   const cornerOf = (id: string) => {
     const n = sv.seats.length;
     const i = sv.seats.findIndex((s) => s.playerId === id);
-    return (CORNERS[n] ?? CORNERS[4])[(i - myIdx + n) % n] ?? 'bl';
+    const k = (i - myIdx + n) % n;
+    // 5 to 8 seats: a column each side, me at the bottom of the left one, then clockwise (railCorner in geometry.ts)
+    if (n > 4) {
+      const spot = railSpotOf(k, n);
+      return `${spot}-${spot[0] === 'l' ? Math.ceil(n / 2) : Math.floor(n / 2)}`;
+    }
+    return (CORNERS[n] ?? CORNERS[4])[k] ?? 'bl';
   };
 
   // looks: each player's gotis in their style, the dice in the turn player's skin, the host's frame
@@ -220,7 +228,7 @@ function SnakesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
   const tips = ['Ladders 🪜 take you up, snakes 🐍 bring you down', 'Your goti moves by itself: just roll', ...(sv.rules.bite ? [`Land on someone and they go back ${SNAKES_BITE_BACK}`] : [])];
 
   return (
-    <main className={cx('table lu-table sn-table', myTurn && 'lu-my-turn')} style={{ ['--turn-col' as string]: turnSeat ? LUDO_COLOR_HEX[turnSeat.color as LudoColor] : '#fff' } as CSSProperties}>
+    <main className={cx('table lu-table sn-table', sv.seats.length > 4 && 'sn-many', myTurn && 'lu-my-turn')} style={{ ['--turn-col' as string]: turnSeat ? snakesHex(turnSeat.color) : '#fff' } as CSSProperties}>
       <div className="lu-room" aria-hidden />
       <div ref={stageRef} className="lu-stage sn-stage">
         <div ref={planeRef} className={cx('lu-plane', `bt-${boardLook}`)} style={{ ['--cell' as string]: `${cell}px` } as CSSProperties}>
@@ -265,7 +273,8 @@ function SnakesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
           );
         })}
         {playing && (
-          <div className="lu-dice-spot lu-dice-fixed">
+          // seats 5 to 8: the dock's ring colour comes from here (DiceDock knows the 4 Ludo colours)
+          <div className="lu-dice-spot lu-dice-fixed" style={diceSeat ? ({ '--dock': snakesGotiHex(diceSeat.color) } as CSSProperties) : undefined}>
             <DiceDock color={(diceSeat?.color as LudoColor | undefined) ?? null} gotiStyle={styleOf(diceBy.current)} who={name(diceBy.current)} mine={diceBy.current === view.meId} live={canRoll}>
               <Dice value={sv.dice} rollSeq={sv.rollSeq} skin={diceLook} live={canRoll} rolling={rolling} onRoll={() => void roll()} label={canRoll ? 'Tap to roll' : undefined} />
             </DiceDock>
@@ -304,7 +313,7 @@ function SnakesTableInner({ view, actions, bubbles, auth, notes = [], sv }: Tabl
         </div>
       </header>
       <LiveVoiceNotice />
-      {mySeat && <YouAreBanner on={playing} color={GOTI_HEX[mySeat.color as LudoColor]} name={colorName(mySeat.color)} icon={<MiniGoti color={mySeat.color as LudoColor} style={styleOf(view.meId)} />} />}
+      {mySeat && <YouAreBanner on={playing} color={snakesGotiHex(mySeat.color)} name={snakesColorName(mySeat.color)} icon={<MiniGoti color={mySeat.color as LudoColor} style={styleOf(view.meId)} />} />}
       {watching && <p className="lu-watch-note">{watchNoteFor(view, "👀 Watching · you'll play next game")}</p>}
 
       {overReady && !overSeen && <SnakesOver view={view} sv={sv} styleOf={styleOf} onNext={() => setOverSeen(true)} />}

@@ -38,6 +38,10 @@ const posOf = (v: number, target: number) => 50 + (Math.max(-SPAN, Math.min(SPAN
 /** the target in the middle, bands for within 5 and 10, a pin per player */
 function NumberLine({ r, rows, meId, name }: { r: AnkReveal; rows: string[]; meId: string; name: (id: string) => string }) {
   const seen = new Map<number, number>();
+  // more than 5 on one spot (6 to 8 players): two columns, so the stack is no taller than 5 pins
+  const at = (id: string) => Math.round(posOf(r.answers[id]!.value, r.target));
+  const count = new Map<number, number>();
+  for (const id of rows) if (r.answers[id]) count.set(at(id), (count.get(at(id)) ?? 0) + 1);
   return (
     <div className="ak-nl" aria-hidden>
       <div className="ak-nl-bar">
@@ -59,12 +63,13 @@ function NumberLine({ r, rows, meId, name }: { r: AnkReveal; rows: string[]; meI
         const x = Math.round(posOf(a.value, r.target));
         const up = seen.get(x) ?? 0;
         seen.set(x, up + 1);
+        const pair = (count.get(x) ?? 0) > 5;
         const off = a.value - r.target;
         return (
           <span
             key={id}
             className={cx('ak-pin', `b-${bandOf(a.diff)}`, id === meId && 'me', Math.abs(off) > SPAN && (off < 0 ? 'far-l' : 'far-r'))}
-            style={{ left: `${x}%`, ['--up' as string]: up, ['--k' as string]: k } as CSSProperties}
+            style={{ left: `${x}%`, ['--up' as string]: pair ? Math.floor(up / 2) : up, ['--dx' as string]: pair ? `${up % 2 ? 10 : -10}px` : '0px', ['--k' as string]: k } as CSSProperties}
           >
             <b data-no-translate>{Array.from(name(id).trim())[0]?.toUpperCase() ?? '?'}</b>
           </span>

@@ -158,7 +158,7 @@ function WordHuntInner({ view, actions, bubbles, auth, notes = [], wv }: TablePr
   const showReveal = !!wv.reveal && (final ? !overReady : wv.phase === 'reveal' && !hideReveal);
 
   return (
-    <main className={cx('table lu-table pt-table pr-wide wh-table', live && 'pt-my-turn', order.length > 2 && 'many')} style={{ ['--turn-col' as string]: colorOf(view.meId) } as CSSProperties}>
+    <main className={cx('table lu-table pt-table pr-wide wh-table', live && 'pt-my-turn', order.length > 2 && 'many', order.length > 4 && 'crowd')} style={{ ['--turn-col' as string]: colorOf(view.meId) } as CSSProperties}>
       <div className="lu-room wh-room" aria-hidden />
       <div className="lu-stage pt-stage">
         <div className="lu-plane pt-plane">
@@ -192,7 +192,8 @@ function WordHuntInner({ view, actions, bubbles, auth, notes = [], wv }: TablePr
           const n = wv.counts[id] ?? 0;
           return {
             id,
-            corner: i % 2 ? 'bl' : 'tl',
+            // the right column is my word list: 5 to 8 players share the left rail in seat order
+            corner: order.length > 4 ? 'tl' : i % 2 ? 'bl' : 'tl',
             node: (
               <RailSeat
                 player={pl}

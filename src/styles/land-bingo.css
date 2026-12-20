@@ -164,6 +164,13 @@
   .bg-many .bg-seat-word i {
     height: 18px;
   }
+
+  /* short phones with 4 a rail: the letters clear the avatar's level badge */
+  @media (max-height: 420px) {
+    .bg-many .pr-rail[data-n='4'] .bg-seat .pr-stat {
+      margin-top: 6px;
+    }
+  }
 }
 
 @keyframes bg-warn {

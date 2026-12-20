@@ -1,4 +1,4 @@
-// Dev only (?khazanaPreview=1|leak|over&n=2..4&hard=1&helper=0): the Khazana table on a fake room, a hand-made map and a tiny rule engine with random bots
+// Dev only (?khazanaPreview=1|leak|over&n=2..8&hard=1&helper=0): the Khazana table on a fake room, a hand-made map and a tiny rule engine with random bots
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { KHAZANA_DRIVE, KHAZANA_REACH, KHAZANA_TERRAINS, type KhazanaMoveInput, type KhazanaTerrain, type KhazanaTip, type KhazanaView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
@@ -41,7 +41,7 @@ function tipText(id: string): string {
 const tip = (id: string): KhazanaTip => ({ id, text: tipText(id) });
 const ALL = Array.from({ length: CELLS }, (_, c) => c);
 
-/** n tips that meet on one cell only, none of them spare */
+/** n tips that meet on one cell only, none of them spare (7 or 8: some may be spare, as on the server) */
 function deal(pool: string[], n: number, allows: Allows): { treasure: number; tips: string[] } {
   const fits = (ids: string[]) => ALL.filter((c) => ids.every((id) => allows(id, c)));
   for (let k = 0; k < CELLS; k++) {
@@ -50,7 +50,7 @@ function deal(pool: string[], n: number, allows: Allows): { treasure: number; ti
     const pick: string[] = [];
     let budget = 4000;
     const go = (from: number): boolean => {
-      if (pick.length === n) return fits(pick).length === 1 && pick.every((_, j) => fits(pick.filter((__, i) => i !== j)).length >= 2);
+      if (pick.length === n) return fits(pick).length === 1 && (n > 6 || pick.every((_, j) => fits(pick.filter((__, i) => i !== j)).length >= 2));
       for (let i = from; i < opts.length && budget-- > 0; i++) {
         pick.push(opts[i]);
         if (go(i + 1)) return true;
@@ -159,7 +159,7 @@ function setup(ids: string[], hard: boolean, helper: boolean, mode: string, allo
   });
   const d = deal(pool, ids.length, allows);
   const tipOf = Object.fromEntries(ids.map((id, i) => [id, d.tips[i]]));
-  const starts = [22, 27, 62, 66];
+  const starts = [22, 27, 62, 66, 0, 9, 70, 79];
   const v: KhazanaView = {
     seats: ids, turnId: 'me', ...MAP, jeeps: Object.fromEntries(ids.map((id, i) => [id, starts[i]])), marks: [], tipPool: pool.map(tip), myTip: tip(tipOf.me),
     tips: null, step: 'act', stuck: [], possible: null, treasure: null, last: null, moves: 0, winner: null, over: false, places: {},

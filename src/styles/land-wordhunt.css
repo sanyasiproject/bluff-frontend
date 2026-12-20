@@ -378,6 +378,99 @@
   margin-top: 1px;
 }
 
+/* 5–8 players: slim cards, still all on the left rail (the right column is my word list) */
+.wh-table.crowd .pr-rail {
+  gap: 4px;
+}
+
+.wh-table.crowd .pr-seat {
+  padding: 3px 8px;
+  border-radius: 12px;
+}
+
+.wh-table.crowd .pr-seat .seat > .avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+
+.wh-table.crowd .pr-label {
+  display: none;
+}
+
+.wh-table.crowd .pr-num {
+  font-size: min(20px, 5dvh);
+}
+
+.wh-table.crowd .wh-seat .wh-n {
+  font-size: 11px;
+}
+
+/* short phones: one slim row each, no word count */
+@media (max-height: 520px) {
+  .wh-table.crowd .pr-rail {
+    gap: 3px;
+  }
+
+  .wh-table.crowd .pr-seat {
+    padding: 2px 8px;
+  }
+
+  .wh-table.crowd .pr-seat .seat > .avatar {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+  }
+
+  /* 7 or 8 on the rail: no room for the word count */
+  .wh-table.crowd .pr-rail:is([data-n='7'], [data-n='8']) .pr-extra {
+    display: none;
+  }
+
+  .wh-table.crowd .pr-extra {
+    margin-top: 0;
+  }
+
+  .wh-table.crowd .wh-seat .wh-n {
+    font-size: 10px;
+    line-height: 1.1;
+  }
+
+  .wh-table.crowd .pr-num {
+    font-size: min(18px, 4.6dvh);
+  }
+}
+
+/* big screens: the crowded rail has room for bigger cards */
+@media (min-height: 640px) and (min-width: 900px) {
+  .wh-table.crowd .pr-rail {
+    gap: 8px;
+  }
+
+  .wh-table.crowd .pr-seat {
+    padding: 6px 12px;
+    border-radius: 16px;
+  }
+
+  .wh-table.crowd .pr-seat .seat > .avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+
+  .wh-table.crowd .pr-seat .seat-name {
+    font-size: 14px;
+  }
+
+  .wh-table.crowd .pr-num {
+    font-size: 24px;
+  }
+
+  .wh-table.crowd .wh-seat .wh-n {
+    font-size: 12px;
+  }
+}
+
 /* the right column: timer ring and my words */
 .wh-panel {
   position: absolute;
@@ -595,6 +688,10 @@
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   gap: 8px;
+}
+
+.wh-cols.rows2 {
+  grid-template-rows: repeat(2, minmax(0, 1fr));
 }
 
 .wh-col {

@@ -1084,3 +1084,33 @@
     right: auto;
   }
 }
+
+/* 6 to 8 seats (5 to 7 others round the far rail): smaller seats, smallest on phones, so neighbours don't overlap or reach the top */
+@media (orientation: landscape) {
+  .table.many-seats .seat-stand {
+    scale: calc(var(--seat-k) * 0.84);
+  }
+
+  /* Rang: the played card's chip says it all, so its "played" word goes and the seat's tag row stays narrow */
+  .rg-table.many-seats .seat-stand .seat > .seat-action:has(+ .rg-chip) {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 559px) {
+  .table.many-seats .seat-stand {
+    scale: calc(var(--seat-k) * 0.7);
+  }
+
+  /* a seat's tag goes under its card count again: side by side made the seat too wide for its neighbours */
+  .table.many-seats:not(.rg-table) .seat-stand .seat > .seat-count:has(+ .seat-action),
+  .table.many-seats:not(.rg-table) .seat-stand .seat > .seat-count + .seat-action {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 559px) and (max-width: 740px) {
+  .table.many-seats .seat-stand {
+    scale: calc(var(--seat-k) * 0.6);
+  }
+}

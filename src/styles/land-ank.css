@@ -1046,6 +1046,36 @@
     font-size: min(18px, 4.6dvh);
   }
 
+  /* big screens: room for bigger crowded cards, and the lock line again */
+  @media (min-height: 640px) and (min-width: 900px) {
+    .ak-table.crowd .pr-rail {
+      gap: 8px;
+    }
+
+    .ak-table.crowd .pr-seat {
+      padding: 6px 12px;
+      border-radius: 16px;
+    }
+
+    .ak-table.crowd .pr-seat .seat > .avatar {
+      width: 40px;
+      height: 40px;
+      font-size: 18px;
+    }
+
+    .ak-table.crowd .pr-seat .seat-name {
+      font-size: 14px;
+    }
+
+    .ak-table.crowd .pr-num {
+      font-size: 24px;
+    }
+
+    .ak-table.crowd .pr-extra {
+      display: block;
+    }
+  }
+
   /* the right column: my exercise book, the answer, the buttons */
   .ak-panel {
     position: absolute;
@@ -1442,7 +1472,7 @@
     place-items: center;
     width: 24px;
     height: 24px;
-    margin-left: -12px;
+    margin-left: calc(-12px + var(--dx, 0px));
     border: 2px solid var(--b-col);
     border-radius: 50% 50% 50% 0;
     background: #1f2b27;

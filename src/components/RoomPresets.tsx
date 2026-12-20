@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { api, errorText } from '../lib/api';
-import { gameInfo, PRESET_NAME_MAX, PRESETS_PER_GAME, type GameConfig, type PresetsResponse, type RoomPreset, type RoomView } from '../types';
+import { gameInfo, PRESET_NAME_MAX, PRESETS_PER_GAME, seatLimitOf, seatRulesOf, type GameConfig, type PresetsResponse, type RoomPreset, type RoomView } from '../types';
 import type { Auth } from '../useAuth';
 import type { Actions } from '../useBluff';
 import { Backdrop } from './Overlays';
@@ -107,8 +107,8 @@ function PresetsSheet({ view, actions, auth, onClose }: { view: RoomView; action
   const apply = async (p: RoomPreset) => {
     setBusy(true);
     await actions.setConfig({ ...p.config, game });
-    // seat the preset's bots in free seats
-    const free = Math.max(0, gameInfo(game).maxPlayers - view.players.length);
+    // seat the preset's bots in free seats (the table's seats: up to 8 casual, 5 ranked or Pair up)
+    const free = Math.max(0, seatLimitOf(game, seatRulesOf(p.config, !!view.cupMatch)) - view.players.length);
     for (let i = 0; i < Math.min(free, p.bots - bots); i++) await actions.addBot();
     setBusy(false);
     actions.toast(`⭐ ${p.name} applied`);

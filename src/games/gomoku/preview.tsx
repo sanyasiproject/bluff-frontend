@@ -1,7 +1,7 @@
-// Dev only (?gomokuPreview=1|mid|over&n=2..4&look=smooth|glass|pebble|pearl): Five in a Row on a fake room with a tiny rule engine and greedy bots;
+// Dev only (?gomokuPreview=1|mid|over&n=2..8&look=smooth|glass|pebble|pearl): Five in a Row on a fake room with a tiny rule engine and greedy bots;
 // each seat shows the next stone design, starting from `look` for me
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { gomokuCentre, gomokuSizeOf, type GomokuView } from '../../types';
+import { gomokuCentre, gomokuSizeOf, gomokuWinOf, type GomokuView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
 import { STONE_LOOKS } from './designs';
 import { GomokuTable } from './GomokuTable';
@@ -14,7 +14,7 @@ function play(g: Game, at: number, ids: string[]): Game {
   const who = g.turnId;
   const stones = { ...g.stones, [at]: who };
   const run = runAt(g.size, stones, at);
-  const won = run.length >= 5;
+  const won = run.length >= gomokuWinOf(ids.length);
   const draw = !won && Object.keys(stones).length >= g.size * g.size;
   return { ...g, stones, line: won ? run : null, winner: won ? who : null, draw, turnId: won || draw ? null : ids[(ids.indexOf(who) + 1) % ids.length], last: { seq: (g.last?.seq ?? 0) + 1, playerId: who, at } };
 }
@@ -27,7 +27,8 @@ function botAt(g: Game, ids: string[]): number {
     let s = Math.random() * 3;
     for (const id of ids) {
       const len = runAt(g.size, { ...g.stones, [at]: id }, at).length;
-      s += id === g.turnId ? (len >= 5 ? 1e6 : len ** 3) : len >= 5 ? 1e5 : len ** 3 * 0.9;
+      const win = len >= gomokuWinOf(ids.length);
+      s += id === g.turnId ? (win ? 1e6 : len ** 3) : win ? 1e5 : len ** 3 * 0.9;
     }
     if (s > score) [score, best] = [s, at];
   }
@@ -40,7 +41,7 @@ function toView(g: Game, ids: string[]): GomokuView {
   const best = Object.fromEntries(ids.map((id) => [id, longestOf(g.size, g.stones, id)]));
   const over = !g.turnId;
   const places = over ? Object.fromEntries(ids.map((id) => [id, id === g.winner ? 1 : 1 + ids.filter((o) => o === g.winner || best[o] > best[id]).length])) : {};
-  return { size: g.size, cells, seats: ids, turnId: g.turnId, moves: Object.keys(g.stones).length, last: g.last, line: g.line, winner: g.winner, draw: g.draw, best, places };
+  return { size: g.size, win: gomokuWinOf(ids.length), cells, seats: ids, turnId: g.turnId, moves: Object.keys(g.stones).length, last: g.last, line: g.line, winner: g.winner, draw: g.draw, best, places };
 }
 
 export function GomokuPreview() {

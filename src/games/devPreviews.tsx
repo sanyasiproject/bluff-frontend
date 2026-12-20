@@ -1,10 +1,10 @@
-// Dev only (?homePreview=guest|busy, ?lobbyPreview=ludo (&busy=1 signed in with unread messages), &host=0 a player who isn't the host, &watch=1 a watcher, &pairs=1 Pair up on with 2 more people, &swap=out|in my ask to swap sides or one to me): Home and the lobby on fake data, no server
+// Dev only (?homePreview=guest|busy, ?lobbyPreview=ludo (&busy=1 signed in with unread messages), &host=0 a player who isn't the host, &watch=1 a watcher, &pairs=1 Pair up on with 2 more people, &n=2..10 seated in all, &swap=out|in my ask to swap sides or one to me): Home and the lobby on fake data, no server
 import { useMemo, useState } from 'react';
 import { Home } from '../components/Home';
 import { Lobby } from '../components/Lobby';
 import { devSeedUnread } from '../lib/dm';
 import { devSeedFriends } from '../lib/onlineFriends';
-import { gameInfo, type FriendView, type GameConfig, type GameKind, type PublicPlayer, type PublicUser, type RoomView } from '../types';
+import { seatLimitOf, type FriendView, type GameConfig, type GameKind, type PublicPlayer, type PublicUser, type RoomView } from '../types';
 import type { Auth } from '../useAuth';
 import type { Actions } from '../useBluff';
 
@@ -55,9 +55,13 @@ export function LobbyPreview() {
   const [config, setConfig] = useState<GameConfig>(
     () => ({ game: kind, opts: {}, stake: 0, decks: 1, bluffRule: 'all', peeks: 0, shields: 0, bets: false, teams: false, pairs, handSize: 7, maxPicks: 1, stack7: false, voice: true, turnTimer: false, turnSec: 30, botLevel: 'normal', kismat: false, seedhi: false }) as unknown as GameConfig,
   );
-  const players = [...(watch ? [] : [player('me', 'You', false)]), ...(host ? [] : [player('h1', 'Asha', false)]), player('b1', 'Priya', true), player('b2', 'Raju', true), ...(pairs ? [player('p1', 'Ravi', false), { ...player('p2', 'Neha', false), ready: false }] : [])];
-  // Pair up: sides of 2 in seat order, as many as the server makes
-  const sideCount = Math.min(gameInfo(kind).maxPlayers, Math.max(2, Math.ceil(players.length / 2)));
+  const base = [...(watch ? [] : [player('me', 'You', false)]), ...(host ? [] : [player('h1', 'Asha', false)]), player('b1', 'Priya', true), player('b2', 'Raju', true), ...(pairs ? [player('p1', 'Ravi', false), { ...player('p2', 'Neha', false), ready: false }] : [])];
+  // &n=6: that many seated (more people and bots after the usual ones), to check 6–8 seat tables
+  const n = Number(q.get('n')) || 0;
+  const more = ['Ravi', 'Neha', 'Kabir', 'Meena', 'Zoya', 'Arjun', 'Isha', 'Dev'].filter((nm) => !base.some((p) => p.name === nm));
+  const players = n > base.length ? [...base, ...more.slice(0, n - base.length).map((nm, i) => player(`x${i}`, nm, i % 2 === 1))] : base;
+  // Pair up: sides of 2 in seat order, as many as the server makes (at most 5)
+  const sideCount = Math.min(seatLimitOf(kind, { pairs: true }), Math.max(2, Math.ceil(players.length / 2)));
   const sides = config.pairs ? Array.from({ length: sideCount }, (_, i) => players.slice(i * 2, i * 2 + 2).map((p) => p.id)) : null;
   const swap = q.get('swap');
   const swapAsks = swap === 'out' ? [{ fromId: 'me', toId: 'b2' }] : swap === 'in' ? [{ fromId: 'p1', toId: 'me' }] : [];

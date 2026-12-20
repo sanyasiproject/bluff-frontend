@@ -1,4 +1,4 @@
-// Dev only (?bingoPreview=1|play|over|watch&n=2..4&look=ink|star|heart|fire|cycle): Bingo on a fake room with a tiny rule engine and random bots;
+// Dev only (?bingoPreview=1|play|over|watch&n=2..8&look=ink|star|heart|fire|cycle): Bingo on a fake room with a tiny rule engine and random bots;
 // `look` is my marker (cycle: the next one every 4 s)
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BINGO_GOAL, BINGO_MAX, bingoDoneLines, bingoFill, bingoPartialOk, GAME_LOOKS, type BingoMoveInput, type BingoView, type PluggedMove } from '../../types';

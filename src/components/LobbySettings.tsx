@@ -37,6 +37,8 @@ import {
   TURN_SECONDS,
   TURN_TIMER,
   type TurnSeconds,
+  seatLimitOf,
+  seatRulesOf,
 } from '../types';
 
 /** picker lines for the hand-wired games and a few registry games */
@@ -395,7 +397,8 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
             {/* every game in the catalog (folded: only the game picked); one too big for the seated players can't be picked */}
             {/* Pair up on: a game that shares seats takes 2 people a seat */}
             {GAME_CATALOG.filter((g) => g.kind === view.config.game || (g.kind === 'bluff' && isBluff) || (gamesOpen && gameListed(settings, g.kind))).map((g) => {
-              const cap = Math.min(5, g.maxPlayers) * (lobbySides({ ...view, config: { ...view.config, game: g.kind } }) ? 2 : 1);
+              const pick = { ...view.config, game: g.kind };
+              const cap = seatLimitOf(g.kind, seatRulesOf(pick, !!view.cupMatch)) * (lobbySides({ ...view, config: pick }) ? 2 : 1);
               return (
               <Option
                 key={g.kind}
@@ -408,7 +411,7 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
                     {gameIsNew(settings, g) && <i className="nt-badge new">New</i>}
                   </>
                 }
-                desc={view.players.length > cap ? `Up to ${cap > Math.min(5, g.maxPlayers) ? cap : g.maxPlayers} players: move someone to watching first` : (GAME_DESC[g.kind] ?? g.tagline)}
+                desc={view.players.length > cap ? `Up to ${cap} players: move someone to watching first` : (GAME_DESC[g.kind] ?? g.tagline)}
                 // ranked kept on from before can't come back while bots sit at the table
                 // a switch to another game takes the admin's option defaults for it
                 // folded: the picked tile opens the list; picking a game folds it again

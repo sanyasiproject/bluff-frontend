@@ -210,7 +210,7 @@ function SeaInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps &
         watchNote="👀 Watching · you'll play next game"
         over={
           overReady && (
-            <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={(id) => `🚢 ${bv.seas[id]?.afloat.length ?? 0} ships afloat`} onNext={() => base.setOverSeen(true)}>
+            <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={(id) => (order.length > 4 ? `🚢 ${bv.seas[id]?.afloat.length ?? 0} afloat` : `🚢 ${bv.seas[id]?.afloat.length ?? 0} ships afloat`)} onNext={() => base.setOverSeen(true)}>
               <SeaFleets bv={bv} ids={order} name={name} colorOf={colorOf} lookOf={shipsOf} meId={meId} />
             </PartyOver>
           )

@@ -6,7 +6,7 @@ import { Icon } from '../art/icons';
 import { cx } from '../lib/cards';
 import { compactCoins } from '../lib/coins';
 import { inviteLink, inviteMessage, inviteText } from '../lib/invite';
-import { APP_NAME, gameInfo, levelOf, type PublicPlayer, type RoomView } from '../types';
+import { APP_NAME, gameInfo, levelOf, seatLimitOf, seatRulesOf, type PublicPlayer, type RoomView } from '../types';
 import type { Auth } from '../useAuth';
 import type { Actions } from '../useBluff';
 import { AccountCorner } from './AccountCorner';
@@ -216,7 +216,8 @@ export function LobbyRoom(props: Props) {
   }
   // shared seats: a card per side instead of single seats (my side at the near rail); one more open seat while every side is full
   const sideRail = props.sides ? sideSpots(view, props.sides) : null;
-  const maxSides = Math.min(5, gameInfo(view.config.game).maxPlayers);
+  // Pair up keeps to 5 sides even on an 8-seat game (seatLimitOf)
+  const maxSides = seatLimitOf(view.config.game, seatRulesOf(view.config, !!view.cupMatch));
   const growSide = !!props.sides && props.sides.length < maxSides && props.sides.every((ids) => ids.length >= 2) && !props.seatsFull;
   // moving away never leaves my side empty (the server refuses it)
   const mySideFull = (props.sides?.find((ids) => ids.includes(view.meId))?.length ?? 0) >= 2;
@@ -251,7 +252,7 @@ export function LobbyRoom(props: Props) {
   const canSit = !!seatSheet && seatSheet.slot !== null && !!me && !slots[seatSheet.slot];
 
   return (
-    <main className={cx('screen lobby lobby-room nt-scope', ranked && 'ranked-room', teamGame && 'teams-room', sideRail && 'pairs-room')}>
+    <main className={cx('screen lobby lobby-room nt-scope', ranked && 'ranked-room', teamGame && 'teams-room', sideRail && 'pairs-room', !sideRail && spots.length >= 5 && 'many-room')}>
       <TableScene ranked={ranked}>
         {sideRail
           ? [...sideRail.far, null].map((s, i) =>

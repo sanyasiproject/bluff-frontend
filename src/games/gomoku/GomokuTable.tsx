@@ -12,7 +12,7 @@ import { confettiAt } from '../../lib/motion';
 import { sfx } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
 import { loadPref, savePref } from '../../lib/storage';
-import { gomokuCentre, PARTY_COLORS, type GomokuView } from '../../types';
+import { GOMOKU_WIN, gomokuCentre, PARTY_COLORS_8, type GomokuView } from '../../types';
 import type { TableProps } from '../registry';
 import { useOverReady, usePartyBase, useSeatOrder } from '../turnkit/base';
 import { PartyChrome } from '../turnkit/PartyChrome';
@@ -70,6 +70,9 @@ function GomokuInner({ view, actions, bubbles, auth, notes = [], gv }: TableProp
   const empty = gv.moves === 0;
   const only = empty ? gomokuCentre(gv.size) : null;
   const longest = (id: string) => gv.best?.[id] ?? longestOf(gv.size, stones, id);
+  // stones in a line that win: five, or four at a table of 6 or more
+  const need = gv.win ?? GOMOKU_WIN;
+  const five = need === GOMOKU_WIN;
 
   // each stone: a clack; a four on the board warns; five celebrates
   const lastSeq = useRef(gv.last?.seq ?? null);
@@ -83,14 +86,18 @@ function GomokuInner({ view, actions, bubbles, auth, notes = [], gv }: TableProp
       gomokuSfx.five();
       const el = boardRef.current?.querySelector('.gm-stone.fresh');
       tm.later(() => confettiAt(el, { count: 60, spread: 1 }), 500);
-      show({ text: gv.winner === view.meId ? 'Five in a row!' : `${name(gv.winner)}: five in a row!`, tone: gv.winner === view.meId ? 'gold' : 'info' }, 300);
+      const mine = gv.winner === view.meId;
+      const text = five ? (mine ? 'Five in a row!' : `${name(gv.winner)}: five in a row!`) : mine ? 'Four in a row!' : `${name(gv.winner)}: four in a row!`;
+      show({ text, tone: mine ? 'gold' : 'info' }, 300);
       navigator.vibrate?.([30, 40, 30]);
       return;
     }
     if (gv.draw) return show({ text: 'The board is full: a draw', tone: 'info' }, 300);
-    if (runAt(gv.size, stones, last.at).length === 4) {
+    if (runAt(gv.size, stones, last.at).length === need - 1) {
       gomokuSfx.threat();
-      show({ text: last.playerId === view.meId ? 'Four in a row!' : `${name(last.playerId)} has four!`, sub: last.playerId === view.meId ? undefined : 'Block it!', tone: last.playerId === view.meId ? 'good' : 'red' }, 150);
+      const mine = last.playerId === view.meId;
+      const text = five ? (mine ? 'Four in a row!' : `${name(last.playerId)} has four!`) : mine ? 'Three in a row!' : `${name(last.playerId)} has three!`;
+      show({ text, sub: mine ? undefined : 'Block it!', tone: mine ? 'good' : 'red' }, 150);
     }
   }, [gv.last?.seq]);
 
@@ -127,13 +134,17 @@ function GomokuInner({ view, actions, bubbles, auth, notes = [], gv }: TableProp
       <p className="tinfo-counts">
         <span>{`📏 Your longest line: ${longest(view.meId)}`}</span>
         <span>{`⚫ ${gv.moves} stones on a ${gv.size} × ${gv.size} board`}</span>
+        {!five && <span>{`🎯 Line up ${need} to win`}</span>}
       </p>
       <button className="btn small" onClick={flipConfirm}>
         {confirm ? '✅ Tap twice to place: on' : '⬜ Tap twice to place: off'}
       </button>
     </div>
   );
-  const tips = ['Five in a row wins: across, down or diagonal', 'An open three (free at both ends) must be blocked at once', gv.size >= 19 ? 'Double-tap the board to zoom; drag to look around' : 'Tap a point to see your stone, tap again to place'];
+  const tips = [
+    ...(five ? ['Five in a row wins: across, down or diagonal', 'An open three (free at both ends) must be blocked at once'] : ['Four in a row wins: across, down or diagonal', 'With 6 or more players four wins, not five']),
+    gv.size >= 19 ? 'Double-tap the board to zoom; drag to look around' : 'Tap a point to see your stone, tap again to place',
+  ];
   const winner = gv.winner;
   const placeOf = (id: string) => gv.places?.[id] ?? (winner ? (id === winner ? 1 : 2 + order.filter((o) => o !== winner && longest(o) > longest(id)).length) : 1);
   const ghostRow = ghost !== null ? Math.floor(ghost / gv.size) : 0;
@@ -149,7 +160,7 @@ function GomokuInner({ view, actions, bubbles, auth, notes = [], gv }: TableProp
               stones={stones}
               colorOf={colorOf}
               lookOf={lookOf}
-              palette={PARTY_COLORS}
+              palette={PARTY_COLORS_8}
               last={gv.last ? { seq: gv.last.seq, at: gv.last.at } : null}
               win={gv.line}
               live={myTurn && !busy}
@@ -209,7 +220,7 @@ function GomokuInner({ view, actions, bubbles, auth, notes = [], gv }: TableProp
         kickWhat="Their stones stay on the board"
         watchNote="👀 Watching · you'll play next game"
         myIcon={chipStone(view.meId)}
-        over={overReady && <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={(id) => (gv.draw ? 'draw' : id === winner ? `${Math.max(5, longest(id))} in a row` : `longest line ${longest(id)}`)} onNext={() => base.setOverSeen(true)} />}
+        over={overReady && <PartyOver view={view} ids={order} placeOf={placeOf} colorOf={colorOf} line={(id) => (gv.draw ? 'draw' : id === winner ? `${Math.max(need, longest(id))} in a row` : `longest line ${longest(id)}`)} onNext={() => base.setOverSeen(true)} />}
       />
     </main>
   );

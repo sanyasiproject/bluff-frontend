@@ -4,9 +4,10 @@ import { Avatar } from '../../components/Avatar';
 import { Backdrop } from '../../components/Overlays';
 import { cx } from '../../lib/cards';
 import { confetti, reducedMotion } from '../../lib/motion';
-import { LUDO_COLOR_HEX, type LudoColor, type RoomView, type SnakesView } from '../../types';
+import type { LudoColor, RoomView, SnakesView } from '../../types';
 import { Pawn } from '../ludo/Gotis';
 import { MEDALS } from '../../lib/common';
+import { snakesHex } from './colors';
 
 interface Props {
   view: RoomView;
@@ -39,11 +40,11 @@ export function SnakesOver({ view, sv, styleOf, onNext }: Props) {
     <Backdrop center onClose={onNext} panel="lu-over">
       <div ref={box} className="lu-over-box">
         <h2 className="lu-over-title">{view.stopped ? 'Game stopped' : won(view.meId) ? '🏆 You won!' : `🏆 ${name(view.winnerIds[0] ?? '')} won!`}</h2>
-        <ol className="lu-podium">
+        <ol className={cx('lu-podium', order.length > 4 && 'many')}>
           {order.map((s, i) => {
             const p = who(s.playerId);
             return (
-              <li key={s.playerId} className={cx('lu-step', `at-${i + 1}`, won(s.playerId) && 'won')} style={{ '--lu-col': LUDO_COLOR_HEX[s.color as LudoColor], '--i': i } as CSSProperties}>
+              <li key={s.playerId} className={cx('lu-step', `at-${i + 1}`, won(s.playerId) && 'won')} style={{ '--lu-col': snakesHex(s.color), '--i': i } as CSSProperties}>
                 <span className="lu-step-who">
                   <Avatar name={p?.name ?? '?'} avatar={p?.avatar ?? null} bot={p?.bot} size="sm" />
                   <span className="lu-step-goti" style={{ ['--cell' as string]: '22px' }}>
@@ -58,7 +59,7 @@ export function SnakesOver({ view, sv, styleOf, onNext }: Props) {
             );
           })}
         </ol>
-        <section className="lu-kills sn-recap">
+        <section className={cx('lu-kills sn-recap', order.length > 4 && 'many')}>
           <p className="label">🪜 🐍 This game</p>
           <ul>
             {order.map((s) => (

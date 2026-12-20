@@ -15,6 +15,11 @@ const NAMES: Record<string, string> = {
   '#40c4ff': 'Blue',
   '#69f0ae': 'Green',
   '#ffd740': 'Yellow',
+  // seats 5 to 8 (PARTY_COLORS_8)
+  '#c58cff': 'Purple',
+  '#ffab40': 'Orange',
+  '#ff80ab': 'Pink',
+  '#e0e0e0': 'White',
 };
 
 /** piece colours exactly as the gotis draw them (land-ludo-goti.css) */

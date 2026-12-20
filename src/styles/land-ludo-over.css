@@ -58,6 +58,25 @@
 .lu-step.at-2 { order: 1; }
 .lu-step.at-3 { order: 3; }
 .lu-step.at-4 { order: 4; }
+.lu-step.at-5 { order: 5; }
+.lu-step.at-6 { order: 6; }
+.lu-step.at-7 { order: 7; }
+.lu-step.at-8 { order: 8; }
+
+/* 5 to 8 players (party games): the podium takes the whole width, slimmer steps */
+.lu-podium.many {
+  grid-column: 1 / -1;
+  gap: 6px;
+}
+
+.lu-podium.many .lu-step {
+  width: min(80px, 10vw);
+}
+
+.lu-podium.many .lu-step b {
+  max-width: 100%;
+  font-size: 12px;
+}
 
 .lu-step-who {
   position: relative;

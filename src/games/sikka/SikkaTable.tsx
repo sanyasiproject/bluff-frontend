@@ -12,7 +12,7 @@ import { confettiAt } from '../../lib/motion';
 import { sfx } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
 import { useTimeouts } from '../../lib/useTimeouts';
-import { PARTY_COLORS, sikkaDropRow, type SikkaView } from '../../types';
+import { PARTY_COLORS_8, sikkaDropRow, type SikkaView } from '../../types';
 import type { TableProps } from '../registry';
 import { useOverReady, usePartyBase, useSeatOrder } from '../turnkit/base';
 import { colorName } from '../turnkit/ColorMark';
@@ -50,7 +50,7 @@ function SikkaInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps
   const myTurn = playing && sv.turnId === view.meId && !!me;
   const people = [...view.players, ...view.leftPlayers];
   const colorIdx = (id: string | null | undefined) => sv.colors[sv.seats.indexOf(id ?? '')] ?? 0;
-  const colorOf = (id: string | null | undefined) => PARTY_COLORS[colorIdx(id) % PARTY_COLORS.length];
+  const colorOf = (id: string | null | undefined) => PARTY_COLORS_8[colorIdx(id) % PARTY_COLORS_8.length];
   const partnerOf = (id: string) => sv.teams?.find((t) => t.includes(id))?.find((x) => x !== id) ?? null;
   const best = (id: string) => sv.best[id] ?? 0;
   const together = (ids: string[]) => ids.map(name).join(' & ');
@@ -165,7 +165,7 @@ function SikkaInner({ view, actions, bubbles, auth, notes = [], sv }: TableProps
               cols={sv.cols}
               rows={sv.rows}
               cells={sv.cells}
-              palette={PARTY_COLORS}
+              palette={PARTY_COLORS_8}
               looks={cellLooks}
               myLook={lookOf(view.meId)}
               last={sv.last ? { seq: sv.last.seq, col: sv.last.col, row: sv.last.row } : null}

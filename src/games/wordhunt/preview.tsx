@@ -1,4 +1,4 @@
-// Dev only (?wordhuntPreview=1|play|reveal|over&n=2..4&grid=4|5&time=sec&look=classic|wood|kagaz|neon|cycle): Word Grid Hunt on a fake room,
+// Dev only (?wordhuntPreview=1|play|reveal|over&n=2..8&grid=4|5&time=sec&look=classic|wood|kagaz|neon|cycle): Word Grid Hunt on a fake room,
 // a tiny word list and bots; `look` is my tile design (cycle: the next one every 4 s)
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GAME_LOOKS, wordHuntMinLen, wordHuntPoints, wordHuntTouches, wordHuntWordOf, type WordHuntRevealWord, type WordHuntView } from '../../types';

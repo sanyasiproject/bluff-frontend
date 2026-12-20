@@ -9,10 +9,18 @@ export const CORNERS: Record<number, string[]> = { 1: ['bl'], 2: ['bl', 'tr'], 3
 /** off the board: tokens not yet on square 1 wait at the side by their player's corner */
 const WAIT: Record<string, Pt> = { bl: [-0.62, 5.7], tl: [-0.62, 4.1], tr: [10.62, 4.1], br: [10.62, 5.7] };
 
-/** centre of a square (0 = the waiting spot by the corner) */
+/** 5 to 8 seats: `l<k>-<m>` / `r<k>-<m>` is the k-th card from the top of m beside the board's left or right side */
+export function railCorner(corner: string): { side: 'l' | 'r'; k: number; m: number } | null {
+  const x = /^([lr])(\d)-(\d)$/.exec(corner);
+  return x ? { side: x[1] as 'l' | 'r', k: Number(x[2]), m: Number(x[3]) } : null;
+}
+
+/** centre of a square (0 = the waiting spot by the corner or rail card) */
 export function centreOf(square: number, corner = 'bl'): Pt {
   const c = snakesCellOf(square);
-  return c ? [c[0] + 0.5, c[1] + 0.5] : WAIT[corner] ?? WAIT.bl;
+  if (c) return [c[0] + 0.5, c[1] + 0.5];
+  const r = railCorner(corner);
+  return r ? [r.side === 'l' ? -0.62 : 10.62, ((r.k + 0.5) * 10) / r.m] : (WAIT[corner] ?? WAIT.bl);
 }
 
 const sub = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1]];
@@ -118,8 +126,9 @@ export function tokenSpots(seats: SnakesSeat[], cornerOf: (id: string) => string
     const n = list.length;
     list.forEach((s, i) => {
       const at = centreOf(s.pos, cornerOf(s.playerId));
-      const [dx, dy] = n === 1 ? [0, 0] : n === 2 ? [(i ? 0.2 : -0.2), 0] : [(i % 2 ? 0.2 : -0.2), (i < 2 ? -0.16 : 0.16)];
-      out.push({ playerId: s.playerId, at, dx, dy, k: n > 1 ? 0.78 : s.pos === 0 ? 0.85 : 1 });
+      // 5 to 8 on one square: rows of 3, smaller
+      const [dx, dy] = n === 1 ? [0, 0] : n === 2 ? [(i ? 0.2 : -0.2), 0] : n <= 4 ? [(i % 2 ? 0.2 : -0.2), (i < 2 ? -0.16 : 0.16)] : [((i % 3) - 1) * 0.26, (Math.floor(i / 3) - (n > 6 ? 1 : 0.5)) * 0.24];
+      out.push({ playerId: s.playerId, at, dx, dy, k: n > 4 ? 0.62 : n > 1 ? 0.78 : s.pos === 0 ? 0.85 : 1 });
     });
   }
   return out;

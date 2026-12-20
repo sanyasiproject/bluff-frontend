@@ -1,4 +1,4 @@
-// Dev only (?bombPreview=1|boom|over&n=2..4&task=sum|bigger|colour|odd|count|arrow&look=0..3): Bomb Pass on a fake room with a hidden fuse and bots;
+// Dev only (?bombPreview=1|boom|over&n=2..8&task=sum|bigger|colour|odd|count|arrow&look=0..3): Bomb Pass on a fake room with a hidden fuse and bots;
 // each seat has a different bomb design (seat i gets design i + look), worn by the bomb while they hold it
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PluggedView } from '../../types';

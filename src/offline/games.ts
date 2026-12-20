@@ -1,5 +1,5 @@
 // The games playable offline on one phone, their seat limits and seat colours
-import { BOT_LEVELS, CHESS_BOT_LEVELS, gameInfo, LUDO_COLOR_HEX, LUDO_SEAT_COLORS, PARTY_COLORS, SNAKES_COLORS, type BotLevel, type GameInfo } from '../types';
+import { BOT_LEVELS, CHESS_BOT_LEVELS, gameInfo, LUDO_COLOR_HEX, LUDO_SEAT_COLORS, PARTY_COLORS_8, SNAKES_COLORS, seatLimitOf, type BotLevel, type GameInfo } from '../types';
 
 export const OFFLINE_GAMES = ['ludo', 'snakes', 'chess', 'gomoku', 'uttt', 'dots', 'colorwar', 'carrom', 'darts'] as const;
 export type OfflineKind = (typeof OFFLINE_GAMES)[number];
@@ -27,16 +27,18 @@ export interface OfflineSetup {
 }
 
 export const infoOf = (k: OfflineKind): GameInfo => gameInfo(k);
-export const seatRange = (k: OfflineKind): [number, number] => [Math.max(2, infoOf(k).minPlayers), Math.min(4, infoOf(k).maxPlayers)];
+/** one phone in landscape seats at most 4, as before, even for games online rooms play with 5 or 8 */
+export const seatRange = (k: OfflineKind): [number, number] => [Math.max(2, infoOf(k).minPlayers), Math.min(4, seatLimitOf(k, { offline: true }))];
 
 const SNAKE_HEX: Record<string, string> = { red: '#e53935', blue: '#1e88e5', green: '#43a047', yellow: '#fdd835' };
 
 /** the colour seat i plays in, for n seats */
 export function seatColor(k: OfflineKind, n: number, i: number): string {
   if (k === 'ludo') return LUDO_COLOR_HEX[LUDO_SEAT_COLORS[Math.min(4, Math.max(2, n)) as 2 | 3 | 4][i] ?? 'red'];
-  if (k === 'snakes') return SNAKE_HEX[SNAKES_COLORS[i]] ?? PARTY_COLORS[i];
+  if (k === 'snakes') return SNAKE_HEX[SNAKES_COLORS[i]] ?? PARTY_COLORS_8[i % PARTY_COLORS_8.length];
   if (k === 'chess') return i === 0 ? '#f4efe3' : '#3a3430';
-  return PARTY_COLORS[i % PARTY_COLORS.length];
+  // the party colours, then the 8-colour palette's purple for a 5th seat
+  return PARTY_COLORS_8[i % PARTY_COLORS_8.length];
 }
 
 export const levelChoices = (k: OfflineKind): { value: SeatLevel; label: string }[] =>

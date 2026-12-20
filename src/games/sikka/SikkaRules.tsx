@@ -9,7 +9,7 @@ export function sikkaRuleLines(config?: GameConfig): string[] {
     line ? 'Line up 5 of your colour across, down or diagonally to win.' : 'Line up 4 (or 5) of your colour across, down or diagonally to win.',
     "Block your rivals' lines.",
     'In Jodi, partners share a colour and take turns A, B, A, B.',
-    'A full board is a draw with 2 players; with 3 or 4 the longest line wins.',
+    'A full board is a draw with 2 players; with 3 or more the longest line wins.',
     'On Play again the last player starts.',
     'Tap a column to drop. Press and slide to pick, lift to drop.',
   ];

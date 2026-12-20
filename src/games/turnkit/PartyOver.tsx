@@ -46,12 +46,13 @@ export function PartyOver({ view, ids, placeOf, colorOf, line, children, onNext 
         <h2 className="lu-over-title">
           {view.stopped ? 'Game stopped' : top.includes(view.meId) ? (top.length > 1 ? '🏆 You share the win!' : '🏆 You won!') : `🏆 ${top.map(name).join(' & ')} won!`}
         </h2>
-        <ol className="lu-podium">
+        {/* 5 to 8 players: slimmer steps across the whole box */}
+        <ol className={cx('lu-podium', order.length > 4 && 'many')}>
           {order.map((id, i) => {
             const p = who(id);
             const pl = placeOf(id);
             return (
-              <li key={id} className={cx('lu-step', `at-${Math.min(pl, 4)}`, pl === 1 && 'won')} style={{ '--lu-col': colorOf(id), '--i': i } as CSSProperties}>
+              <li key={id} className={cx('lu-step', `at-${Math.min(pl, 8)}`, pl === 1 && 'won')} style={{ '--lu-col': colorOf(id), '--i': i } as CSSProperties}>
                 <span className="lu-step-who">
                   <Avatar name={p?.name ?? '?'} avatar={p?.avatar ?? null} bot={p?.bot} size="sm" />
                 </span>

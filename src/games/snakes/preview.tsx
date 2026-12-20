@@ -1,16 +1,16 @@
-// Dev only (?snakesPreview=1, =auto, =over, &dice=N forces my rolls, &me=N starts me on square N): Saanp Seedhi on a fake room with a tiny rule engine
+// Dev only (?snakesPreview=1, =auto, =over, &n=2..8, &dice=N forces my rolls, &me=N starts me on square N): Saanp Seedhi on a fake room with a tiny rule engine
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LADDERS, SNAKES, SNAKES_BITE_BACK, SNAKES_COLORS, type GameConfig, type PluggedMove, type PublicPlayer, type RoomView, type SnakesLastMove, type SnakesView } from '../../types';
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
 import { SnakesTable } from './SnakesTable';
 
-const IDS = ['me', 'b1', 'b2', 'b3'];
-const NAMES = ['You', 'Priya', 'Raju', 'Aman'];
+const IDS = ['me', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'];
+const NAMES = ['You', 'Priya', 'Raju', 'Aman', 'Ravi', 'Neha', 'Kabir', 'Zoya'];
 const BOT_LOOKS = [undefined, { board: 'night', goti: 'metal', dice: 'jade' }, { board: 'royal', goti: 'crown', dice: 'gold' }, { board: 'wood', goti: 'gem', dice: 'ruby' }];
 
 const player = (i: number): PublicPlayer =>
-  ({ ludoLook: BOT_LOOKS[i], id: IDS[i], name: NAMES[i], avatar: null, back: 'classic', table: 'classic', cardCount: 0, handValue: null, connected: true, place: null, registered: false, coins: null, username: null, level: 4 + i, bot: i > 0, ready: true, saza: null }) as PublicPlayer;
+  ({ ludoLook: BOT_LOOKS[i % BOT_LOOKS.length], id: IDS[i], name: NAMES[i], avatar: null, back: 'classic', table: 'classic', cardCount: 0, handValue: null, connected: true, place: null, registered: false, coins: null, username: null, level: 4 + i, bot: i > 0, ready: true, saza: null }) as PublicPlayer;
 
 /** one roll on the fake board, as the server would apply it */
 function applyRoll(s: SnakesView, dice: number): SnakesView {
@@ -59,10 +59,14 @@ export function SnakesPreview() {
   const auto = mode === 'auto';
   const over = mode === 'over';
   const forced = Number(q.get('dice') ?? 0);
-  const n = Math.min(4, Math.max(2, Number(q.get('n') ?? 4)));
-  const start = [Number(q.get('me') ?? 0), 23, 59, 96];
+  const n = Math.min(8, Math.max(2, Number(q.get('n') ?? 4)));
+  const start = [Number(q.get('me') ?? 0), 23, 59, 96, 0, 41, 23, 77];
+  // game over: finish places and squares for up to 8
+  const overPos = [100, 100, 47, 88, 100, 12, 100, 63];
+  const byPos = IDS.slice(0, n).map((_, i) => i).sort((a, b) => overPos[b] - overPos[a] || b - a);
+  const overPlace = n > 4 ? IDS.slice(0, n).map((_, i) => byPos.indexOf(i) + 1) : [2, 1, 4, 3];
   const [sv, setSv] = useState<SnakesView>(() => ({
-    seats: IDS.slice(0, n).map((id, i) => ({ playerId: id, color: SNAKES_COLORS[i], pos: over ? [100, 100, 47, 88][i] : start[i], place: over ? [2, 1, 4, 3][i] : null, ladders: i + 1, snakes: 2 - (i % 2), bites: i % 3 })),
+    seats: IDS.slice(0, n).map((id, i) => ({ playerId: id, color: SNAKES_COLORS[i], pos: over ? overPos[i] : start[i], place: over ? overPlace[i] : null, ladders: i + 1, snakes: 2 - (i % 2), bites: i % 3 })),
     turnId: over ? null : 'me',
     dice: null,
     rollSeq: 0,
@@ -87,8 +91,8 @@ export function SnakesPreview() {
       ({
         code: 'SNKE', meId: 'me', hostId: 'me', phase: over ? 'over' : 'playing',
         config: { game: 'snakes', opts: {}, stake: 0, teams: false, voice: false, turnTimer: false, ranked: false } as unknown as GameConfig,
-        players: IDS.slice(0, n).map((_, i) => ({ ...player(i), place: over ? [2, 1, 4, 3][i] : null })), watchers: [], turnId: sv.turnId, turnMsLeft: null,
-        winnerIds: over ? ['b1'] : [], loserIds: over ? ['b2'] : [], leftPlayers: [], watchRequests: [], swapAsks: [], teams: null, slots: null,
+        players: IDS.slice(0, n).map((_, i) => ({ ...player(i), place: over ? overPlace[i] : null })), watchers: [], turnId: sv.turnId, turnMsLeft: null,
+        winnerIds: over ? [IDS[overPlace.indexOf(1)]] : [], loserIds: over ? ['b2'] : [], leftPlayers: [], watchRequests: [], swapAsks: [], teams: null, slots: null,
         awards: [], coinResults: null, stopped: false, secrets: [], secret: null, plugged: { kind: 'snakes', snakes: sv },
       }) as unknown as RoomView,
     [sv],

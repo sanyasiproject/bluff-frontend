@@ -918,7 +918,7 @@ function RangTableInner({ view, actions, bubbles, auth, notes = [] }: TableProps
   ].filter(Boolean) as string[];
 
   return (
-    <main className={cx('table c7-table rg-table', myTurn && 'rg-my-turn')}>
+    <main className={cx('table c7-table rg-table', myTurn && 'rg-my-turn', spots.length >= 5 && 'many-seats')}>
       <TableScene ranked={view.config.ranked}>
         {land && (
           <>

@@ -22,7 +22,8 @@ import { DotsBoard } from './DotsBoard';
 import { boxLooks } from './looks';
 import { dotsSfx } from './sounds';
 
-const BOX_ICONS = ['⭐', '💎', '🔥', '🍀'];
+// seats 5 to 8 (purple, orange, pink, white): moon, bolt, blossom, snowflake
+const BOX_ICONS = ['⭐', '💎', '🔥', '🍀', '🌙', '⚡', '🌸', '❄️'];
 
 export function DotsTable(props: TableProps) {
   const dv = props.view.plugged?.kind === 'dots' ? props.view.plugged.dots : null;

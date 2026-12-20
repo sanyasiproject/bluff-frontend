@@ -609,7 +609,7 @@ export function Table({ view, actions, bubbles, auth, notes = [] }: { view: Room
   );
 
   return (
-    <main className={cx('table bluff-table', crowded && 'crowded', view.config.ranked && 'ranked-table', myTurn && 'my-turn-table')}>
+    <main className={cx('table bluff-table', crowded && 'crowded', view.config.ranked && 'ranked-table', myTurn && 'my-turn-table', spots.length >= 5 && 'many-seats')}>
       <TableScene ranked={view.config.ranked}>
         {land && (
           <>

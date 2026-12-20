@@ -307,7 +307,7 @@ function KhazanaInner({ view, actions, bubbles, auth, notes = [], kv }: TablePro
         )}
         {sel !== null && !far && (
           <>
-            <div className="kz-chips" role="group" aria-label="Who to ask">
+            <div className="kz-chips" role="group" aria-label="Who to ask" data-n={rivals.length} style={{ '--kz-cols': Math.min(4, Math.ceil(rivals.length / 2)) } as CSSProperties}>
               {rivals.map((id) => {
                 const done = !!markOf(kv, id, sel);
                 return (
@@ -340,10 +340,10 @@ function KhazanaInner({ view, actions, bubbles, auth, notes = [], kv }: TablePro
   }
 
   return (
-    <main className={cx('table lu-table pt-table pr-wide kz-table', myTurn && 'pt-my-turn', leaking && 'kz-leaking')} style={{ '--turn-col': kv.turnId ? colorOf(kv.turnId) : '#f6c453' } as CSSProperties}>
+    <main className={cx('table lu-table pt-table pr-wide kz-table', order.length >= 5 && 'kz-crowd', myTurn && 'pt-my-turn', leaking && 'kz-leaking')} style={{ '--turn-col': kv.turnId ? colorOf(kv.turnId) : '#f6c453' } as CSSProperties}>
       <div className="lu-room kz-room" aria-hidden />
       <div className="kz-layout">
-        <aside className="kz-seats">
+        <aside className={cx('kz-seats', order.length >= 5 && 'kz-many')} data-n={order.length}>
           {order.map((id) => {
             const pl = view.players.find((x) => x.id === id);
             const mine = id === meId;

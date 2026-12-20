@@ -2,7 +2,7 @@
 import { personOf, selfId } from '../../lib/seatShare';
 import { useEffect, useRef, useState } from 'react';
 import { useBack } from '../../lib/back';
-import { PARTY_COLORS, type RoomView } from '../../types';
+import { PARTY_COLORS_8, type RoomView } from '../../types';
 import type { ChatBubble } from '../../useBluff';
 import type { LudoPanel } from '../ludo/LudoMenus';
 import { BUBBLE_MS } from '../../lib/common';
@@ -10,6 +10,12 @@ import { OVER_HOLD_MS, useOverHold } from '../../lib/overHold';
 
 /** seat corners round the board, me first (near left), then clockwise */
 export const PARTY_CORNERS: Record<number, string[]> = { 1: ['bl'], 2: ['bl', 'tr'], 3: ['bl', 'tl', 'tr'], 4: ['bl', 'tl', 'tr', 'br'] };
+
+/** 5 to 8 seats: the k-th seat clockwise from me as a rail spot, l0…l3 / r0…r3 from the top (Rails reads them); me at the bottom of the left rail */
+export function railSpotOf(k: number, n: number): string {
+  const left = Math.ceil(n / 2);
+  return k < left ? `l${left - 1 - k}` : `r${k - left}`;
+}
 
 export interface Banner {
   key: number;
@@ -42,14 +48,17 @@ export function usePartyBase(view: RoomView, bubbles: ChatBubble[], order: strin
   const name = (id: string | null | undefined) => (id === view.meId ? 'You' : (people.find((p) => p.id === id)?.name ?? 'Someone'));
   const fresh = bubbles.filter((b) => Date.now() - b.at < BUBBLE_MS);
   const bubbleOf = (id: string) => [...fresh].reverse().find((b) => b.from === id) ?? null;
-  const colorOf = (id: string | null | undefined) => PARTY_COLORS[Math.max(0, order.indexOf(id ?? '')) % PARTY_COLORS.length];
+  // PARTY_COLORS, then purple, orange, pink and white for seats 5 to 8
+  const colorOf = (id: string | null | undefined) => PARTY_COLORS_8[Math.max(0, order.indexOf(id ?? '')) % PARTY_COLORS_8.length];
 
   // me at the near left, the others clockwise
   const at = Math.max(0, order.indexOf(view.meId));
   const cornerOf = (id: string) => {
     const n = order.length;
-    const i = order.indexOf(id);
-    return (PARTY_CORNERS[n] ?? PARTY_CORNERS[4])[(i - at + n) % n] ?? 'bl';
+    const k = (order.indexOf(id) - at + n) % n;
+    // 5 to 8 seats: railSpotOf (me at the bottom of the left rail, then up it and down the right one)
+    if (n > 4) return railSpotOf(k, n);
+    return (PARTY_CORNERS[n] ?? PARTY_CORNERS[4])[k] ?? 'bl';
   };
 
   useEffect(() => {
