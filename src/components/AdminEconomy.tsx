@@ -6,6 +6,7 @@ import { cx } from '../lib/cards';
 import type { CoinReason, EconomyReport } from '../types';
 import type { Auth } from '../useAuth';
 import { AdminAlerts } from './AdminAlerts';
+import { AdminGameCoins } from './AdminGameCoins';
 import { AdminGifts } from './AdminGifts';
 import { Columns, type Series } from './AdminOpsCharts';
 import { Choice } from './LobbySettings';
@@ -146,6 +147,8 @@ export function AdminEconomy({ auth, onOpenUser }: { auth: Auth; onOpenUser?: (i
               </section>
             ))}
           </div>
+
+          <AdminGameCoins data={data} onOpenUser={onOpenUser} />
 
           <p className="ao-note muted small">
             📄 See recommendations: <code data-no-translate>bluff-backend/docs/economy.md</code> lists every source and sink with its amounts. Amounts are not changed from here.

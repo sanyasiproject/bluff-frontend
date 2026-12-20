@@ -21,7 +21,7 @@ const PHASE: Record<Phase, string> = { playing: 'Playing', lobby: 'Lobby', over:
 
 const clock = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-type Ask = { kind: 'close'; room: AdminRoomRow } | { kind: 'remove'; room: AdminRoomRow; seat: AdminRoomSeat };
+type Ask = { kind: 'close'; room: AdminRoomRow } | { kind: 'remove'; room: AdminRoomRow; seat: Pick<AdminRoomSeat, 'id' | 'name'>; watcher?: boolean };
 
 /** a seat's state word: bots play on, people are online, away (turns running out) or offline */
 const seatState = (s: AdminRoomSeat) => (!s.connected ? 'offline' : s.away ? 'away' : 'online');
@@ -165,6 +165,29 @@ export function AdminRooms({ auth, onWatch }: { auth: Auth; onWatch?: (code: str
                 ))}
               </ul>
               {r.seats.length === 0 && <p className="muted small">No one seated</p>}
+              {/* who is watching: each can be removed like a seat */}
+              {(r.watcherList?.length ?? 0) > 0 && (
+                <>
+                  <p className="muted small ar-watch-h">👀 Watching</p>
+                  <ul className="ar-seats ar-watchers">
+                    {r.watcherList!.map((w) => (
+                      <li key={w.id} className="ar-seat">
+                        <span className={cx('ar-dot', w.connected ? 'online' : 'offline')} aria-hidden />
+                        <span className="ar-name" data-no-translate>
+                          {w.name}
+                        </span>
+                        {!w.accountId && <span className="tag dim">Guest</span>}
+                        {!w.byChoice && <span className="tag dim">Waiting for a seat</span>}
+                        <span className="muted small">{w.connected ? 'online' : 'offline'}</span>
+                        <span className="grow" />
+                        <button className="btn small ghost" disabled={busy} onClick={() => setAsk({ kind: 'remove', room: r, seat: w, watcher: true })}>
+                          Remove
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
               <div className="ar-actions">
                 {onWatch && (
                   <button className="btn small primary" disabled={busy} onClick={() => void watch(r.code)}>
@@ -188,7 +211,9 @@ export function AdminRooms({ auth, onWatch }: { auth: Auth; onWatch?: (code: str
               ? ask.room.phase === 'playing'
                 ? 'Everyone in it goes back to Home. The game stops and nobody wins or loses coins.'
                 : 'Everyone in it goes back to Home.'
-              : 'They go back to Home at once and pay nothing.'
+              : ask.watcher
+                ? 'They stop watching and go back to Home at once.'
+                : 'They go back to Home at once and pay nothing.'
           }
           action={ask.kind === 'close' ? 'Close room' : 'Remove'}
           onCancel={() => setAsk(null)}
