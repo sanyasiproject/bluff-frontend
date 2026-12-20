@@ -227,3 +227,16 @@
     transition: none !important;
   }
 }
+
+/* the narrow side rail: the three actions stack, label and hint on one line */
+.bs-side .bs-acts {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.bs-side .bs-act {
+  grid-auto-flow: column;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 4px 10px;
+}
