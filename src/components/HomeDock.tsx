@@ -9,6 +9,8 @@ import { MissionsButton } from './MissionsPage';
 import { FriendsDockButton } from './OnlineFriends';
 import { SeasonPassHomeButton } from './SeasonPassPage';
 import { ShopButton } from './ShopPage';
+import { TOP_PRIZE } from '../cups/prize/money';
+import { compactCoins } from '../lib/coins';
 import { Trophy } from '../cups/Trophy';
 
 interface Props {
@@ -33,7 +35,7 @@ function CupsDockButton({ onOpen }: { onOpen: () => void }) {
         <Trophy look="gold" size={40} shine />
       </span>
       <span className="dock-label">Cups</span>
-      {ready > 0 ? <b className="dock-badge cups-ready">{ready}</b> : <b className="dock-badge cups-new">NEW</b>}
+      {ready > 0 ? <b className="dock-badge cups-ready">{ready}</b> : <b className="dock-badge cups-new">{`🪙 ${compactCoins(TOP_PRIZE)}`}</b>}
     </button>
   );
 }

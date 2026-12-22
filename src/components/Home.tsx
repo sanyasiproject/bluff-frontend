@@ -219,7 +219,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
           {maintenance && settings && <MaintenanceCard maintenance={settings.maintenance} canRejoin={!!saved && online} />}
           <GameHub auth={auth} onPick={openGame} />
           {/* cups that need me: a ready match (▶ with its countdown), a lobby filling up, or a guest's cup link */}
-          <CupHomeStrip onLogin={() => setAccountSheet('login')} />
+          <CupHomeStrip onLogin={() => setAccountSheet('login')} onBanner={auth.user ? onCups : auth.accountsOn === true && !auth.checking ? () => (setCupsAfterLogin(true), setAccountSheet('login')) : undefined} />
           {serverStatus && <div className="home-sub">{serverStatus}</div>}
           {/* pass-and-play on this phone; big when the server can't be reached */}
           <div className="nt-side-row">

@@ -26,6 +26,7 @@ const REASONS: Record<CoinReason, { label: string; color: string }> = {
   gift: { label: 'Gifts', color: '#ba68c8' },
   admin: { label: 'Admin', color: '#90a4ae' },
   admin_gift: { label: 'Admin gifts', color: '#f4c95d' },
+  cup_prize: { label: 'Cup prizes', color: '#ff9f43' },
 };
 
 const DAY_CHOICES: [number, string][] = [
