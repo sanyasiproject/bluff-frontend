@@ -1,4 +1,5 @@
 // The Ludo table: tilted 3D board, standing gotis, a 3D dice and the players at their base corners
+import { useKept } from '../../lib/useKept';
 import { personOf, selfId } from '../../lib/seatShare';
 import '../../styles/land-ludo.css';
 import '../../styles/land-ludo-goti.css';
@@ -78,7 +79,7 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
   const isHost = view.hostId === selfId(view);
   const turnEndsAt = useTurnEndsAt(view);
   const mySeat = lv.seats.find((s) => s.playerId === view.meId);
-  const turns = turnsFor(mySeat?.color ?? lv.seats[0]?.color);
+  const turns = turnsFor(useKept(mySeat?.color) ?? lv.seats[0]?.color);
   const myTurn = playing && lv.turnId === view.meId;
   const moverId = lv.movesFor ?? lv.turnId;
   const mover = lv.seats.find((s) => s.playerId === moverId);

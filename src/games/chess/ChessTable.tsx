@@ -1,4 +1,5 @@
 // The chess table: the board at full height, both players' cards and clocks on the left, moves and buttons on the right
+import { useKept } from '../../lib/useKept';
 import { selfId } from '../../lib/seatShare';
 import { useOfflinePlay } from '../../offline/context';
 import '../../styles/land-ludo.css';
@@ -70,7 +71,8 @@ function ChessTableInner({ view, actions, bubbles, auth, notes = [], cv }: Table
   const [flip, setFlip] = useState(false);
   // offline with the board turning off: white stays at the bottom whoever moves
   const fixed = useOfflinePlay()?.fixedBoard ?? false;
-  const bottom = flip ? other(fixed ? 'w' : (myColor ?? 'w')) : fixed ? 'w' : (myColor ?? 'w');
+  const facing = useKept(myColor) ?? 'w';
+  const bottom = flip ? other(fixed ? 'w' : facing) : fixed ? 'w' : facing;
   const live = playing && cv.status === 'playing';
   const overReady = useOverReady(view);
   const boardRef = useRef<HTMLDivElement>(null);

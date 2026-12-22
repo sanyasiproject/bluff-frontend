@@ -6,14 +6,19 @@ const MAX_ENTRIES = 40;
 const PRECACHE_NAME = 'bluff-pre-__BUILD__';
 const PRECACHE = [/*__PRECACHE__*/];
 
-// each file on its own, so one failed download doesn't stop the install
+// each file on its own, so one failed download doesn't stop the install; only what's missing is downloaded
+let precached = false;
+async function precache() {
+  if (precached) return;
+  const cache = await caches.open(PRECACHE_NAME);
+  const have = new Set((await cache.keys()).map((r) => new URL(r.url).pathname));
+  const done = await Promise.allSettled(PRECACHE.filter((u) => !have.has(u)).map((u) => cache.add(new Request(u, { cache: 'reload' }))));
+  precached = done.every((d) => d.status === 'fulfilled');
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(PRECACHE_NAME)
-      .then((cache) => Promise.allSettled(PRECACHE.map((u) => cache.add(new Request(u, { cache: 'reload' })))))
-      .then(() => self.skipWaiting()),
-  );
+  // a second go for files that failed
+  event.waitUntil(precache().then(precache).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -38,6 +43,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // opening the app downloads any offline files still missing
+  if (request.mode === 'navigate') event.waitUntil(precache().catch(() => {}));
   // avatar pictures use the browser's own cache, so they never push the app's files out of this one
   if (url.pathname.startsWith('/avatars/')) return;
   // invite preview pictures are for chat apps: never cached here

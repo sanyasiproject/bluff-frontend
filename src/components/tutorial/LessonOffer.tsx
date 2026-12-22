@@ -6,8 +6,8 @@ import { listedGames, useSettings } from '../../lib/settings';
 
 /** lobby: the first time someone plays this game, the practice lesson is offered once */
 export function LessonOffer({ game, onPractice, onSkip }: { game: GameKind; onPractice: () => void; onSkip: () => void }) {
-  // registry games other than Ludo have a rules sheet, not a practice game
-  const sheetOnly = isPlugged(game) && game !== 'ludo';
+  // Rang and registry games other than Ludo have a rules sheet, not a practice game
+  const sheetOnly = game === 'rang' || (isPlugged(game) && game !== 'ludo');
   return (
     <Backdrop center onClose={onSkip} panel="tut-offer-modal">
       <div className="confirm-box tut-offer">
@@ -32,8 +32,7 @@ export function LessonOffer({ game, onPractice, onSkip }: { game: GameKind; onPr
 /** Home: pick which lesson to open; every listed game, the card games and Ludo (practice rounds) first */
 export function LessonChooser({ onPick, onClose }: { onPick: (game: GameKind) => void; onClose: () => void }) {
   const settings = useSettings();
-  // Rang has no lesson or rules sheet yet
-  const games = listedGames(settings).filter((g) => g.kind !== 'rang');
+  const games = listedGames(settings);
   const first: GameKind[] = ['bluff', 'crazy7', 'ludo'];
   const ordered = [...first.flatMap((k) => games.filter((g) => g.kind === k)), ...games.filter((g) => !first.includes(g.kind))];
   return (

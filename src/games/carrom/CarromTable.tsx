@@ -1,4 +1,5 @@
 // The Carrom table: the board facing me (my baseline at the bottom), slide-and-pull striker, the shot replayed at 60 fps, seats with pocketed coins
+import { useKept } from '../../lib/useKept';
 import '../../styles/land-ludo.css';
 import '../../styles/land-ludo-hud.css';
 import '../../styles/land-ludo-over.css';
@@ -47,7 +48,7 @@ function CarromInner({ view, actions, bubbles, auth, notes = [], dv }: TableProp
   const svgRef = useRef<SVGSVGElement>(null);
   const [busy, setBusy] = useState(false);
   const gotAt = useMemo(() => Date.now(), [dv]);
-  const mySide = sideOf(dv, me ? view.meId : order[0]);
+  const mySide = useKept(me ? sideOf(dv, view.meId) : null) ?? sideOf(dv, order[0]);
 
   const onDone = (shot: CarromShotView) => {
     const who = name(shot.playerId);

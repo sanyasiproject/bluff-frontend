@@ -14,7 +14,7 @@ import { sfx } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
 import { useNow } from '../../lib/useNow';
 import { useTimeouts } from '../../lib/useTimeouts';
-import { BINGO_GOAL, BINGO_MAX, BINGO_WORD, bingoDoneLines, type BingoMoveInput, type BingoView } from '../../types';
+import { BINGO_GOAL, BINGO_MAX, BINGO_WORD, bingoDoneLines, type BingoMoveInput, type BingoView, type PluggedMove } from '../../types';
 import type { TableProps } from '../registry';
 import { useOverReady, usePartyBase, useSeatOrder } from '../turnkit/base';
 import { PartyChrome } from '../turnkit/PartyChrome';
@@ -92,12 +92,15 @@ function BingoInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps
   useEffect(() => {
     if (bv.mine && editSeq.current === sentSeq.current) setDraft(bv.mine);
   }, [mineKey]);
-  const flush = async () => {
+  /** saves my layout; false when it didn't save (say: show why) */
+  const flush = async (say = false): Promise<boolean> => {
     tm.clear(sendTimer.current);
-    if (editSeq.current === sentSeq.current) return;
+    if (editSeq.current === sentSeq.current) return true;
     const seq = editSeq.current;
-    await actions.gameMoveQuiet({ kind: 'bingo', move: { type: 'grid', grid: draftRef.current } });
-    sentSeq.current = Math.max(sentSeq.current, seq);
+    const m: PluggedMove = { kind: 'bingo', move: { type: 'grid', grid: draftRef.current } };
+    const ok = await (say ? actions.gameMove(m) : actions.gameMoveQuiet(m));
+    if (ok) sentSeq.current = Math.max(sentSeq.current, seq);
+    return ok;
   };
   const onSetupCell = (i: number) => {
     if (!setup || iAmReady || watching || busy) return;
@@ -121,7 +124,8 @@ function BingoInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps
     if (busy) return;
     unlockSpeech();
     setBusy(true);
-    await flush();
+    // Ready locks what the server has: not before my layout is saved
+    if (!(await flush(type === 'ready')) && type === 'ready') return setBusy(false);
     // the server's answer becomes my layout
     sentSeq.current = editSeq.current;
     await move({ type });

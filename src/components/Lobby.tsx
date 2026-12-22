@@ -200,7 +200,8 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   const set = (patch: Partial<GameConfig>) => {
     const now = Date.now();
     const kept = now - pending.current.at < 3000 ? pending.current.patch : {};
-    pending.current = { patch: { ...kept, ...patch }, at: now };
+    const opts = patch.opts && { opts: { ...view.config.opts, ...kept.opts, ...patch.opts } };
+    pending.current = { patch: { ...kept, ...patch, ...opts }, at: now };
     // refused: forget the pending taps, or the next tap re-sends the refused setting
     void actions.setConfig({ ...view.config, ...pending.current.patch }).then((res) => {
       if (res === null) pending.current = { patch: {}, at: 0 };
@@ -219,8 +220,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   // practice lessons: offered once the first time someone plays a game, open any time from How to play
   const [lesson, setLesson] = useState<GameKind | null>(null);
   const [, setSeenTick] = useState(0);
-  // Rang has no practice lesson yet
-  const offerLesson = !auth.checking && !lesson && view.config.game !== 'rang' && !tutorialSeen(auth, view.config.game);
+  const offerLesson = !auth.checking && !lesson && !tutorialSeen(auth, view.config.game);
   const lessonSeen = (game: GameKind) => {
     markTutorialSeen(auth, game);
     setSeenTick((n) => n + 1);

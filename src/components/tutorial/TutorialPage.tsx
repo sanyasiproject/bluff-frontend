@@ -4,13 +4,17 @@ import { cx } from '../../lib/cards';
 import { confettiAt } from '../../lib/motion';
 import { gameName } from '../../lib/tutorial';
 import '../../styles/tutorial.css';
-import { isPlugged, RANKS, type GameKind, type Rank } from '../../types';
+import { isPlugged, RANKS, type GameConfig, type GameKind, type Rank } from '../../types';
 import { BackButton } from '../BackButton';
 import { Hand } from '../Hand';
+import { HowToPlay } from '../HowToPlay';
 import { BluffBoard, Crazy7Board } from './Boards';
 import { LESSONS, START, type ButtonId, type TableState } from './lessons';
 import { LudoLesson } from '../../games/ludo/LudoLesson';
 import { RulesSheet } from '../../games/RulesSheet';
+
+/** Rang has no practice round: its rules with the usual settings */
+const RANG_RULES = { game: 'rang' } as GameConfig;
 
 interface Props {
   game: GameKind;
@@ -22,6 +26,7 @@ interface Props {
 
 /** the practice lesson for a game: Ludo has its own board lesson, the card games a scripted game */
 export function TutorialPage(props: Props) {
+  if (props.game === 'rang') return <HowToPlay config={RANG_RULES} onClose={props.onDone} />;
   if (isPlugged(props.game) && props.game !== 'ludo') return <RulesSheet game={props.game} onDone={props.onDone} onClose={props.onClose} />;
   return props.game === 'ludo' ? <LudoLesson onDone={props.onDone} onClose={props.onClose} /> : <CardTutorialPage {...props} />;
 }

@@ -43,8 +43,8 @@ export function PluggedSettings({ view, land, show, coinsOn, set }: Props) {
   // a weaker bot (chess level) brings the stake down to what it allows
   const capped = (next: GameConfig): Partial<GameConfig> => (bots.length > 0 && next.stake > botStakeCap(next) ? { stake: botStakeCap(next) } : {});
   const pick = (id: string, value: Val) => {
-    const opts = { ...(c.opts ?? {}), [id]: value };
-    set({ opts, ...capped({ ...c, opts }) });
+    // only the option tapped: the lobby adds it to the taps still on their way
+    set({ opts: { [id]: value }, ...capped({ ...c, opts: { ...(c.opts ?? {}), [id]: value } }) });
   };
   return (
     <section className="panel">
