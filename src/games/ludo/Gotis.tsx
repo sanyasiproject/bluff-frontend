@@ -31,6 +31,10 @@ interface Props {
   last: LudoLastMove | null;
   /** gotis that may move now (keys like red-2) */
   legal: Set<string>;
+  /** two dice: gotis only the die not in hand can move; not lit, but a tap still moves them */
+  other?: Set<string>;
+  /** two dice: the number a goti would move by, for its label */
+  stepOf?: (token: number) => number | null;
   /** the goti being pointed at: its landing square shows as a ghost */
   ghost: { color: LudoColor; to: number; token: number } | null;
   /** each colour's goti style: the look of the player who owns it */
@@ -48,7 +52,7 @@ interface Props {
 
 const px = (p: Pt, cell: number, dx = 0, dy = 0) => `translate3d(${(p[0] + dx + BOARD_PAD) * cell}px, ${(p[1] + dy + BOARD_PAD) * cell}px, 0)`;
 
-export function GotiLayer({ spots, cell, turns, last, legal, ghost, styleOf, mine, onPick, onPoint, onKill, onHome, you }: Props) {
+export function GotiLayer({ spots, cell, turns, last, legal, other, stepOf, ghost, styleOf, mine, onPick, onPoint, onKill, onHome, you }: Props) {
   const els = useRef(new Map<string, Els>());
   // the move already on the board when the table opened is not replayed
   const seen = useRef<number>(last?.seq ?? -1);
@@ -122,7 +126,9 @@ export function GotiLayer({ spots, cell, turns, last, legal, ghost, styleOf, min
         </div>
       )}
       {spots.map((s) => {
-        const can = legal.has(s.key);
+        const lit = legal.has(s.key);
+        const can = lit || other?.has(s.key) === true;
+        const by = can ? (stepOf?.(s.token) ?? null) : null;
         const almost = s.progress > LUDO_LAST_RING && s.progress < LUDO_HOME;
         return (
           <div
@@ -134,16 +140,16 @@ export function GotiLayer({ spots, cell, turns, last, legal, ghost, styleOf, min
               e.pawn = wrap?.querySelector('.lu-pawn') ?? null;
               els.current.set(s.key, e);
             }}
-            className={cx('lu-g', can && 'legal', almost && 'almost', s.progress >= LUDO_HOME && 'home', mine.includes(s.color) && 'mine', you === s.color && 'you', s.joda && `joda lu-c-${s.color}`)}
+            className={cx('lu-g', lit && 'legal', can && !lit && 'other', almost && 'almost', s.progress >= LUDO_HOME && 'home', mine.includes(s.color) && 'mine', you === s.color && 'you', s.joda && `joda lu-c-${s.color}`)}
             style={{ transform: px(s.at, cell, s.dx, s.dy), ['--k' as string]: s.k } as CSSProperties}
           >
             <i className="lu-g-shadow" />
-            {can && <i className="lu-g-ring" />}
+            {lit && <i className="lu-g-ring" />}
             <button
               type="button"
               className="lu-g-stand"
               tabIndex={can ? 0 : -1}
-              aria-label={can ? `Move ${s.color} goti ${s.token + 1}` : `${s.color} goti`}
+              aria-label={by ? `Move ${s.color} goti ${s.token + 1} by ${by}` : can ? `Move ${s.color} goti ${s.token + 1}` : `${s.color} goti`}
               disabled={!can}
               onPointerEnter={() => can && onPoint(s.token)}
               onPointerDown={() => can && onPoint(s.token)}

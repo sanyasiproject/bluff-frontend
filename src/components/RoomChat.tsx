@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { TalkCost } from '../coins/prices';
 import { TalkHead } from '../coins/PriceTag';
 import { COIN_UI } from '../coins/text';
+import { FUN_UI } from '../fun/text';
 import { cx } from '../lib/cards';
 import { isMuted, useMuteVersion } from '../lib/mute';
 import { markSeen, sayInRoom, unreadOf, useRoomChatSync, useRoomMessages } from '../lib/roomChat';
@@ -37,11 +38,16 @@ export function RoomChatList({ list, meId }: { list: RoomMessage[]; meId: string
         <p className="muted small room-chat-empty">No messages yet. Say hi 👋</p>
       ) : (
         list.map((m) => (
-          <div key={m.id} className={cx('room-chat-line', m.from === meId && 'mine', m.quick && 'quick')}>
+          <div key={m.id} className={cx('room-chat-line', m.from === meId && 'mine', m.quick && 'quick', m.big && 'big')}>
             {m.from !== meId && (
               <b className="room-chat-name" data-no-translate>
                 {m.name}
               </b>
+            )}
+            {m.big && (
+              <span className="room-chat-big" role="img" aria-label={FUN_UI.bigMark}>
+                📣
+              </span>
             )}
             <span className="room-chat-text" data-no-translate>
               {m.text}

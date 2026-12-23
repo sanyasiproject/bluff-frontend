@@ -18,6 +18,7 @@ import { RivalPanel } from './Rivals';
 import { MuteButton } from './MuteButton';
 import { TrophyShelf } from '../cups/TrophyShelf';
 import { TrophyCase } from '../cups/TrophyCase';
+import { HardMark } from '../fun/HardMission';
 
 const pct = (n: number | null) => (n === null ? '–' : `${n}%`);
 
@@ -126,6 +127,7 @@ export function PlayerSheet({ auth, name, username, level, avatar = null, childr
           )}
           {/* this season's ranked division (everyone starts at Bronze), then earlier seasons */}
           {p && <RankChip rank={p.rank} />}
+          {p && <HardMark n={p.stats.hardMissions} />}
           {p && <PastSeasons seasons={p.seasons} />}
           {/* the cups they pinned to show, or their best one */}
           {p && <TrophyCase featured={p.featuredCups} trophies={p.trophies} kinds={p.stats.cupKinds} className="player-case" />}

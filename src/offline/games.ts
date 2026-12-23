@@ -1,4 +1,5 @@
 // The games playable offline on one phone, their seat limits and seat colours
+import { freeOpts } from '../coins/prices';
 import { BOT_LEVELS, CHESS_BOT_LEVELS, gameInfo, LUDO_COLOR_HEX, LUDO_SEAT_COLORS, PARTY_COLORS_8, SNAKES_COLORS, seatLimitOf, type BotLevel, type GameInfo } from '../types';
 
 export const OFFLINE_GAMES = ['ludo', 'snakes', 'chess', 'gomoku', 'uttt', 'dots', 'colorwar', 'carrom', 'darts'] as const;
@@ -65,7 +66,7 @@ export function newSetup(k: OfflineKind, myName?: string): OfflineSetup {
   return { kind: k, opts, teams: false, flip: true, seats: [personSeat(0, myName), botSeat(k, 1)] };
 }
 
-/** keeps a setup valid for its game: seat count, bot levels and options */
+/** keeps a setup valid for its game: seat count, bot levels and options (never one that costs coins) */
 export function fitSetup(s: OfflineSetup): OfflineSetup {
   const [min, max] = seatRange(s.kind);
   let seats = s.seats.slice(0, max);
@@ -73,7 +74,7 @@ export function fitSetup(s: OfflineSetup): OfflineSetup {
   const levels = levelChoices(s.kind).map((c) => c.value);
   seats = seats.map((x) => (x.bot !== undefined && !levels.includes(x.bot) ? { ...x, bot: defaultLevel(s.kind) } : x));
   const teams = s.teams && infoOf(s.kind).teams && seats.length === 4;
-  return { ...s, seats, teams, opts: { ...defaultOpts(s.kind), ...s.opts } };
+  return { ...s, seats, teams, opts: { ...defaultOpts(s.kind), ...freeOpts(s.kind, s.opts) } };
 }
 
 /** bots' room level: the strongest non-chess level seated (the room has one level), chess uses opts.level */

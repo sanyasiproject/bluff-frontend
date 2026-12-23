@@ -34,6 +34,11 @@
   white-space: nowrap;
 }
 
+/* the pages it opens (Profile, Log in) wrap their lines as usual */
+.nt-home .home-corner > :is(.page, .backdrop) {
+  white-space: normal;
+}
+
 .nt-brand-word.bare {
   display: none;
 }

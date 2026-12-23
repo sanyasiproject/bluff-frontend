@@ -43,6 +43,19 @@ export const D: Dict = {
     'जोड़ा (होस्ट का विकल्प): एक ही रंग की दो या ज़्यादा गोटियाँ एक खाने पर हों तो जोड़ा बनता है। उस पर उतरने वाली अकेली गोटी उसे काट नहीं सकती, बस उसी खाने पर साथ रहती है: यह गोटी काटना नहीं गिना जाता, इसलिए एक और बारी नहीं मिलती।',
   "Gotis can still move past a joda. It ends as soon as one of its gotis moves away. Your goti and your partner's goti together are not a joda.":
     'गोटियाँ जोड़े को पार कर सकती हैं। उसकी एक भी गोटी हटते ही जोड़ा टूट जाता है। आपकी और आपके साथी की गोटी मिलकर जोड़ा नहीं बनातीं।',
+  // the rules
+  'Roll the dice on your turn and move one goti that many squares round the board, then up your own coloured lane to home in the middle.':
+    'अपनी बारी पर पासा फेंकें और एक गोटी उतने ही खाने चलाएँ: पूरा बोर्ड घूमकर, फिर अपने रंग की गली से बीच वाले घर तक।',
+  'A 6 brings a goti out of its base onto your start square.': '6 आए तो एक गोटी बाहर निकलकर आपके शुरू वाले खाने पर आती है।',
+  "Land on someone else's goti and it goes back to their base. Stars and the coloured start squares are safe: nobody can be knocked off there.":
+    'किसी और की गोटी पर उतरें तो वह कटकर वापस जाती है। तारे वाले और रंगीन शुरू के खाने सुरक्षित हैं: वहाँ किसी की गोटी नहीं कटती।',
+  'A 6, a kill or a goti reaching home gives you another roll. Three 6s in a row: your turn is lost.': '6 आए, गोटी काटें या गोटी घर पहुँचे, तो एक बार और फेंकने को मिलता है। लगातार तीन 6 आए तो बारी चली जाती है।',
+  'You need the exact number to reach home. No move possible? Your turn passes; with only one move, it is made for you.':
+    'घर पहुँचने के लिए ठीक उतना ही नंबर चाहिए। कोई चाल न हो तो बारी चली जाती है; एक ही चाल हो तो वह अपने आप चल जाती है।',
+  'Classic: get all 4 gotis home. The game goes on until one player is left for the places.': 'क्लासिक: चारों गोटियाँ घर पहुँचाएँ। बाकी जगहों के लिए गेम तब तक चलता है, जब तक एक ही खिलाड़ी बचे।',
+  'Master: your lane to home stays shut 🔒 until you make your first kill.': 'मास्टर: जब तक आप पहली गोटी नहीं काटते, आपकी घर की गली बंद रहती है 🔒।',
+  '2 vs 2: partners sit opposite. Once your gotis are home you roll and move for your partner; the team wins together.':
+    '2 बनाम 2: साथी आमने-सामने बैठते हैं। आपकी गोटियाँ घर पहुँच जाएँ तो आप साथी के लिए पासा फेंकते और चलते हैं; टीम साथ जीतती है।',
   'How to play Ludo': 'लूडो कैसे खेलें',
   // table
   'Tap the dice to roll': 'पासा फेंकने के लिए टैप करें',
@@ -55,6 +68,23 @@ export const D: Dict = {
   'Bonus roll!': 'एक और बार!',
   'Three 6s!': 'तीन 6!',
   'KILL!': 'कट गई!',
+  // table info: the tips
+  'Roll a 6 to bring a goti out': '6 आए तो गोटी बाहर निकलती है',
+  'Land on someone to send them home and roll again': 'किसी की गोटी पर उतरो तो वह कट जाती है और आप फिर से फेंकते हो',
+  'Stars and start squares are safe': 'तारे वाले और शुरू के खाने सुरक्षित हैं',
+  'A 6, a kill or a goti home gives another roll; three 6s lose the turn': '6 आए, गोटी काटो या गोटी घर पहुँचे, तो फिर से फेंकने को मिलता है; लगातार तीन 6 पर बारी गई',
+  // the lesson
+  'On your turn tap the dice. The number is how far one of your gotis moves.': 'अपनी बारी पर पासे पर टैप करें। जितना नंबर आए, आपकी एक गोटी उतने खाने चलती है।',
+  'Every goti starts in its base. Roll a 6 to bring one out onto your start square, and roll again.': 'शुरू में सारी गोटियाँ बंद रहती हैं। 6 आए तो एक गोटी शुरू वाले खाने पर निकलती है, और आप फिर से फेंकते हैं।',
+  'Gotis that can move glow. Hold one to see where it lands, tap to move it.': 'जो गोटी चल सकती है, वह चमकती है। दबाकर रखें तो दिखेगा कहाँ पहुँचेगी, टैप करें तो चलेगी।',
+  "Land on another player's goti to send it back to their base, and you roll again. ⭐ Stars and start squares are safe.": 'दूसरे की गोटी पर उतरें तो वह कटकर वापस जाती है, और आप फिर से फेंकते हैं। ⭐ तारे वाले और शुरू के खाने सुरक्षित हैं।',
+  'Go round the board, then up your coloured lane to home in the middle. You need the exact number to get in.': 'पूरा बोर्ड घूमें, फिर अपने रंग की गली से बीच वाले घर तक जाएँ। घर में जाने के लिए ठीक उतना ही नंबर चाहिए।',
+  'A 6, a kill or a goti home gives another roll. But three 6s in a row lose your turn!': '6 आए, गोटी काटें या गोटी घर पहुँचे, तो एक बार और फेंकने को मिलता है। पर लगातार तीन 6 आए तो आपकी बारी गई!',
+  'Get all your gotis home first to win. Pick a mode in the lobby: Classic, Quick, Timed or Master.': 'सबसे पहले अपनी सारी गोटियाँ घर पहुँचाएँ और जीतें। लॉबी में मोड चुनें: क्लासिक, क्विक, टाइम वाला या मास्टर।',
+  // table, two dice
+  'Three doubles!': 'तीन डबल!',
+  'You lose the turn': 'आपकी बारी गई',
+  "The other die can't move any goti": 'दूसरे पासे से कोई गोटी नहीं चल सकती',
   '🎨 Ludo looks': '🎨 लूडो का रूप',
   '🎲 Board': '🎲 बोर्ड',
   '♟️ Gotis': '♟️ गोटियाँ',
@@ -116,7 +146,21 @@ export const D: Dict = {
   'Roll 100 sixes': '100 छक्के लगाएँ',
 };
 
+const GOTI_HI: Record<string, string> = { red: 'लाल', green: 'हरी', yellow: 'पीली', blue: 'नीली' };
+
 export const P: Pattern[] = [
+  [/^Quick: gotis start out of base, and the first to get (\d) home wins\.$/, 'क्विक: गोटियाँ शुरू से ही बाहर रहती हैं। जिसकी $1 गोटियाँ पहले घर पहुँचें, वह जीता।'],
+  [
+    /^Timed(?: \((\d+) min\))?: most points when time runs out\. (\d+) a square, (\d+) a kill, (\d+) a goti home; a goti knocked off loses its squares\.$/,
+    (m) => `टाइम वाला${m[1] ? ` (${m[1]} मिनट)` : ''}: समय ख़त्म होने पर सबसे ज़्यादा अंक वाला जीता। हर खाने का ${m[2]}, गोटी काटने के ${m[3]}, गोटी घर पहुँचाने के ${m[4]}; कटी गोटी के खानों के अंक चले जाते हैं।`,
+  ],
+  [/^(.+) · for the double$/, '$1 · डबल के लिए'],
+  [/^(.+) · for the kill$/, '$1 · गोटी काटने के लिए'],
+  [/^(.+) · goti home$/, '$1 · गोटी घर पहुँची'],
+  [/^(.+) can't move$/, '$1 की कोई चाल नहीं'],
+  [/^(?!.* in a row )(.+) loses the turn$/, '$1 की बारी गई'],
+  [/^Double! (.+) rolls again$/, 'डबल! $1 फिर से फेंकेंगे'],
+  [/^Move (red|green|yellow|blue) goti (\d) by (\d)$/, (m) => `${GOTI_HI[m[1]]} गोटी ${m[2]} को ${m[3]} खाने चलाएँ`],
   [/^(\d+) played · (\d+) won · (\d+)%$/, '$1 खेले · $2 जीते · $3%'],
   [/^(\d+) played$/, '$1 खेले'],
   [/^Up to (\d+) players: move someone to watching first$/, 'ज़्यादा से ज़्यादा $1 खिलाड़ी: पहले किसी को देखने वालों में भेजें'],

@@ -25,6 +25,7 @@ import {
   GAME_CATALOG,
   gameInfo,
   isPlugged,
+  paidChoices,
   BOT_LEVELS,
   BOT_STAKE_CAPS,
   botStakeCap,
@@ -757,7 +758,8 @@ export function summaryBits(view: RoomView): string[] {
   const c = view.config;
   const fee = view.fee ?? 0;
   // the game's price first; with a stake too the sign says only what it costs, so it stays one short line
-  if (fee > 0 && c.stake > 0) return [COIN_UI.gamePrice(fee), COIN_UI.stakeEach(c.stake)];
+  // (and a paid choice, like Ludo's two dice: it is part of that price)
+  if (fee > 0 && c.stake > 0) return [COIN_UI.gamePrice(fee), ...(paidChoices(c).length > 0 && !view.cupMatch ? pluggedSummary(view).slice(0, 1) : []), COIN_UI.stakeEach(c.stake)];
   const bits = [fee > 0 ? COIN_UI.gamePrice(fee) : c.stake > 0 ? `🪙 ${compactCoins(c.stake)} each` : '🆓 Free game'];
   if (isPlugged(c.game)) {
     bits.push(...pluggedSummary(view).slice(0, 2));

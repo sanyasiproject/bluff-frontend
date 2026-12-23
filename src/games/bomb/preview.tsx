@@ -1,11 +1,13 @@
 // Dev only (?bombPreview=1|boom|over&n=2..8&task=sum|bigger|colour|odd|count|arrow&look=0..3): Bomb Pass on a fake room with a hidden fuse and bots;
-// each seat has a different bomb design (seat i gets design i + look), worn by the bomb while they hold it
+// each seat has a different bomb design (seat i gets design i + look), worn by the bomb while they hold it;
+// =boom&extra=1&n=4: everyone has one heart left, I go out first and can buy one back (a bot that goes out buys one too)
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PluggedView } from '../../types';
 import type { BombInk, BombTask, BombView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
 import { BOMB_LOOKS } from './BombArt';
 import { BombTable } from './BombTable';
+import { SaleRoom, selling, useSale } from './previewSale';
 
 const KINDS = ['sum', 'bigger', 'colour', 'odd', 'count', 'arrow'] as const;
 const shuffle = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
@@ -64,6 +66,10 @@ export function BombPreview() {
   const force = q.get('task');
   const n = fakeCount();
   const ids = FAKE_IDS.slice(0, n);
+  const extra = selling();
+  useSale('comeback');
+  const bought = useRef(new Set<string>());
+  const timer = useRef(0);
   const right = useRef(0);
   const fuse = useRef(Date.now() + 15000);
   const lit = useRef(Date.now());
@@ -71,7 +77,7 @@ export function BombPreview() {
     const t = makeTask(force);
     right.current = t.right;
     const s: BombView = {
-      phase: mode === 'count' ? 'countdown' : 'play', startsAt: Date.now() + 3000, round: 1, speed: 'normal', maxHearts: 3, hearts: Object.fromEntries(ids.map((id) => [id, 3])),
+      phase: mode === 'count' ? 'countdown' : 'play', startsAt: Date.now() + 3000, round: 1, speed: 'normal', maxHearts: 3, hearts: Object.fromEntries(ids.map((id) => [id, extra ? 1 : 3])),
       holder: 'me', heat: 0, task: t.task, shakeUntil: 0, lastPass: null, lastBoom: null, nextAt: null, places: {}, now: Date.now(),
     };
     if (mode === 'over') return { ...s, phase: 'over', holder: null, task: null, hearts: Object.fromEntries(ids.map((id, i) => [id, i ? 0 : 2])), places: Object.fromEntries(ids.map((id, i) => [id, i + 1])) };
@@ -94,6 +100,27 @@ export function BombPreview() {
     return { ...s, holder: to, task: newTask(), lastPass: { from: s.holder!, to, at: Date.now(), ms: 1200 + Math.random() * 1500 }, now: Date.now() };
   };
 
+  /** the next round after a break */
+  const next = (who: string, ms: number) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      lit.current = Date.now();
+      fuse.current = Date.now() + 8000 + Math.random() * 12000;
+      const s2 = ref.current;
+      setV({ ...s2, phase: 'play', round: s2.round + 1, holder: nextAlive(s2, who), task: newTask(), nextAt: null, comeback: undefined, now: Date.now() });
+    }, ms);
+  };
+  /** paid: back with one heart, the next round comes soon */
+  const comeBack = (who: string) => {
+    if (ref.current.comeback?.playerId !== who) return;
+    bought.current.add(who);
+    setV((s) => {
+      const { [who]: _, ...places } = s.places;
+      return { ...s, hearts: { ...s.hearts, [who]: 1 }, places, comeback: undefined, now: Date.now() };
+    });
+    next(who, 2000);
+  };
+
   // the hidden fuse and heat
   useEffect(() => {
     if (mode === 'over') return;
@@ -111,17 +138,13 @@ export function BombPreview() {
       const who = s.holder;
       const hearts = { ...s.hearts, [who]: s.hearts[who] - 1 };
       const still = ids.filter((id) => hearts[id] > 0);
+      const ask = extra && hearts[who] <= 0 && still.length > 1 && !bought.current.has(who);
       const places = { ...s.places };
       if (hearts[who] <= 0) places[who] = still.length + 1;
       if (still.length === 1) places[still[0]] = 1;
-      setV({ ...s, hearts, places, phase: still.length > 1 ? 'boom' : 'over', task: null, heat: 0, lastBoom: { playerId: who, at: Date.now(), out: hearts[who] <= 0 }, holder: null, nextAt: Date.now() + 3000, now: Date.now() });
-      if (still.length > 1)
-        window.setTimeout(() => {
-          lit.current = Date.now();
-          fuse.current = Date.now() + 8000 + Math.random() * 12000;
-          const s2 = ref.current;
-          setV({ ...s2, phase: 'play', round: s2.round + 1, holder: nextAlive(s2, who), task: newTask(), nextAt: null, now: Date.now() });
-        }, 3000);
+      setV({ ...s, hearts, places, phase: still.length > 1 ? 'boom' : 'over', task: null, heat: 0, lastBoom: { playerId: who, at: Date.now(), out: hearts[who] <= 0 }, holder: null, nextAt: Date.now() + 3000, now: Date.now(), ...(ask && { comeback: { playerId: who, until: Date.now() + 5300 } }) });
+      if (still.length > 1) next(who, ask ? 6000 : 3000);
+      if (ask && who !== 'me') window.setTimeout(() => comeBack(who), 2500);
     }, 200);
     return () => window.clearInterval(t);
   }, []);
@@ -163,5 +186,10 @@ export function BombPreview() {
       }),
     [],
   );
-  return <BombTable view={view} actions={actions} bubbles={[]} auth={fakeAuth()} notes={[]} />;
+  const offer = useMemo(() => (v.comeback?.playerId === 'me' ? { kind: 'comeback' as const, ms: v.comeback.until - Date.now() } : null), [v]);
+  return (
+    <SaleRoom view={view} offer={offer} onBuy={() => comeBack('me')} actions={actions}>
+      <BombTable view={offer ? { ...view, extra: offer } : view} actions={actions} bubbles={[]} auth={fakeAuth()} notes={[]} />
+    </SaleRoom>
+  );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { seaRandomFleet, seaShipCells, SEA_POWERS, SEA_SIZE, type PluggedView, type SeaMoveInput, type SeaPower, type SeaShip, type SeaShotView, type SeaView } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
+import { SaleRoom, selling, useSale } from '../bomb/previewSale';
 import { SeaTable } from './SeaTable';
 import { SHIP_LOOKS } from './Ship';
 
@@ -102,11 +103,14 @@ export function SeaPreview() {
   const [w, setW] = useState<World>(() => {
     const s: World = {
       phase: mode === '1' ? 'place' : 'battle', fleets: Object.fromEntries(ids.map((id) => [id, seaRandomFleet()])), shots: Object.fromEntries(ids.map((id) => [id, new Array(SEA_SIZE * SEA_SIZE).fill(0)])),
-      ready: Object.fromEntries(ids.map((id) => [id, id !== 'me'])), turn: mode === '1' ? null : 'me', held: Object.fromEntries(ids.map((id) => [id, mode === '1' ? [] : (['radar', 'salvo'] as SeaPower[])])), radars: [], last: null, places: {},
+      ready: Object.fromEntries(ids.map((id) => [id, id !== 'me'])), turn: mode === '1' ? null : 'me', held: Object.fromEntries(ids.map((id) => [id, mode === '1' ? [] : selling() ? (['salvo'] as SeaPower[]) : (['radar', 'salvo'] as SeaPower[])])), radars: [], last: null, places: {},
     };
     if (mode === 'over') return endOf(s, ids);
     return s;
   });
+  // &extra=1: one radar can be bought on my turn, like on the server
+  useSale('radar');
+  const [bought, setBought] = useState(false);
   const ref = useRef(w);
   ref.current = w;
 
@@ -144,5 +148,14 @@ export function SeaPreview() {
       }),
     [],
   );
-  return <SeaTable view={view} actions={actions} bubbles={[]} auth={fakeAuth()} notes={[]} />;
+  const offer = useMemo(() => (selling() && powers && !bought && w.phase === 'battle' && w.turn === 'me' && w.held.me.length < 2 ? { kind: 'radar' as const, ms: null } : null), [w, bought]);
+  const buy = () => {
+    setBought(true);
+    setW((s) => ({ ...s, held: { ...s.held, me: [...s.held.me, 'radar' as SeaPower] } }));
+  };
+  return (
+    <SaleRoom view={view} offer={offer} onBuy={buy} actions={actions}>
+      <SeaTable view={offer ? { ...view, extra: offer } : view} actions={actions} bubbles={[]} auth={fakeAuth()} notes={[]} />
+    </SaleRoom>
+  );
 }

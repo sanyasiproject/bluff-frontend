@@ -23,6 +23,7 @@ import {
   type Card,
   type ChatKind,
   type GameConfig,
+  type GameExtra,
   type GameKind,
   type GiftEvent,
   type GiftReceived,
@@ -320,7 +321,7 @@ export function useBluff() {
     // a typed line shows like a quick one (which comes as chat); lines loaded with the list don't come here
     const onMsg = (m: RoomMessage) => {
       const v = viewRef.current;
-      if (m.quick || !v || (m.from !== v.meId && isMuted({ id: m.from, username: m.username }))) return;
+      if (m.quick || m.big || !v || (m.from !== v.meId && isMuted({ id: m.from, username: m.username }))) return;
       showLine(v, m.from, m.from === v.meId ? 'You' : m.name, m.text, true);
     };
     // at a table a seat partner has no seat of their own: their throws fly from and land on the seat they share
@@ -330,7 +331,10 @@ export function useBluff() {
     };
     const onThrow = (t: ThrowEvent) => {
       if (mutedMember(viewRef.current, t.from)) return;
-      setFlyers((prev) => [...prev.slice(-8), { key: ++noteSeq, from: atSeat(t.from), to: atSeat(t.to), emoji: THROWS[t.index] ?? '❓', count: 1 }]);
+      const fly = () => setFlyers((prev) => [...prev.slice(-8), { key: ++noteSeq, from: atSeat(t.from), to: atSeat(t.to), emoji: THROWS[t.index] ?? '❓', count: 1 }]);
+      // several sent together take off one after another
+      if (t.delay) window.setTimeout(fly, t.delay);
+      else fly();
     };
     const onGift = (g: GiftEvent) => {
       setFlyers((prev) => [...prev.slice(-8), { key: ++noteSeq, from: atSeat(g.from), to: atSeat(g.to), emoji: '🪙', count: 5, label: `+🪙 ${g.amount}` }]);
@@ -660,6 +664,14 @@ export function useBluff() {
       reactOnPile: (index: number) => run(async () => paid(await request<{ coins?: number }>('chat:send', { kind: 'reaction', index, on: 'pile' }))),
       /** throw an emoji at someone in the room; everyone sees it fly */
       throwAt: (memberId: string, index: number) => run(async () => paid(await request<{ coins?: number }>('chat:throw', { to: memberId, index }))),
+      // paid extras: the price is what this app showed; true once it's paid and done
+      sound: (index: number, price: number) => run(async () => (paid(await request<{ coins?: number }>('room:sound', { index, price })), true)),
+      big: (text: string, price: number) => run(async () => (paid(await request<{ coins?: number }>('room:big', { text, price })), true)),
+      /** one emoji at everyone at the table; the price is for all of them */
+      throwAll: (index: number, price: number) => run(async () => (paid(await request<{ coins?: number }>('chat:throwAll', { index, price })), true)),
+      /** three of what just hit me fly back */
+      throwBack: (price: number, to: string) => run(async () => (paid(await request<{ coins?: number }>('chat:throwBack', { price, to })), true)),
+      buyExtra: (kind: GameExtra, price: number) => run(async () => (paid(await request<{ coins?: number }>('extra:buy', { kind, price })), true)),
       /** a recorded voice note for everyone else in the room; errors come back to the mic button */
       dropFlyer: (key: number) => setFlyers((prev) => prev.filter((f) => f.key !== key)),
       reclaim: () => {

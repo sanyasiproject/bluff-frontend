@@ -4,6 +4,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { LostGameCard, ReconnectOverlay, SeatHeld } from './components/ConnOverlay';
 import { Flyers } from './components/Flyers';
 import { FriendOnline } from './components/FriendOnline';
+import { FunLayer } from './fun/FunLayer';
 import { Home } from './components/Home';
 import { Lobby } from './components/Lobby';
 import { BonusPopup, InvitePopup } from './components/Popups';
@@ -230,6 +231,7 @@ export default function App() {
       {/* people asking me to let them in, top right on any screen */}
       <JoinAsks view={replaced ? null : view} onAnswer={actions.admit} />
       <Flyers items={flyers} onDone={actions.dropFlyer} />
+      <FunLayer />
       <FriendOnline auth={auth} inLobby={view?.phase === 'lobby'} onInvite={actions.invite} />
       {invite && (
         <InvitePopup

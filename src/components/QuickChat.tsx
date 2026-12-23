@@ -4,6 +4,7 @@ import { talkCost } from '../coins/prices';
 import { TalkCoins, TalkHead } from '../coins/PriceTag';
 import { COIN_UI } from '../coins/text';
 import { useMyCoins } from '../coins/wallet';
+import { FunTab, TrayTabs, useFunOn, useFunSeen, type TrayTab } from '../fun/FunTab';
 import { useBack } from '../lib/back';
 import { cx } from '../lib/cards';
 import { chatOn, useSettings } from '../lib/settings';
@@ -18,7 +19,12 @@ import { selfId } from '../lib/seatShare';
 export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: number) => void; view?: RoomView }) {
   const [open, setOpen] = useState(false);
   useBack(open ? () => setOpen(false) : undefined);
-  const { list, unread } = useRoomChat(view, open);
+  // Chat | Fun: the Fun side only while something on it is for me
+  const [tab, setTab] = useState<TrayTab>('chat');
+  const funOn = useFunOn(view);
+  const funSeen = useFunSeen();
+  const side = funOn ? tab : 'chat';
+  const { list, unread } = useRoomChat(view, open && side === 'chat');
   // the table's own emoji and lines: each game has its own set
   const set = chatSetOf(view?.config.game);
   // an admin switched quick chat off: no emoji or quick lines
@@ -39,6 +45,10 @@ export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: nu
   /** the prices of what this tray offers me */
   const costs = muted ? [] : [...(quick ? [emojiCost, readyCost] : []), ...(view && chatOn(settings, 'room') ? [typedCost] : [])];
 
+  const openTray = () => {
+    setTab('chat');
+    setOpen(true);
+  };
   const send = (kind: ChatKind, index: number) => {
     onSend(kind, index);
     setOpen(false);
@@ -46,40 +56,48 @@ export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: nu
 
   return (
     <>
-      <button className="icon-btn chat-btn" aria-label={unread > 0 ? `Chat, ${unread} new` : 'Chat'} aria-expanded={open} onClick={() => setOpen(true)}>
+      <button className="icon-btn chat-btn" aria-label={unread > 0 ? `Chat, ${unread} new` : 'Chat'} aria-expanded={open} onClick={openTray}>
         💬
         {unread > 0 && <span className="req-dot">{unread > 99 ? '99+' : unread}</span>}
+        {funOn && !funSeen && <span className="fun-dot" aria-hidden />}
       </button>
       {/* drawn at the page's top level: inside a top bar with its own layer (the lobby's) seats and buttons would cover it */}
       {open &&
         createPortal(
           <div className="tray-backdrop" onClick={() => setOpen(false)}>
-            <div className={cx('chat-tray', view && 'with-list', costs.some((c) => c.price > 0) && 'priced')} role="dialog" aria-label="Chat" onClick={(e) => e.stopPropagation()}>
+            <div className={cx('chat-tray', view && 'with-list', costs.some((c) => c.price > 0) && 'priced', side === 'fun' && 'fun-side')} role="dialog" aria-label="Chat" onClick={(e) => e.stopPropagation()}>
               <div className="tray-handle" />
-              <TalkCoins coins={coins} costs={costs} />
-              {view && <RoomChatList list={list} meId={selfId(view)} />}
-              {view && !muted && <RoomChatInput cost={typedCost} onSent={() => setOpen(false)} />}
-              {muted && <WatchMutedNote />}
-              {!quick && !muted && <p className="muted small quick-chat-off">Quick chat is turned off for now</p>}
-              {quick && !muted && <TalkHead cost={emojiCost} line={COIN_UI.emoji} />}
-              {quick && !muted && (
-                <div className={cx('reaction-row', noEmoji && 'cn-off')}>
-                  {set.reactions.map((emoji, i) => (
-                    <button key={emoji} className="reaction-btn" aria-label={`React ${emoji}`} disabled={noEmoji} onClick={() => send('reaction', i)}>
-                      {emoji}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {quick && !muted && <TalkHead cost={readyCost} line={COIN_UI.ready} />}
-              {quick && !muted && (
-                <div className={cx('message-pills', noReady && 'cn-off')} data-no-translate>
-                  {set.messages.map((text, i) => (
-                    <button key={text} className="message-pill" disabled={noReady} onClick={() => send('message', i)}>
-                      {text}
-                    </button>
-                  ))}
-                </div>
+              {funOn && <TrayTabs tab={tab} onTab={setTab} />}
+              {side === 'fun' && view ? (
+                <FunTab view={view} onDone={() => setOpen(false)} />
+              ) : (
+                <>
+                  <TalkCoins coins={coins} costs={costs} />
+                  {view && <RoomChatList list={list} meId={selfId(view)} />}
+                  {view && !muted && <RoomChatInput cost={typedCost} onSent={() => setOpen(false)} />}
+                  {muted && <WatchMutedNote />}
+                  {!quick && !muted && <p className="muted small quick-chat-off">Quick chat is turned off for now</p>}
+                  {quick && !muted && <TalkHead cost={emojiCost} line={COIN_UI.emoji} />}
+                  {quick && !muted && (
+                    <div className={cx('reaction-row', noEmoji && 'cn-off')}>
+                      {set.reactions.map((emoji, i) => (
+                        <button key={emoji} className="reaction-btn" aria-label={`React ${emoji}`} disabled={noEmoji} onClick={() => send('reaction', i)}>
+                          {emoji}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {quick && !muted && <TalkHead cost={readyCost} line={COIN_UI.ready} />}
+                  {quick && !muted && (
+                    <div className={cx('message-pills', noReady && 'cn-off')} data-no-translate>
+                      {set.messages.map((text, i) => (
+                        <button key={text} className="message-pill" disabled={noReady} onClick={() => send('message', i)}>
+                          {text}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
               )}
             </div>
           </div>,

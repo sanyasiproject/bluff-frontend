@@ -1,8 +1,10 @@
 // Dev only (?dartsPreview=1, =finish, =bulloff, =over; &n=2..8, &start=301|501, &darts=1|2|3, &look=0..3): Darts on a fake room with the real
-// scoring and bots, whole rounds and bull-offs like the server; each seat throws a different flight design (seat i gets design i + look)
+// scoring and bots, whole rounds and bull-offs like the server; each seat throws a different flight design (seat i gets design i + look);
+// &extra=1: my last dart can be bought back once (4 s at the turn's end)
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { dartScore, DART_NUMBERS, DART_RINGS, type DartsView, type DartThrow } from '../../types';
+import { dartScore, DART_NUMBERS, DART_RINGS, type DartsView, type DartThrow, type PluggedMove } from '../../types';
 import { FAKE_IDS, fakeActions, fakeAuth, fakeCount, fakeView } from '../turnkit/fakeRoom';
+import { SaleRoom, selling, useSale } from '../bomb/previewSale';
 import { DartsTable } from './DartsTable';
 import { FLIGHT_LOOKS } from './flights';
 
@@ -16,12 +18,13 @@ function turnDone(v: DartsView): boolean {
   return v.thrown.length > 0 && (v.thrown.length >= v.perTurn || !!v.last?.bust || v.left[v.turnId] === 0);
 }
 
+let seqs = 0;
 function throwAt(v: DartsView, x: number, y: number): DartsView {
   const who = v.turnId;
   if (!who || turnDone(v)) return v;
   // no hand shake (DART_SHAKE 0 on the server): a dart lands where the sweep locked; bots add their own aim noise
   const s = dartScore(x, y);
-  const seq = (v.last?.seq ?? 0) + 1;
+  const seq = ++seqs;
   if (v.bullOff) {
     const d: DartThrow = { seq, playerId: who, x, y, ...s, dart: 1, bust: false, dist: r3(Math.hypot(x, y)) };
     return { ...v, bullOff: { ...v.bullOff, thrown: [...v.bullOff.thrown, d] }, last: d };
@@ -100,6 +103,11 @@ export function DartsPreview() {
     if (mode !== 'over') return s;
     return { ...s, turnId: null, round: 12, left: Object.fromEntries(ids.map((id, i) => [id, i === 0 ? 0 : i * 37])), places: Object.fromEntries(ids.map((id, i) => [id, i + 1])) };
   });
+  const extra = selling();
+  useSale('rethrow');
+  const [again, setAgain] = useState(false);
+  /** my last dart is on offer: not a winning one, not in a bull-off */
+  const onOffer = extra && !again && v.turnId === 'me' && !v.bullOff && v.thrown.length > 0 && v.left.me > 0;
   const ref = useRef(v);
   ref.current = v;
 
@@ -107,7 +115,7 @@ export function DartsPreview() {
   useEffect(() => {
     if (!v.turnId) return;
     if (turnDone(v)) {
-      const t = window.setTimeout(() => setV((s) => nextTurn(s, ids)), 1600);
+      const t = window.setTimeout(() => setV((s) => nextTurn(s, ids)), onOffer ? 4000 : 1600);
       return () => window.clearTimeout(t);
     }
     if (v.turnId === 'me') return;
@@ -119,7 +127,7 @@ export function DartsPreview() {
       });
     }, 1100 + Math.random() * 700);
     return () => window.clearTimeout(t);
-  }, [v.last?.seq, v.turnId, v.thrown.length, v.bullOff?.round]);
+  }, [v.last?.seq, v.turnId, v.thrown.length, v.bullOff?.round, onOffer]);
 
   const over = !v.turnId;
   const view = useMemo(() => {
@@ -127,14 +135,29 @@ export function DartsPreview() {
     const shift = Math.abs(Number(q.get('look')) || 0);
     return { ...room, players: room.players.map((p, i) => ({ ...p, look: { flights: FLIGHT_LOOKS[(i + shift) % FLIGHT_LOOKS.length] } })) };
   }, [v]);
-  const actions = useMemo(
-    () =>
-      fakeActions((m) => {
-        if (m.kind !== 'darts' || ref.current.turnId !== 'me' || turnDone(ref.current)) return false;
-        setV((s) => throwAt(s, m.move.x, m.move.y));
-        return true;
-      }),
-    [],
+  const actions = useMemo(() => {
+    const fake = fakeActions((m) => {
+      if (m.kind !== 'darts' || ref.current.turnId !== 'me' || turnDone(ref.current)) return false;
+      setV((s) => throwAt(s, m.move.x, m.move.y));
+      return true;
+    });
+    // a moment, like a server: the aim starts afresh once a throw is answered
+    const slow = async (m: PluggedMove) => (await new Promise((done) => window.setTimeout(done, 80)), fake.gameMove(m));
+    return new Proxy(fake, { get: (t, k) => (k === 'gameMove' ? slow : t[k as keyof typeof t]) });
+  }, []);
+  const offer = useMemo(() => (onOffer ? { kind: 'rethrow' as const, ms: turnDone(v) ? 3300 : null } : null), [v, onOffer]);
+  /** paid: like the server, that dart never happened and there's no last one */
+  const takeBack = () => {
+    if (ref.current.turnId !== 'me' || !ref.current.thrown.length) return;
+    setAgain(true);
+    setV((s) => {
+      const thrown = s.thrown.slice(0, -1);
+      return { ...s, thrown, left: { ...s.left, me: s.turnStart - thrown.reduce((a, d) => a + d.score, 0) }, last: null };
+    });
+  };
+  return (
+    <SaleRoom view={view} offer={offer} onBuy={takeBack} actions={actions}>
+      <DartsTable view={offer ? { ...view, extra: offer } : view} actions={actions} bubbles={[]} auth={fakeAuth()} notes={[]} />
+    </SaleRoom>
   );
-  return <DartsTable view={view} actions={actions} bubbles={[]} auth={fakeAuth()} notes={[]} />;
 }

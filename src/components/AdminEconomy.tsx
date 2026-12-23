@@ -33,6 +33,7 @@ const REASONS: Record<CoinReason, { label: string; color: string }> = {
   chat: { label: 'Messages', color: '#e040fb' },
   cup_entry: { label: 'Cup entries', color: '#b08d57' },
   cup_pot: { label: 'Cup entries won', color: '#43a047' },
+  extras: { label: 'Paid extras', color: '#00bfa5' },
 };
 
 const DAY_CHOICES: [number, string][] = [

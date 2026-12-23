@@ -35,6 +35,9 @@ import { LudoOver } from './LudoOver';
 import { LudoSeatCorner } from './LudoSeat';
 import { lookOfPlayer, useLudoLooks } from './looks';
 import { ludoSfx } from './sounds';
+import { TwoDice } from './TwoDice';
+import { dieFor, dieInHand, isDouble, moveChoices, useBoard, type Die, type DieGotis } from './diceTurn';
+import { DICE_UI } from '../../fun/diceText';
 import { useTimeouts } from '../../lib/useTimeouts';
 import { OVER_TAIL_MS, useOverHold } from '../../lib/overHold';
 import { BUBBLE_MS } from '../../lib/common';
@@ -113,14 +116,36 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
     return () => ro.disconnect();
   }, []);
 
-  const spots = useMemo(() => gotiSpots(lv.seats, turns, lv.joda === true), [lv.seats, turns, lv.joda]);
+  // two dice: the die my next tap uses; a die sent with a move counts as used at once, so the other one is ready for a quick second tap
+  const two = lv.two ?? null;
+  const [die, setDie] = useState<{ seq: number; die: Die } | null>(null);
+  const [sent, setSent] = useState<{ seq: number; dice: [boolean, boolean] }>({ seq: -1, dice: [false, false] });
+  const sentDice: [boolean, boolean] = sent.seq === lv.rollSeq ? sent.dice : [false, false];
+  const can = useMemo<DieGotis>(() => {
+    const of = (d: Die) => (two && myTurn && lv.rolled && !two.used[d] && !sentDice[d] ? two.movable[d] : []);
+    return [of(0), of(1)];
+  }, [two, myTurn, lv.rolled, sentDice[0], sentDice[1]]);
+  const inHand = dieInHand(can, die?.seq === lv.rollSeq ? die.die : null);
+  const bothFree = can[0].length > 0 && can[1].length > 0;
+  const stepOf = (token: number): number | null => {
+    const d = dieFor(can, inHand, token);
+    return d === null ? null : (two?.dice?.[d] ?? null);
+  };
+  // the last two numbers stay on the dice until the next roll
+  const lastTwo = useRef<[number, number] | null>(null);
+  if (two?.dice) lastTwo.current = two.dice;
+
+  const board = useBoard(lv);
+  const spots = useMemo(() => gotiSpots(board.seats, turns, lv.joda === true), [board.seats, turns, lv.joda]);
   const legal = useMemo(
-    () => new Set(myTurn && lv.rolled && mover ? lv.movable.map((t) => `${mover.color}-${t}`) : []),
-    [myTurn, lv.rolled, lv.movable, mover?.color],
+    () => new Set(myTurn && lv.rolled && mover ? (two ? (inHand === null ? [] : can[inHand]) : lv.movable).map((t) => `${mover.color}-${t}`) : []),
+    [myTurn, lv.rolled, lv.movable, mover?.color, two, can, inHand],
   );
+  const other = useMemo(() => new Set(two && mover ? can.flat().map((t) => `${mover.color}-${t}`).filter((k) => !legal.has(k)) : []), [two, can, legal, mover?.color]);
+  const step = two ? (point === null ? null : stepOf(point)) : lv.dice;
   const ghost =
-    point !== null && mover && lv.dice && legal.has(`${mover.color}-${point}`)
-      ? { color: mover.color, token: point, to: mover.tokens[point] < 0 ? 0 : mover.tokens[point] + lv.dice }
+    point !== null && mover && step && (legal.has(`${mover.color}-${point}`) || other.has(`${mover.color}-${point}`))
+      ? { color: mover.color, token: point, to: mover.tokens[point] < 0 ? 0 : mover.tokens[point] + step }
       : null;
 
   // a new game: remember my level for the level-up moment
@@ -135,7 +160,7 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
   }, [view.phase, myLevel]);
   // the podium waits for the last move's hops (and any kill flying home), then a little more
   const lastMs = !lv.last || reducedMotion() ? 0 : ludoMoveMs(lv.last.from, lv.last.to, lv.last.captured.length);
-  const overReady = useOverHold(view, false, lastMs + OVER_TAIL_MS);
+  const overReady = useOverHold(view, false, board.lagMs + lastMs + OVER_TAIL_MS);
 
   // every roll: the dice sound; a six sparkles; the third six in a row loses the turn
   const lastRoll = useRef({ seq: lv.rollSeq, turn: lv.turnId, sixes: lv.sixes });
@@ -143,7 +168,10 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
     const prev = lastRoll.current;
     lastRoll.current = { seq: lv.rollSeq, turn: lv.turnId, sixes: lv.sixes };
     setRolling(false);
+    setDie(null);
+    setSent({ seq: -1, dice: [false, false] });
     if (lv.rollSeq === prev.seq) return;
+    if (two) return void rolledTwo(prev);
     ludoSfx.roll();
     if (lv.dice === 6) ludoSfx.six();
     if (lv.dice === 6 && prev.sixes >= 2) {
@@ -154,12 +182,34 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
     }
   }, [lv.rollSeq]);
 
+  // two dice: what this roll has earned so far (a double, a kill, a goti home) and how many gotis it moved
+  const earned = useRef({ double: isDouble(two), kill: false, home: false, moves: 0 });
+  /** two dice rolled: the sound; the third double in a row loses the turn */
+  function rolledTwo(prev: { turn: string | null; sixes: number }) {
+    const double = isDouble(two);
+    earned.current = { double, kill: false, home: false, moves: 0 };
+    ludoSfx.roll(true);
+    if (double || two?.dice?.includes(6)) ludoSfx.six();
+    if (double && prev.sixes >= 2) {
+      tm.later(() => ludoSfx.bust(), 700);
+      show({ kind: 'bust', text: 'Three doubles!', sub: `${name(prev.turn)} ${prev.turn === view.meId ? 'lose' : 'loses'} the turn` }, 700);
+    } else if (lv.rolled && two && two.movable[0].length + two.movable[1].length === 0 && lv.turnId) {
+      const mine = lv.turnId === view.meId;
+      const sub = double ? (mine ? DICE_UI.double : `Double! ${name(lv.turnId)} rolls again`) : mine ? 'Your turn passes' : `${name(lv.turnId)} can't move`;
+      show({ kind: 'info', text: 'No move', sub }, 750);
+    }
+  }
   // each move: a bonus roll banner once the goti lands
   const lastSeq = useRef(lv.last?.seq ?? null);
   useEffect(() => {
     const last = lv.last;
     if (!last || last.seq === lastSeq.current) return;
     lastSeq.current = last.seq;
+    if (two) {
+      const got = earned.current;
+      earned.current = { double: got.double, kill: got.kill || last.captured.length > 0, home: got.home || last.home, moves: got.moves + 1 };
+      return;
+    }
     const hops = last.from < 0 ? 1 : last.to - last.from;
     const landMs = last.from < 0 ? 450 : Math.min(190, 1500 / Math.max(1, hops)) * hops;
     if (last.bonus && playing && lv.turnId === last.playerId) {
@@ -167,6 +217,23 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
       show({ kind: 'bonus', text: 'Bonus roll!', sub: `${name(last.playerId)} · ${why}` }, landMs + (last.captured.length ? 650 : 150));
     }
   }, [lv.last?.seq]);
+
+  // two dice: both are done and the turn stays, so one more roll (its banner waits for the gotis to land)
+  const wasRolled = useRef({ rolled: lv.rolled, turn: lv.turnId });
+  useEffect(() => {
+    const prev = wasRolled.current;
+    wasRolled.current = { rolled: lv.rolled, turn: lv.turnId };
+    const got = earned.current;
+    if (!two || !playing || !prev.rolled || lv.rolled || !lv.turnId || got.moves === 0) return;
+    if (lv.turnId !== prev.turn) {
+      // my second die was skipped: say why the turn moved on
+      if (prev.turn === view.meId && got.moves === 1 && mySeat?.place === null) show({ kind: 'info', text: 'No move', sub: "The other die can't move any goti" }, board.restMs() + 150);
+      return;
+    }
+    const mine = lv.turnId === view.meId;
+    if (got.double && mine) show({ kind: 'bonus', text: DICE_UI.double }, board.restMs() + 150);
+    else show({ kind: 'bonus', text: 'Bonus roll!', sub: `${name(lv.turnId)} · ${got.double ? 'for the double' : got.kill ? 'for the kill' : 'goti home'}` }, board.restMs() + (got.kill ? 400 : 150));
+  }, [lv.rolled, lv.turnId, lv.rollSeq]);
 
   // my turn starts: a chime
   useEffect(() => {
@@ -183,18 +250,37 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
   }
   useEffect(() => () => window.clearTimeout(bannerTimer.current), []);
 
-  const send = async (move: { type: 'roll' } | { type: 'move'; token: number }) => {
+  const send = async (move: { type: 'roll' } | { type: 'move'; token: number; die?: Die }) => {
     unlockSpeech();
     setBusy(true);
     if (move.type === 'roll') setRolling(true);
     const ok = await actions.gameMove({ kind: 'ludo', move });
     setBusy(false);
     if (!ok) setRolling(false);
+    return ok;
   };
   const roll = () => canRoll && void send({ type: 'roll' });
   const pick = (token: number) => {
     setPoint(null);
-    if (!busy) void send({ type: 'move', token });
+    if (two) void pickTwo(token);
+    else if (!busy) void send({ type: 'move', token });
+  };
+  // two dice: the goti moves by the die in hand, or by the other one when only that can move it
+  const tapped = useRef({ token: -1, at: 0 });
+  const pickTwo = async (token: number) => {
+    const d = dieFor(can, inHand, token);
+    // a double tap by accident mustn't move the same goti by both dice
+    if (d === null || (tapped.current.token === token && Date.now() - tapped.current.at < 350)) return;
+    tapped.current = { token, at: Date.now() };
+    const seq = lv.rollSeq;
+    const mark = (on: boolean) =>
+      setSent((s) => {
+        const dice: [boolean, boolean] = s.seq === seq ? [...s.dice] : [false, false];
+        dice[d] = on;
+        return { seq, dice };
+      });
+    mark(true);
+    if (!(await send({ type: 'move', token, die: d }))) mark(false);
   };
 
   const onKill = (el: Element) => fx('missed', el, { text: 'KILL!', shake: true });
@@ -203,12 +289,21 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
     confettiAt(stageRef.current, { count: 30, spread: 0.8 });
   };
 
+  /** my turn with both dice rolled, in a few words */
+  function twoStatus(): string {
+    if (inHand === null) return sentDice[0] || sentDice[1] || two?.used[0] || two?.used[1] ? 'Moving your goti…' : 'No move this time';
+    if (mover && two && moveChoices(two, can, mover.tokens) === 1) return 'Moving your goti…';
+    if (bothFree) return isDouble(two) ? 'Tap a glowing goti' : DICE_UI.pick;
+    return two?.used[0] || two?.used[1] || sentDice[0] || sentDice[1] ? DICE_UI.other : 'Tap a glowing goti';
+  }
+
   // status in a few words, top middle
   let status = '';
   if (playing && lv.turnId) {
     const forPartner = lv.movesFor && lv.movesFor !== lv.turnId;
     if (myTurn) {
-      if (!lv.rolled) status = forPartner ? `Your gotis are home · roll for ${name(lv.movesFor)}` : 'Tap the dice to roll';
+      if (two && lv.rolled) status = forPartner && inHand !== null ? `Move one of ${name(lv.movesFor)}'s gotis` : twoStatus();
+      else if (!lv.rolled) status = forPartner ? `Your gotis are home · roll for ${name(lv.movesFor)}` : 'Tap the dice to roll';
       else if (lv.movable.length > 1) status = forPartner ? `Move one of ${name(lv.movesFor)}'s gotis` : 'Tap a glowing goti';
       else if (lv.movable.length === 1) status = 'Moving your goti…';
       else status = 'No move this time';
@@ -225,10 +320,12 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
       {lv.mode === 'master' && mySeat && <span>{mySeat.unlocked ? '🔓 Your way home is open' : '🔒 Kill once to open your way home'}</span>}
     </p>
   );
-  const tips = ['Roll a 6 to bring a goti out', 'Land on someone to send them home and roll again', 'Stars and start squares are safe', 'A 6, a kill or a goti home gives another roll; three 6s lose the turn'];
+  const tips = two
+    ? ['Roll a 6 to bring a goti out', DICE_UI.rules[0], 'Land on someone to send them home and roll again', 'Stars and start squares are safe', DICE_UI.rules[2], DICE_UI.rules[3]]
+    : ['Roll a 6 to bring a goti out', 'Land on someone to send them home and roll again', 'Stars and start squares are safe', 'A 6, a kill or a goti home gives another roll; three 6s lose the turn'];
 
   return (
-    <main className={cx('table lu-table', myTurn && 'lu-my-turn')} style={{ ['--turn-col' as string]: turnSeat ? LUDO_COLOR_HEX[turnSeat.color] : '#fff' } as CSSProperties}>
+    <main className={cx('table lu-table', myTurn && 'lu-my-turn', two && 'lu-with-two')} style={{ ['--turn-col' as string]: turnSeat ? LUDO_COLOR_HEX[turnSeat.color] : '#fff' } as CSSProperties}>
       <div className="lu-room" aria-hidden />
       <div ref={stageRef} className="lu-stage">
         <div ref={planeRef} className={cx('lu-plane', `bt-${boardLook}`)} style={{ ['--cell' as string]: `${cell}px` } as CSSProperties}>
@@ -242,8 +339,10 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
               spots={spots}
               cell={cell}
               turns={turns}
-              last={lv.last}
+              last={board.last}
               legal={legal}
+              other={other}
+              stepOf={two ? stepOf : undefined}
               ghost={ghost}
               styleOf={styleOf}
               mine={mover && myTurn ? [mover.color] : mySeat ? [mySeat.color] : []}
@@ -280,8 +379,25 @@ function LudoTableInner({ view, actions, bubbles, auth, notes = [], lv }: TableP
         })}
         {playing && (
           <div className="lu-dice-spot lu-dice-fixed">
-            <DiceDock color={turnSeat?.color ?? null} gotiStyle={turnSeat ? styleOf(turnSeat.color) : 'classic'} who={name(lv.turnId)} mine={myTurn} live={canRoll}>
-              <Dice value={lv.dice} rollSeq={lv.rollSeq} skin={diceLook} live={canRoll} rolling={rolling} onRoll={roll} label={canRoll ? 'Tap to roll' : undefined} />
+            <DiceDock color={turnSeat?.color ?? null} gotiStyle={turnSeat ? styleOf(turnSeat.color) : 'classic'} who={name(lv.turnId)} mine={myTurn} live={canRoll} two={!!two}>
+              {two ? (
+                <TwoDice
+                  two={two}
+                  rolled={lv.rolled}
+                  shown={two.dice ?? lastTwo.current}
+                  rollSeq={lv.rollSeq}
+                  skin={diceLook}
+                  live={canRoll}
+                  rolling={rolling}
+                  onRoll={roll}
+                  inHand={bothFree && isDouble(two) ? null : inHand}
+                  sent={sentDice}
+                  onDie={bothFree && !isDouble(two) ? (d) => setDie({ seq: lv.rollSeq, die: d }) : undefined}
+                  label={canRoll ? 'Tap to roll' : undefined}
+                />
+              ) : (
+                <Dice value={lv.dice} rollSeq={lv.rollSeq} skin={diceLook} live={canRoll} rolling={rolling} onRoll={roll} label={canRoll ? 'Tap to roll' : undefined} />
+              )}
             </DiceDock>
           </div>
         )}

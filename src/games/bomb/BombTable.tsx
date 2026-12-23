@@ -11,7 +11,9 @@ import { cx } from '../../lib/cards';
 import { gameLookOf } from '../../lib/gameLooks';
 import { confetti } from '../../lib/motion';
 import { unlockSpeech } from '../../lib/speech';
-import type { BombView } from '../../types';
+import { ExtraOffer } from '../../fun/ExtraOffer';
+import { OFFER_UI } from '../../fun/offerText';
+import { EXTRA_NOTES, type BombView } from '../../types';
 import type { TableProps } from '../registry';
 import { useSeatOrder, usePartyBase } from '../turnkit/base';
 import { useOverHold } from '../../lib/overHold';
@@ -72,8 +74,18 @@ function BombInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps 
   const live = playing && bv.phase === 'play' && !!holder;
   const iHold = live && !!me && holder === view.meId;
 
-  const fx = useBombFx(bv, view.meId, arenaRef, bombRef, bombSpot, (id, out) =>
-    show({ text: 'BOOM! 💥', sub: `${name(id)} ${out ? (id === view.meId ? 'are out' : 'is out') : id === view.meId ? 'lose a heart' : 'loses a heart'}`, tone: 'red' }, 300, 1900),
+  const fx = useBombFx(
+    bv,
+    view.meId,
+    arenaRef,
+    bombRef,
+    bombSpot,
+    (id, out) => {
+      // my card to come back is in the middle: no banner over it
+      if (id === view.meId && view.extra?.kind === 'comeback') return;
+      show({ text: 'BOOM! 💥', sub: `${name(id)} ${out ? (id === view.meId ? 'are out' : 'is out') : id === view.meId ? 'lose a heart' : 'loses a heart'}`, tone: 'red' }, 300, 1900);
+    },
+    (id) => show({ text: OFFER_UI.back, sub: EXTRA_NOTES.comeback(people.find((q) => q.id === id)?.name ?? 'Someone'), tone: 'good' }, 0, 1900),
   );
   // the podium waits for the last blast
   const overReady = useOverHold(view, !!fx.blast);
@@ -102,10 +114,14 @@ function BombInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps 
   };
   const serverNow = bv.now + (now - gotAt);
   const countdown = bv.phase === 'countdown' ? Math.max(1, Math.ceil((bv.startsAt - serverNow) / 1000)) : null;
+  // someone else can still pay to come back: their name and the seconds left
+  const asked = playing && bv.phase === 'boom' && bv.comeback && bv.comeback.playerId !== view.meId ? bv.comeback : null;
+  const askedSec = asked ? Math.ceil((asked.until - serverNow) / 1000) : 0;
+  const waiting = asked && askedSec > 0 ? OFFER_UI.waiting(name(asked.playerId)) : null;
   let status = '';
   if (playing) {
     if (countdown) status = `Lighting the fuse… ${countdown}`;
-    else if (bv.phase === 'boom') status = 'Next round in a moment…';
+    else if (bv.phase === 'boom') status = waiting ?? 'Next round in a moment…';
     else if (iHold) status = '💣 Solve it to pass the bomb!';
     else if (holder) status = `${name(holder)} has the bomb`;
   }
@@ -135,7 +151,7 @@ function BombInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps 
           const [x, y] = spotOf(id);
           const h = bv.hearts[id] ?? 0;
           return (
-            <div key={id} className={cx('bp-spot', fx.soot === id && 'soot', holder === id && live && 'holding', fx.wrong && holder === id && 'wrong')} style={{ left: `${x}%`, top: `${y}%` }}>
+            <div key={id} className={cx('bp-spot', fx.soot === id && 'soot', fx.back === id && 'back', holder === id && live && 'holding', fx.wrong && holder === id && 'wrong')} style={{ left: `${x}%`, top: `${y}%` }}>
               <RailSeat
                 player={p}
                 goneName={people.find((q) => q.id === id)?.name}
@@ -149,7 +165,7 @@ function BombInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps 
                 big={
                   <span className="bp-hearts" aria-label={`${h} hearts`}>
                     {Array.from({ length: bv.maxHearts }, (_, i) => (
-                      <i key={`${i}-${i < h}`} className={cx(i < h ? 'on' : 'off', fx.blast?.id === id && i === h && 'pop')}>
+                      <i key={`${i}-${i < h}`} className={cx(i < h ? 'on' : 'off', fx.blast?.id === id && i === h && 'pop', fx.back === id && i < h && 'grow')}>
                         {i < h ? '❤️' : '🖤'}
                       </i>
                     ))}
@@ -159,6 +175,11 @@ function BombInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps 
                 turnText="Holding!"
                 myTurnText="Pass it!"
               />
+              {fx.back === id && (
+                <span className="bp-back" aria-hidden>
+                  ❤️
+                </span>
+              )}
               {fx.blast?.id === id && (
                 <span key={fx.blast.at} className="bp-blast">
                   <Blast />
@@ -174,6 +195,8 @@ function BombInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps 
             </div>
           </div>
         )}
+        {/* my last heart went: a few seconds to buy one back */}
+        <ExtraOffer />
       </div>
       <aside className="bp-side">
         {task ? (
@@ -181,7 +204,12 @@ function BombInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps 
         ) : (
           <div className="bp-wait">
             {/* no new fuse once the game is over */}
-            {!playing ? <b>🏁 Game over</b> : countdown ? <b>💣 Get ready!</b> : <b>💥 New fuse coming…</b>}
+            {!playing ? <b>🏁 Game over</b> : countdown ? <b>💣 Get ready!</b> : waiting ? <b>{waiting}</b> : <b>💥 New fuse coming…</b>}
+            {waiting && (
+              <small className="bp-asked" data-no-translate>
+                {askedSec}
+              </small>
+            )}
             {playing && holder && me && alive(view.meId) && nextOf(holder) === view.meId && <small>It comes to you next!</small>}
           </div>
         )}

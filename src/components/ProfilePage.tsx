@@ -33,6 +33,7 @@ import { GameLooksList } from './GameLooksList';
 import { GameStats } from './GameStats';
 import { TrophyShelf } from '../cups/TrophyShelf';
 import { TrophyCase } from '../cups/TrophyCase';
+import { HardMark } from '../fun/HardMission';
 import '../styles/land-hub.css';
 import { ChessProfileLazy } from '../games/chess/lazy';
 import '../styles/land-chess-profile.css';
@@ -145,6 +146,7 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
             <span className="pf-pill xp">
               <Icon name="xp" size={18} /> {formatCoins(lvl.xp)} XP
             </span>
+            <HardMark n={s.hardMissions} />
           </div>
           <div className="xp-bar" aria-label={`${lvl.toNext} XP to level ${lvl.level + 1}`}>
             <i style={{ width: `${Math.round(lvl.progress * 100)}%` }} />

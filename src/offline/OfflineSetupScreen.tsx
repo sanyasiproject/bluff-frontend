@@ -3,6 +3,7 @@ import { useState, type CSSProperties } from 'react';
 import { BackButton } from '../components/BackButton';
 import { Choice } from '../components/LobbySettings';
 import { useBack } from '../lib/back';
+import { freeChoices } from '../fun/prices';
 import { cx } from '../lib/cards';
 import { gameOpt, type GameConfig, type GameOptionSpec } from '../types';
 import { botSeat, fitSetup, infoOf, levelChoices, newSetup, OFFLINE_GAMES, personSeat, seatColor, seatRange, type OfflineKind, type OfflineSeat, type OfflineSetup, type SeatLevel } from './games';
@@ -47,7 +48,7 @@ export function OfflineSetupScreen({ error, myName, initial, onStart, onBack }: 
     setS(saved ?? fitSetup({ ...newSetup(k, myName), seats: people.length ? [...people, botSeat(k, people.length)] : newSetup(k, myName).seats }));
   };
   const cfg = { game: s.kind, opts: s.opts } as Pick<GameConfig, 'game' | 'opts'>;
-  const visible = (o: GameOptionSpec) => !HIDDEN.has(o.id) && (!o.when || gameOpt(cfg, o.when.id) === o.when.value);
+  const visible = (o: GameOptionSpec) => !HIDDEN.has(o.id) && freeChoices(o).length > 1 && (!o.when || gameOpt(cfg, o.when.id) === o.when.value);
   const setSeat = (i: number, seat: OfflineSeat) => set({ seats: s.seats.map((x, j) => (j === i ? seat : x)) });
   // a seat's colour is its place in the order: tapping it swaps with the next seat
   const swap = (i: number) => {
@@ -93,23 +94,24 @@ export function OfflineSetupScreen({ error, myName, initial, onStart, onBack }: 
           </h3>
           {info.options.filter(visible).map((o) => {
             const v = gameOpt<Val>(cfg, o.id);
-            const hint = o.choices.find((c) => c.value === v)?.hint ?? o.hint ?? '';
+            const choices = freeChoices(o);
+            const hint = choices.find((c) => c.value === v)?.hint ?? o.hint ?? '';
             return (
               <div key={o.id} className="setting-row stacked">
                 <div className="grow">
                   <b>{o.label}</b>
                   <span>{hint}</span>
                 </div>
-                {o.choices.length > 5 ? (
-                  <select className="off-select" value={String(v)} onChange={(e) => set({ opts: { ...s.opts, [o.id]: o.choices.find((c) => String(c.value) === e.target.value)?.value ?? o.default } })}>
-                    {o.choices.map((c) => (
+                {choices.length > 5 ? (
+                  <select className="off-select" value={String(v)} onChange={(e) => set({ opts: { ...s.opts, [o.id]: choices.find((c) => String(c.value) === e.target.value)?.value ?? o.default } })}>
+                    {choices.map((c) => (
                       <option key={String(c.value)} value={String(c.value)}>
                         {c.label}
                       </option>
                     ))}
                   </select>
                 ) : (
-                  <Choice<Val> value={v} options={o.choices.map((c): [Val, string] => [c.value, c.label])} onPick={(nv) => set({ opts: { ...s.opts, [o.id]: nv } })} />
+                  <Choice<Val> value={v} options={choices.map((c): [Val, string] => [c.value, c.label])} onPick={(nv) => set({ opts: { ...s.opts, [o.id]: nv } })} />
                 )}
               </div>
             );

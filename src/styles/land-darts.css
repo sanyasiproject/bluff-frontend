@@ -475,6 +475,11 @@
   white-space: nowrap;
 }
 
+/* the paid dart again: a slim button under my slate */
+.da-offer {
+  margin-top: 6px;
+}
+
 /* taller screens (tablets): the board fills the height, so the step pill sits on its lower rim instead of below the screen */
 @media (min-height: 480px) {
   .da-step { bottom: 0.5%; }
@@ -508,4 +513,47 @@
 @keyframes da-glow {
   from { opacity: 0.45; }
   to { opacity: 1; }
+}
+
+/* short phones: two slates on my side fill the rail, so the button lies over my own picture; three or four, over the slate above mine (never over the board) */
+@media (max-height: 480px) {
+  .da-table .pr-rail:not([data-n='1']) .pr-slot {
+    position: relative;
+  }
+
+  .da-table .pr-rail:not([data-n='1']) .da-offer {
+    position: absolute;
+    right: 0;
+    left: 0;
+    z-index: 6;
+    margin: 0;
+  }
+
+  .da-table .pr-rail[data-n='2'] .da-offer {
+    top: 18px;
+    right: 6px;
+    left: 6px;
+  }
+
+  .da-table .pr-rail:is([data-n='3'], [data-n='4']) .da-offer {
+    bottom: calc(100% + 12px);
+  }
+
+  /* two short lines beside the price */
+  .da-offer .fun-pay {
+    flex-wrap: nowrap;
+    gap: 4px 6px;
+    padding: 4px 6px 7px 8px;
+    font-size: 12px;
+    line-height: 1.1;
+  }
+
+  .da-offer .fun-pay-price {
+    padding: 2px 6px 2px 3px;
+    font-size: 12px;
+  }
+
+  .da-offer .fun-pay.cant {
+    flex-wrap: wrap;
+  }
 }

@@ -1,5 +1,12 @@
 // Lobby settings for registry games, drawn from the game's catalog options
 import { BotLevelPicker, Choice, SettingRow, StakePicker, type LobbyTab } from '../components/LobbySettings';
+import { feeParts } from '../coins/prices';
+import { paidTag, pickedNote } from '../fun/diceText';
+import { serverNow } from '../fun/kit';
+import { freeChoices, paidChoice, roomChoices } from '../fun/prices';
+import { cx } from '../lib/cards';
+import { useSettings } from '../lib/settings';
+import { useNow } from '../lib/useNow';
 import { botStakeCap, gameInfo, gameOpt, type GameConfig, type GameOptionSpec, type RoomView } from '../types';
 import { ChessSettingsLazy } from './chess/lazy';
 import { mindPlayers } from './mindPlayers';
@@ -20,6 +27,11 @@ export function pluggedSummary(view: RoomView): string[] {
     if (c.game === 'chess' && o.id === 'level' && !view.players.some((p) => p.bot)) continue;
     const v = gameOpt<Val>(c, o.id);
     const choice = o.choices.find((ch) => ch.value === v);
+    // a setting with a paid choice shows only when that is picked, and comes first: everyone must see it
+    if (o.choices.some((ch) => ch.extra)) {
+      if (choice?.extra && !view.cupMatch) out.unshift(`🎲 ${choice.label}`);
+      continue;
+    }
     if (choice) out.push(o.id === 'mode' ? `🎮 ${choice.label}` : o.id === 'time' ? `⏱ ${choice.label}` : o.id === 'rounds' ? `🔁 ${choice.label}` : /^(On|Off)$/.test(choice.label) ? `${o.label} ${choice.label.toLowerCase()}` : choice.label);
   }
   if (c.teams && info.teams) out.push('👥 2 vs 2');
@@ -38,8 +50,11 @@ interface Props {
 /** host: the registry game's settings (bots, stakes, its own options, teams) */
 export function PluggedSettings({ view, land, show, coinsOn, set }: Props) {
   const c = view.config;
+  const settings = useSettings();
   const info = gameInfo(c.game);
   const bots = view.players.filter((p) => p.bot);
+  // cup matches never offer a paid choice
+  const choicesOf = (o: GameOptionSpec) => (view.cupMatch ? freeChoices(o) : roomChoices(settings, o, gameOpt<Val>(c, o.id)));
   // a weaker bot (chess level) brings the stake down to what it allows
   const capped = (next: GameConfig): Partial<GameConfig> => (bots.length > 0 && next.stake > botStakeCap(next) ? { stake: botStakeCap(next) } : {});
   const pick = (id: string, value: Val) => {
@@ -57,9 +72,10 @@ export function PluggedSettings({ view, land, show, coinsOn, set }: Props) {
       {show('game') &&
         c.game !== 'chess' &&
         info.options
-          .filter((o) => visible(c, o))
+          .filter((o) => visible(c, o) && choicesOf(o).length > 1)
           .map((o) => {
             const v = gameOpt<Val>(c, o.id);
+            if (choicesOf(o).some((ch) => ch.extra)) return <PaidRow key={o.id} view={view} o={o} onPick={(nv) => pick(o.id, nv)} />;
             const hint = o.choices.find((ch) => ch.value === v)?.hint ?? o.hint ?? '';
             return (
               <div key={o.id} className="setting-row stacked">
@@ -77,6 +93,45 @@ export function PluggedSettings({ view, land, show, coinsOn, set }: Props) {
         </SettingRow>
       )}
     </section>
+  );
+}
+
+/** host: a setting with a choice that costs each player coins and opens on its days only (Ludo's Dice) */
+function PaidRow({ view, o, onPick }: { view: RoomView; o: GameOptionSpec; onPick: (v: Val) => void }) {
+  const settings = useSettings();
+  // the days change at midnight in India
+  useNow(60_000);
+  const now = serverNow();
+  const v = gameOpt<Val>(view.config, o.id);
+  const choices = roomChoices(settings, o, v);
+  const picked = choices.find((ch) => ch.value === v);
+  const paid = settings && picked ? paidChoice(settings, picked, now) : null;
+  const note = paid && pickedNote(paid, feeParts(view, settings));
+  return (
+    <div className="setting-row stacked">
+      <div className="grow">
+        <b>{o.label}</b>
+      </div>
+      <div className="seg" role="group" aria-label={o.label}>
+        {choices.map((ch) => {
+          const on = ch.value === v;
+          const p = paidChoice(settings, ch, now);
+          const tag = p && paidTag(p);
+          return (
+            <button key={String(ch.value)} type="button" className={cx('option', on && 'on')} aria-pressed={on} disabled={!!p?.closed && !on} style={p?.closed && !on ? { opacity: 0.75 } : undefined} onClick={() => !on && onPick(ch.value)}>
+              <b>{ch.label}</b>
+              {ch.hint && <span>{ch.hint}</span>}
+              {tag && <small className="option-price">{tag}</small>}
+            </button>
+          );
+        })}
+      </div>
+      {note && (
+        <p className="small" role={note.warn ? 'alert' : undefined} style={{ margin: 0, color: note.warn ? '#ff9a9d' : 'var(--gold)', fontWeight: 700 }}>
+          {note.text}
+        </p>
+      )}
+    </div>
   );
 }
 

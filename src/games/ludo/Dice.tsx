@@ -30,9 +30,14 @@ interface Props {
   rolling: boolean;
   onRoll: () => void;
   label?: string;
+  /** two dice: what a screen reader calls this die, why it can't be used, whether it's the one picked, and the tap that picks it */
+  name?: string;
+  note?: string;
+  on?: boolean;
+  onTap?: () => void;
 }
 
-export function Dice({ value, rollSeq, skin, live, rolling, onRoll, label }: Props) {
+export function Dice({ value, rollSeq, skin, live, rolling, onRoll, label, name, note, on, onTap }: Props) {
   const cube = useRef<HTMLSpanElement>(null);
   const shown = value ?? 1;
   const seen = useRef(rollSeq);
@@ -66,9 +71,11 @@ export function Dice({ value, rollSeq, skin, live, rolling, onRoll, label }: Pro
     <button
       type="button"
       className={cx('lu-dice', `skin-${skin}`, live && 'live', value === null && 'idle')}
-      aria-label={live ? 'Roll the dice' : value ? `Dice shows ${value}` : 'Dice'}
-      disabled={!live}
-      onClick={onRoll}
+      aria-label={live ? 'Roll the dice' : (name ?? (value ? `Dice shows ${value}` : 'Dice'))}
+      aria-pressed={!live && onTap ? on === true : undefined}
+      title={live ? undefined : note}
+      disabled={!live && !onTap}
+      onClick={live || !onTap ? onRoll : onTap}
     >
       <span className="lu-dice-hop">
         <span ref={cube} className="lu-cube" style={{ transform: pose(shown) }}>

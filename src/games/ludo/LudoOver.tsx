@@ -7,6 +7,7 @@ import { confetti, reducedMotion } from '../../lib/motion';
 import { LUDO_COLOR_HEX, type LudoColor, type LudoView, type RoomView } from '../../types';
 import { Pawn } from './Gotis';
 import { MEDALS } from '../../lib/common';
+import { DICE_UI } from '../../fun/diceText';
 
 interface Props {
   view: RoomView;
@@ -45,6 +46,11 @@ export function LudoOver({ view, lv, styleOf, onNext }: Props) {
     <Backdrop center onClose={onNext} panel="lu-over">
       <div ref={box} className="lu-over-box">
         <h2 className="lu-over-title">{view.stopped ? 'Game stopped' : view.winnerIds.includes(view.meId) ? '🏆 You won!' : `🏆 ${name(view.winnerIds[0] ?? '')} won!`}</h2>
+        {lv.two && (
+          <p className="muted small lu-over-two">
+            <span aria-hidden>🎲🎲</span> <span>{DICE_UI.rulesTitle}</span>
+          </p>
+        )}
         <ol className="lu-podium">
           {order.map((s, i) => {
             const p = who(s.playerId);

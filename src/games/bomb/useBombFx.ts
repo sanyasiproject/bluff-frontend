@@ -1,6 +1,7 @@
-// Bomb Pass moments from view changes: the fuse ticks, the toss arc, BOOM (shake, blast, soot, heart pop) and the wrong-answer shake
+// Bomb Pass moments from view changes: the fuse ticks, the toss arc, BOOM (shake, blast, soot, heart pop), a paid heart coming back and the wrong-answer shake
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { reducedMotion } from '../../lib/motion';
+import { useTimeouts } from '../../lib/useTimeouts';
 import type { BombView } from '../../types';
 import { bombSfx, TICK_MS } from './sounds';
 
@@ -8,16 +9,20 @@ export interface BombFx {
   shake: boolean;
   blast: { at: number; id: string } | null;
   soot: string | null;
+  /** just paid to come back: their heart grows and the seat glows */
+  back: string | null;
   /** the holder is shaking after a wrong answer */
   wrong: boolean;
 }
 
 /** spot: a seat's bomb point in % of the arena */
-export function useBombFx(bv: BombView, meId: string, arena: RefObject<HTMLDivElement | null>, bomb: RefObject<HTMLDivElement | null>, spot: (id: string) => [number, number], onBoom: (id: string, out: boolean) => void): BombFx {
+export function useBombFx(bv: BombView, meId: string, arena: RefObject<HTMLDivElement | null>, bomb: RefObject<HTMLDivElement | null>, spot: (id: string) => [number, number], onBoom: (id: string, out: boolean) => void, onBack: (id: string) => void): BombFx {
   const [shake, setShake] = useState(false);
   const [blast, setBlast] = useState<BombFx['blast']>(null);
   const [soot, setSoot] = useState<string | null>(null);
+  const [back, setBack] = useState<string | null>(null);
   const [wrong, setWrong] = useState(false);
+  const tm = useTimeouts();
   const live = bv.phase === 'play' && !!bv.holder;
 
   // the fuse ticks, faster with heat
@@ -64,10 +69,28 @@ export function useBombFx(bv: BombView, meId: string, arena: RefObject<HTMLDivEl
     setBlast({ at: b.at, id: b.playerId });
     setSoot(b.playerId);
     navigator.vibrate?.([220, 80, 220]);
-    onBoom(b.playerId, b.out);
+    // a view missed in between: they may be back already
+    onBoom(b.playerId, b.out && !bv.hearts[b.playerId]);
     const ts = [window.setTimeout(() => setShake(false), 650), window.setTimeout(() => setBlast(null), 1300), window.setTimeout(() => setSoot(null), 3200)];
     return () => ts.forEach((t) => window.clearTimeout(t));
   }, [bv.lastBoom?.at]);
+
+  // back with one heart: a seat that had none in this same game has one again; what's left of its BOOM goes
+  const prev = useRef(bv);
+  useEffect(() => {
+    const was = prev.current;
+    prev.current = bv;
+    if (was.startsAt !== bv.startsAt) return;
+    const id = Object.keys(bv.hearts).find((x) => was.hearts[x] === 0 && bv.hearts[x] > 0);
+    if (!id) return;
+    setBlast(null);
+    setSoot(null);
+    setBack(id);
+    bombSfx.back();
+    if (id === meId) navigator.vibrate?.([40, 40, 80]);
+    onBack(id);
+    tm.later(() => setBack(null), 1800);
+  }, [bv]);
 
   // a wrong answer: the server holds a shake until shakeUntil
   useEffect(() => {
@@ -82,5 +105,5 @@ export function useBombFx(bv: BombView, meId: string, arena: RefObject<HTMLDivEl
     return () => window.clearTimeout(t);
   }, [bv.shakeUntil]);
 
-  return { shake, blast, soot, wrong };
+  return { shake, blast, soot, back, wrong };
 }

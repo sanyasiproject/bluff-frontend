@@ -1,4 +1,7 @@
 // Darts rules in short lines, for the lobby's Help, the Rules page and the rules sheet (darts a turn from the lobby option)
+import { OFFER_UI } from '../../fun/offerText';
+import { useExtraCost } from '../../fun/prices';
+import { useOfflinePlay } from '../../offline/context';
 import { gameOpt, type GameConfig } from '../../types';
 
 /** "One dart a turn." / "2 darts a turn." / the host's choice when the room isn't known */
@@ -21,11 +24,14 @@ export function dartsRuleLines(config?: GameConfig): string[] {
 }
 
 export function DartsRules({ config }: { config?: GameConfig }) {
+  const price = useExtraCost('rethrow').price;
+  const offline = useOfflinePlay() !== null;
   return (
     <ul>
       {dartsRuleLines(config).map((l) => (
         <li key={l}>{l}</li>
       ))}
+      {price > 0 && !offline && <li>{`${OFFER_UI.rules.rethrow}.`}</li>}
     </ul>
   );
 }

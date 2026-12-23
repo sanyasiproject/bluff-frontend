@@ -1,7 +1,8 @@
 import { VoteRemoveButton } from './RoomVote';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { feeGuests, shortPlayers, startCost } from '../coins/prices';
+import { feeGuests, feeParts, shortPlayers, startCost } from '../coins/prices';
 import { COIN_UI } from '../coins/text';
+import { partsText } from '../fun/diceText';
 import { api, errorText } from '../lib/api';
 import { useBack } from '../lib/back';
 import { cx } from '../lib/cards';
@@ -238,8 +239,9 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   const settings = useSettings();
   const fee = view.fee ?? 0;
   const cost = startCost(view);
-  // a guest has no coins to pay it with, unless an admin lets guests play free
-  const feeLogin = fee > 0 && !settings?.coins?.guestsFree;
+  const parts = feeParts(view, settings);
+  // a guest has no coins to pay it with, unless an admin lets guests play free (never two dice)
+  const feeLogin = fee > 0 && (!settings?.coins?.guestsFree || !!parts);
   const bots = view.players.filter((p) => p.bot);
   // a rated Bluff table (Crazy 7 keeps the setting but ignores it); older servers don't have it
   const rankedKnown = typeof view.config.ranked === 'boolean';
@@ -488,6 +490,8 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
       <button className={cx('btn primary grow shine ready-go', showNudge && 'nudge-glow')} onClick={() => void actions.setReady(true)}>
         <span>👍 I'm ready</span>
         <small>{fee > 0 && seated.registered ? COIN_UI.whenStarts(cost) : feeLogin ? COIN_UI.guest : 'Host starts when all are ready'}</small>
+        {/* what the price is made of, when a paid choice is in it */}
+        {parts && <small>{partsText(parts)}</small>}
       </button>
     )
   ) : (

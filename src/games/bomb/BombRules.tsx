@@ -1,4 +1,6 @@
 // Bomb Pass rules in short lines, for the lobby's Help, the Rules page and the rules sheet
+import { OFFER_UI } from '../../fun/offerText';
+import { useExtraCost } from '../../fun/prices';
 import { gameOpt, type GameConfig } from '../../types';
 
 export function bombRuleLines(config?: GameConfig): string[] {
@@ -15,11 +17,13 @@ export function bombRuleLines(config?: GameConfig): string[] {
 }
 
 export function BombRules({ config }: { config?: GameConfig }) {
+  const price = useExtraCost('comeback').price;
   return (
     <ul>
       {bombRuleLines(config).map((l) => (
         <li key={l}>{l}</li>
       ))}
+      {price > 0 && <li>{`${OFFER_UI.rules.comeback}.`}</li>}
     </ul>
   );
 }

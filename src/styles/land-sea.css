@@ -205,6 +205,8 @@
 }
 
 .sb-btn, .sb-power {
+  /* its own words never wrap, only the hint beside it */
+  flex: none;
   height: 34px;
   padding: 0 14px;
   border: 0;
@@ -227,6 +229,18 @@
 .sb-power.on { background: linear-gradient(180deg, #ffd54a, #ff9100); color: #3b1f00; }
 .sb-power:disabled { opacity: 0.55; }
 .sb-power-hint { color: #ffe082; font-size: 11px; font-weight: 700; max-width: 220px; line-height: 1.15; }
+
+/* the paid radar beside the powers; away while a power is aimed (its hint is there) */
+.sb-offer.away { display: none; }
+.sb-below.selling { width: max-content; }
+.sb-offer .fun-pay { flex-wrap: nowrap; min-height: 40px; padding: 2px 6px 2px 12px; font-size: 13px; white-space: nowrap; }
+.sb-offer .fun-pay.cant small { flex: none; font-size: 11px; }
+
+/* narrow phones: the bar on top already says whose sea it is */
+@media (max-width: 740px) {
+  .sb-below.selling .sb-whose,
+  .sb-below:has(.sb-power-hint) .sb-whose { display: none; }
+}
 
 /* mini seas on the seat cards */
 .sb-mini {

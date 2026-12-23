@@ -1,6 +1,7 @@
 // Host: ⭐ save the lobby's settings as a named preset and pick one later (on the account when logged in, else on this phone)
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { freeOpts } from '../coins/prices';
 import { api, errorText } from '../lib/api';
 import { gameInfo, PRESET_NAME_MAX, PRESETS_PER_GAME, seatLimitOf, seatRulesOf, type GameConfig, type PresetsResponse, type RoomPreset, type RoomView } from '../types';
 import type { Auth } from '../useAuth';
@@ -59,7 +60,9 @@ function usePresets(auth: Auth, game: GameConfig['game']) {
       setError(`Up to ${PRESETS_PER_GAME} presets per game: delete one first`);
       return false;
     }
-    const preset: RoomPreset = { id: same?.id ?? `local-${Date.now().toString(36)}`, name, game, config, bots, updatedAt: new Date().toISOString() };
+    // without choices that cost coins, as the server keeps them (Ludo's two dice)
+    const kept = config.opts ? { ...config, opts: freeOpts(game ?? 'bluff', config.opts) } : config;
+    const preset: RoomPreset = { id: same?.id ?? `local-${Date.now().toString(36)}`, name, game, config: kept, bots, updatedAt: new Date().toISOString() };
     const next = [...all.filter((p) => p.id !== preset.id), preset];
     localSave(next);
     setList(next.filter((p) => p.game === game));

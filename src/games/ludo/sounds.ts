@@ -23,12 +23,13 @@ function knock(c: AudioContext, at: number, gain: number, freq: number) {
 }
 
 export const ludoSfx = {
-  /** dice rattling, then landing */
-  roll() {
+  /** dice rattling, then landing (two dice: one after the other) */
+  roll(two = false) {
     const c = audio();
     if (!c) return;
     for (let i = 0; i < 7; i++) knock(c, i * 0.075 + Math.random() * 0.02, 0.5 - i * 0.04, 900 + Math.random() * 900);
     knock(c, 0.62, 0.7, 700);
+    if (two) knock(c, 0.71, 0.55, 620);
   },
   /** a six: a bright little lift */
   six() {

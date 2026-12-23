@@ -1,4 +1,4 @@
-// Dev only (?ludoPreview=1, =auto, =kill, =over): the Ludo table on a fake room with a tiny local rule engine, no server
+// Dev only (?ludoPreview=1, =auto, =kill, =over; &two=1 or &two=35 for two dice): the Ludo table on a fake room with a tiny local rule engine, no server
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ludoIsSafe,
@@ -57,6 +57,18 @@ function movableOf(seat: LudoSeat, dice: number): number[] {
   return seat.tokens.flatMap((p, t) => ((p < 0 && dice === 6) || (p >= 0 && p + dice <= LUDO_HOME) ? [t] : []));
 }
 
+/** the view with two dice (undefined: one die, so untouched) */
+function withTwo(s: LudoView, dice: [number, number] | null | undefined, used: [boolean, boolean] = [false, false]): LudoView {
+  if (dice === undefined) return s;
+  const seat = s.seats.find((x) => x.playerId === s.turnId)!;
+  const of = (d: 0 | 1) => (dice && !used[d] && s.sixes < 3 ? movableOf(seat, dice[d]) : []);
+  const movable: [number[], number[]] = [of(0), of(1)];
+  return { ...s, dice: dice?.[0] ?? null, rolled: !!dice, rollSeq: Math.max(s.rollSeq, dice ? 1 : 0), movable: [...new Set(movable.flat())], two: { dice, used, movable } };
+}
+
+/** two dice: this roll is over; the same player's numbers stay up, a new player starts with none */
+const passTwo = (s: LudoView, go: Partial<LudoView>): LudoView => ({ ...s, ...go, two: { dice: go.turnId === s.turnId ? s.two!.dice : null, used: [false, false], movable: [[], []] } });
+
 export function LudoPreview() {
   const mode = new URLSearchParams(location.search).get('ludoPreview') ?? '1';
   const kill = mode === 'kill';
@@ -67,8 +79,14 @@ export function LudoPreview() {
   const q = new URLSearchParams(location.search);
   const rot = align ? Number(q.get('me') ?? 0) % 4 : 0;
   const ALIGN = { a: ALIGN_A, b: ALIGN_B, c: ALIGN_C }[q.get('set') ?? 'a'] ?? ALIGN_A;
+  // &two=1: two dice; &two=35 (any two numbers): my first roll is there already; &used=0|1 with it: that die has moved
+  const twoAt = q.get('two');
+  const preTwo = twoAt && /^[1-6]{2}$/.test(twoAt) ? ([Number(twoAt[0]), Number(twoAt[1])] as [number, number]) : null;
+  const usedAt = q.get('used');
+  /** two dice: this roll earned one more */
+  const again = useRef(!!preTwo && preTwo[0] === preTwo[1]);
   const preDice = align ? Number(q.get('dice') ?? 0) : 0;
-  const [lv, setLv] = useState<LudoView>(() => ({
+  const [lv, setLv] = useState<LudoView>(() => withTwo({
     mode: 'master',
     seats: COLORS.map((_, i) => ({ playerId: IDS[i], color: COLORS[(i + rot) % 4], tokens: align ? [...ALIGN[i]] : kill && i === 3 ? [-1, 15, 22, -1] : [...START[i]], kills: i === 1 ? 2 : 0, home: 0, place: over ? [2, 1, 3, 4][i] : null, score: 0, unlocked: i !== 0 })),
     turnId: 'me',
@@ -82,12 +100,20 @@ export function LudoPreview() {
     endsAt: null,
     teams: null,
     kills: over ? [{ by: 'b1', victim: 'me', at: 1 }, { by: 'b1', victim: 'b3', at: 2 }, { by: 'me', victim: 'b2', at: 3 }] : [],
-  }));
+  }, twoAt ? preTwo : undefined, [usedAt === '0', usedAt === '1']));
   const ref = useRef(lv);
   ref.current = lv;
 
   const roll = (forced?: number) => {
     const s = ref.current;
+    if (s.two) {
+      const d = () => 1 + Math.floor(Math.random() * 6);
+      const dice: [number, number] = [forced ?? d(), d()];
+      const double = dice[0] === dice[1];
+      again.current = double && s.sixes < 2;
+      setLv(withTwo({ ...s, rollSeq: s.rollSeq + 1, rolled: true, sixes: double ? s.sixes + 1 : 0 }, dice));
+      return;
+    }
     const dice = forced ?? 1 + Math.floor(Math.random() * 6);
     const seat = s.seats.find((x) => x.playerId === s.turnId)!;
     setLv({ ...s, dice, rollSeq: s.rollSeq + 1, rolled: true, movable: movableOf(seat, dice), sixes: dice === 6 ? s.sixes + 1 : 0 });
@@ -96,8 +122,11 @@ export function LudoPreview() {
     const i = IDS.indexOf(s.turnId!);
     return { turnId: bonus ? s.turnId : IDS[(i + 1) % 4], rolled: false, movable: [], sixes: bonus ? s.sixes : 0 };
   };
-  const move = (token: number) => {
-    const s = ref.current;
+  const move = (token: number, die?: 0 | 1) => {
+    // two dice: the numbers go in one by one, as the server does
+    const two = ref.current.two;
+    if (two && (die === undefined || !two.movable[die].includes(token))) return;
+    const s = two && die !== undefined ? { ...ref.current, dice: two.dice![die] } : ref.current;
     const seat = s.seats.find((x) => x.playerId === s.turnId)!;
     const from = seat.tokens[token];
     const to = from < 0 ? 0 : from + s.dice!;
@@ -119,6 +148,15 @@ export function LudoPreview() {
     const killed = seats.map((o) => (o.playerId === seat.playerId ? { ...o, kills: o.kills + captured.length, unlocked: o.unlocked || captured.length > 0 } : o));
     const last: LudoLastMove = { seq: (s.last?.seq ?? 0) + 1, playerId: seat.playerId, color: seat.color, token, from, to, roll: s.dice!, captured, home: to === LUDO_HOME, bonus };
     const kills = [...s.kills, ...captured.map((c) => ({ by: seat.playerId, victim: c.playerId, at: Date.now() }))];
+    if (two && die !== undefined) {
+      if (captured.length > 0 || to === LUDO_HOME) again.current = true;
+      const used: [boolean, boolean] = [two.used[0] || die === 0, two.used[1] || die === 1];
+      const after = withTwo({ ...s, seats: killed, last: { ...last, bonus: captured.length > 0 || to === LUDO_HOME }, kills }, two.dice, used);
+      const v = used[0] && used[1] ? passTwo(after, next(after, again.current)) : after;
+      ref.current = v;
+      setLv(v);
+      return;
+    }
     setLv({ ...s, seats: killed, last, kills, ...next(s, bonus) });
   };
 
@@ -129,7 +167,16 @@ export function LudoPreview() {
     const botTurn = s.turnId !== 'me' || auto;
     let t = 0;
     if (!s.rolled && botTurn) t = window.setTimeout(() => roll(kill && s.rollSeq === 0 ? 4 : undefined), 1100);
-    else if (s.rolled && s.movable.length === 0) t = window.setTimeout(() => setLv({ ...ref.current, ...next(ref.current, false) }), 1000);
+    else if (s.two && s.rolled) {
+      const two = s.two;
+      const seat = s.seats.find((x) => x.playerId === s.turnId)!;
+      const all = ([0, 1] as const).flatMap((d) => two.movable[d].map((tk) => ({ d, tk, key: `${two.dice![d]}:${seat.tokens[tk]}` })));
+      if (all.length === 0) t = window.setTimeout(() => setLv(passTwo(ref.current, next(ref.current, again.current))), 900);
+      else if (botTurn || new Set(all.map((m) => m.key)).size === 1) {
+        const m = all[Math.floor(Math.random() * all.length)];
+        t = window.setTimeout(() => move(m.tk, m.d), 700);
+      }
+    } else if (s.rolled && s.movable.length === 0) t = window.setTimeout(() => setLv({ ...ref.current, ...next(ref.current, false) }), 1000);
     else if (s.rolled && (s.movable.length === 1 || botTurn)) {
       const seat = s.seats.find((x) => x.playerId === s.turnId)!;
       const kill = s.movable.find((tk) => {
@@ -146,7 +193,7 @@ export function LudoPreview() {
     () =>
       ({
         code: 'LUDO', meId: 'me', hostId: 'me', phase: over ? 'over' : 'playing',
-        config: { game: 'ludo', opts: { mode: 'master' }, stake: 0, teams: false, voice: false, turnTimer: false, ranked: false } as unknown as GameConfig,
+        config: { game: 'ludo', opts: { mode: 'master', twoDice: !!twoAt }, stake: 0, teams: false, voice: false, turnTimer: false, ranked: false } as unknown as GameConfig,
         players: IDS.map((_, i) => ({ ...player(i), place: over ? [2, 1, 3, 4][i] : null })), watchers: [], turnId: lv.turnId, turnMsLeft: null,
         winnerIds: over ? ['b1'] : [], loserIds: over ? ['me', 'b2', 'b3'] : [], leftPlayers: [], watchRequests: [], swapAsks: [], teams: null, slots: null,
         awards: [], coinResults: null, stopped: false, secrets: [], secret: null, plugged: { kind: 'ludo', ludo: lv },
@@ -160,7 +207,7 @@ export function LudoPreview() {
           if (key === 'gameMove')
             return async (m: PluggedMove) => {
               if (m.move.type === 'roll') window.setTimeout(() => roll(), 350);
-              else if (m.kind === 'ludo' && m.move.type === 'move') move(m.move.token);
+              else if (m.kind === 'ludo' && m.move.type === 'move') move(m.move.token, m.move.die);
               return true;
             };
           if (key === 'toast') return (text: string) => console.info('toast', text);

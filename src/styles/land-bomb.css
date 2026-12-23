@@ -186,6 +186,44 @@
   100% { transform: scale(1.3); opacity: 0; }
 }
 
+/* back with a paid heart: the seat glows, a big heart lands on it and the small one grows */
+.bp-spot.back .pr-seat {
+  animation: bp-back-seat 1.6s ease-out;
+}
+
+@keyframes bp-back-seat {
+  0% { box-shadow: 0 0 0 4px #ff5c7a, 0 0 44px 14px rgba(255, 92, 122, 0.9); transform: scale(1.1); }
+  35% { transform: scale(1); }
+}
+
+.bp-back {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 6;
+  font-size: clamp(44px, 16dvh, 84px);
+  line-height: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  animation: bp-back 1.3s ease-in-out forwards;
+}
+
+@keyframes bp-back {
+  0% { transform: translateY(-70px) scale(0.3); opacity: 0; }
+  30% { transform: translateY(-34px) scale(1.25); opacity: 1; }
+  45% { transform: translateY(-34px) scale(1); }
+  60% { transform: translateY(-34px) scale(1.2); opacity: 1; }
+  100% { transform: scale(0.25); opacity: 0; }
+}
+
+.bp-hearts i.grow {
+  animation: bp-grow 0.5s cubic-bezier(0.2, 1.8, 0.4, 1) 1s backwards;
+}
+
+@keyframes bp-grow {
+  from { transform: scale(0); }
+}
+
 /* the bomb by its holder */
 .bp-bomb-at {
   position: absolute;
@@ -444,5 +482,22 @@
   .bp-count,
   .bp-bomb.shaking .bp-bomb-svg {
     animation: none;
+  }
+}
+
+/* the seconds someone still has to come back */
+.bp-wait .bp-asked {
+  font-size: clamp(20px, 7dvh, 32px);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-spot.back .pr-seat,
+  .bp-hearts i.grow {
+    animation: none;
+  }
+
+  .bp-back {
+    display: none;
   }
 }

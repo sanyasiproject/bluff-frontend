@@ -36,6 +36,11 @@ export const bombSfx = {
     const c = audio();
     if (c) tone(c, 700, 0.35, 0.3, 'triangle', 0.07, 260);
   },
+  /** a paid heart: back in the game */
+  back() {
+    const c = audio();
+    if (c) [440, 587, 880].forEach((f, i) => tone(c, f, i * 0.1, i === 2 ? 0.4 : 0.14, 'triangle', 0.09));
+  },
   win() {
     const c = audio();
     if (c) [523, 659, 784, 1047].forEach((f, i) => tone(c, f, i * 0.09, i === 3 ? 0.5 : 0.12, 'triangle', 0.08));

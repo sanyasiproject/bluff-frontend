@@ -13,7 +13,8 @@ import { gameLookOf } from '../../lib/gameLooks';
 import { confetti, confettiAt } from '../../lib/motion';
 import { sfx } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
-import { DARTS_PER_TURN, type DartsView } from '../../types';
+import { ExtraOffer } from '../../fun/ExtraOffer';
+import { DARTS_PER_TURN, EXTRA_NOTES, type DartsView } from '../../types';
 import { BullOffMarks, BullOffPanel, closestOf, distText, useBullOff } from './BullOff';
 import type { TableProps } from '../registry';
 import { useOverReady, useSeatOrder, usePartyBase } from '../turnkit/base';
@@ -147,6 +148,17 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [last?.seq]);
 
+  // a paid dart again: the same turn has one dart less (and no last one); its shout goes and a banner says who throws again
+  const was = useRef(dv);
+  useEffect(() => {
+    const v = was.current;
+    was.current = dv;
+    if (!dv.turnId || dv.last || dv.turnId !== v.turnId || dv.round !== v.round || dv.turnStart !== v.turnStart || dv.thrown.length !== v.thrown.length - 1) return;
+    setPop(null);
+    setThud(null);
+    show({ text: 'Throw again!', sub: EXTRA_NOTES.rethrow(people.find((q) => q.id === dv.turnId)?.name ?? 'Someone'), tone: 'info' }, 0, 1700);
+  }, [dv]);
+
   // my turn starts: a chime
   useEffect(() => {
     if (myTurn && !turnOver) sfx.turn();
@@ -257,7 +269,7 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
             )}
           </AimBoard>
           {bo && playing && <BullOffPanel bo={bo} turnId={dv.turnId} name={name} colorOf={colorOf} />}
-          {bust && stamp > 0 && (
+          {bust && stamp > 0 && stamp === last?.seq && (
             <span key={`st${stamp}`} className="da-stamp" aria-hidden>
               BUST
             </span>
@@ -280,25 +292,29 @@ function DartsTableInner({ view, actions, bubbles, auth, notes = [], dv }: Table
             id,
             corner: cornerOf(id),
             node: (
-              <RailSeat
-                player={p}
-                goneName={people.find((x) => x.id === id)?.name}
-                color={colorOf(id)}
-                turn={playing && id === dv.turnId}
-                mine={id === view.meId}
-                bubble={bubbleOf(id)}
-                turnEndsAt={turnEndsAt}
-                turnSec={view.config.turnSec}
-                onTap={p && p.id !== view.meId ? () => base.setTarget(p.id) : undefined}
-                skin="da-slate"
-                big={place ? `🏁 ${placeWord(place)}` : dv.left[id]}
-                bigKey={place ? `p${place}` : dv.left[id]}
-                label={place ? 'checked out' : atZero ? 'hit zero' : 'left'}
-                turnText={bo ? 'Bull-off' : 'Throwing'}
-                chip
-              >
-                {slate(id)}
-              </RailSeat>
+              <>
+                <RailSeat
+                  player={p}
+                  goneName={people.find((x) => x.id === id)?.name}
+                  color={colorOf(id)}
+                  turn={playing && id === dv.turnId}
+                  mine={id === view.meId}
+                  bubble={bubbleOf(id)}
+                  turnEndsAt={turnEndsAt}
+                  turnSec={view.config.turnSec}
+                  onTap={p && p.id !== view.meId ? () => base.setTarget(p.id) : undefined}
+                  skin="da-slate"
+                  big={place ? `🏁 ${placeWord(place)}` : dv.left[id]}
+                  bigKey={place ? `p${place}` : dv.left[id]}
+                  label={place ? 'checked out' : atZero ? 'hit zero' : 'left'}
+                  turnText={bo ? 'Bull-off' : 'Throwing'}
+                  chip
+                >
+                  {slate(id)}
+                </RailSeat>
+                {/* my last dart once more, under my darts */}
+                {id === view.meId && <ExtraOffer className="da-offer" />}
+              </>
             ),
           };
         })}

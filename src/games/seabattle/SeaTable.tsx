@@ -11,6 +11,7 @@ import { gameLookOf } from '../../lib/gameLooks';
 import { sfx } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
 import { useNow } from '../../lib/useNow';
+import { ExtraOffer } from '../../fun/ExtraOffer';
 import { seaRandomFleet, SEA_COLS, type SeaMoveInput, type SeaShip, type SeaView } from '../../types';
 import type { TableProps } from '../registry';
 import { useSeatOrder, usePartyBase } from '../turnkit/base';
@@ -141,7 +142,7 @@ function SeaInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps &
           />
         )}
       </div>
-      <div className="sb-below">
+      <div className={cx('sb-below', view.extra && aim.mode === 'fire' && 'selling')}>
         {placing && me ? (
           <>
             <button className="sb-btn" disabled={!!bv.ready[meId]} onClick={() => placeShips(seaRandomFleet())}>🔀 Shuffle</button>
@@ -155,6 +156,8 @@ function SeaInner({ view, actions, bubbles, auth, notes = [], bv }: TableProps &
               {hoverCell && myTurn ? ` · ${hoverCell}` : ''}
             </span>
             {me && bv.powers && <PowerBar held={bv.held[meId] ?? []} aim={aim} live={myTurn && !busy} />}
+            {/* away while a power is aimed: its hint needs the room */}
+            {me && <ExtraOffer className={cx('sb-offer', aim.mode !== 'fire' && 'away')} />}
           </>
         )}
       </div>

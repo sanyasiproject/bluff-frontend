@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AdminCoinPrices } from '../coins/AdminCoinPrices';
 import { ADMIN_COINS, coinsReady } from '../coins/adminPrices';
+import { freeChoices } from '../fun/prices';
 import { api, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
 import { timeAgo } from '../lib/dates';
@@ -23,10 +24,12 @@ const short = (line: string) => (line.length > 90 ? `${line.slice(0, 88)}…` : 
 function DefaultsEditor({ kind, value, onChange }: { kind: GameKind; value: GameConfig['opts']; onChange: (v: GameConfig['opts']) => void }) {
   const info = gameInfo(kind);
   const opts = value ?? {};
-  if (info.options.length === 0) return <p className="muted small ao-pad">This game has no options.</p>;
+  // nobody pays for a choice the admin made: paid ones aren't defaults
+  const options = info.options.filter((o) => freeChoices(o).length > 1);
+  if (options.length === 0) return <p className="muted small ao-pad">This game has no options.</p>;
   return (
     <div className="ao-defaults">
-      {info.options.map((o) => {
+      {options.map((o) => {
         const set = Object.prototype.hasOwnProperty.call(opts, o.id);
         const v = gameOpt<Val>({ game: kind, opts }, o.id);
         return (
@@ -46,7 +49,7 @@ function DefaultsEditor({ kind, value, onChange }: { kind: GameKind; value: Game
               >
                 Catalog
               </button>
-              <Choice<Val | null> value={set ? v : null} options={o.choices.map((ch): [Val, string] => [ch.value, ch.label])} onPick={(nv) => nv !== null && onChange({ ...opts, [o.id]: nv })} />
+              <Choice<Val | null> value={set ? v : null} options={freeChoices(o).map((ch): [Val, string] => [ch.value, ch.label])} onPick={(nv) => nv !== null && onChange({ ...opts, [o.id]: nv })} />
             </div>
           </div>
         );

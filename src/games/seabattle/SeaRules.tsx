@@ -1,4 +1,6 @@
 // Sea Battle rules in short lines, for the lobby's Help, the Rules page and the rules sheet
+import { OFFER_UI } from '../../fun/offerText';
+import { useExtraCost } from '../../fun/prices';
 import { gameOpt, type GameConfig } from '../../types';
 
 export function seaRuleLines(config?: GameConfig): string[] {
@@ -18,11 +20,13 @@ export function seaRuleLines(config?: GameConfig): string[] {
 }
 
 export function SeaRules({ config }: { config?: GameConfig }) {
+  const price = useExtraCost('radar').price;
   return (
     <ul>
       {seaRuleLines(config).map((l) => (
         <li key={l}>{l}</li>
       ))}
+      {price > 0 && !(config && gameOpt<string>(config, 'powers') === 'off') && <li>{`${OFFER_UI.rules.radar}.`}</li>}
     </ul>
   );
 }

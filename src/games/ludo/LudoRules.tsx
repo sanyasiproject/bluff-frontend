@@ -1,4 +1,6 @@
 // Ludo's rules in short lines, for the lobby's Help, the Rules page and the lesson
+import { DICE_UI } from '../../fun/diceText';
+import { useExtraCost } from '../../fun/prices';
 import { gameOpt, LUDO_POINTS, LUDO_QUICK_HOME, type GameConfig, type LudoMode } from '../../types';
 
 export function ludoRuleLines(config?: GameConfig): string[] {
@@ -7,7 +9,8 @@ export function ludoRuleLines(config?: GameConfig): string[] {
     'Roll the dice on your turn and move one goti that many squares round the board, then up your own coloured lane to home in the middle.',
     'A 6 brings a goti out of its base onto your start square.',
     'Land on someone else\'s goti and it goes back to their base. Stars and the coloured start squares are safe: nobody can be knocked off there.',
-    'A 6, a kill or a goti reaching home gives you another roll. Three 6s in a row: your turn is lost.',
+    // with two dice their own part says it (a 6 alone gives no extra roll there)
+    ...(config && gameOpt<boolean>(config, 'twoDice') ? [] : ['A 6, a kill or a goti reaching home gives you another roll. Three 6s in a row: your turn is lost.']),
     'You need the exact number to reach home. No move possible? Your turn passes; with only one move, it is made for you.',
   ];
   if (!mode || mode === 'classic') lines.push('Classic: get all 4 gotis home. The game goes on until one player is left for the places.');
@@ -27,11 +30,25 @@ export function ludoRuleLines(config?: GameConfig): string[] {
 }
 
 export function LudoRules({ config }: { config?: GameConfig }) {
+  const onSale = useExtraCost('twoDice').price > 0;
+  const two = config ? gameOpt<boolean>(config, 'twoDice') : onSale;
   return (
-    <ul>
-      {ludoRuleLines(config).map((l) => (
-        <li key={l}>{l}</li>
-      ))}
-    </ul>
+    <>
+      <ul>
+        {ludoRuleLines(config).map((l) => (
+          <li key={l}>{l}</li>
+        ))}
+      </ul>
+      {two && (
+        <>
+          <p className="label">{DICE_UI.rulesTitle}</p>
+          <ul>
+            {DICE_UI.rules.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </>
   );
 }
