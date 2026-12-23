@@ -1,4 +1,4 @@
-// Dev only (?ogCard=<kind>|default|cup|cup-<coins>): the 1200×630 chat preview picture for invites; tools/og-images.mjs saves each as public/og/<name>.jpg
+// Dev only (?ogCard=<kind>|default|cup|cup-<coins>|cup-entry|cup-entry-<coins>): the 1200×630 chat preview picture for invites; tools/og-images.mjs saves each as public/og/<name>.jpg
 import '../styles/night.css';
 import { OgCup } from '../cups/OgCup';
 import { GAME_CATALOG } from '../types';
@@ -10,11 +10,11 @@ const ALL = ['ludo', 'bluff', 'crazy7', 'rang', 'snakes', 'rmcs', 'darts', 'dots
 /** kind: from the address on the dev page, given by the picture tool */
 export function OgCard({ kind = new URLSearchParams(location.search).get('ogCard') || 'default' }: { kind?: string }) {
   const info = GAME_CATALOG.find((g) => g.kind === kind);
-  const cup = /^cup(?:-(\d+))?$/.exec(kind);
+  const cup = /^cup(-entry)?(?:-(\d+))?$/.exec(kind);
   if (cup)
     return (
       <div className="nt-night" style={{ position: 'fixed', left: 0, top: 0 }}>
-        <OgCup top={Number(cup[1]) || null} />
+        <OgCup top={cup[1] ? null : Number(cup[2]) || null} entry={cup[1] ? Number(cup[2]) || 0 : null} />
       </div>
     );
   return (

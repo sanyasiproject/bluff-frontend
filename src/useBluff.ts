@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { setMyCoins } from './coins/wallet';
+import { TYPED_MORE_MS } from './lib/common';
 import { inviteCode } from './lib/invite';
 import { pushPileReaction } from './lib/pileReactions';
 import { request, ServerError, setRejoining, socket } from './lib/socket';
@@ -6,6 +8,9 @@ import { speak, speakLine, voiceShiftOf } from './lib/speech';
 import { clearSession, forgetTabSession, loadName, loadSavedSession, loadTabSession, saveName, saveSession, type Session } from './lib/storage';
 import {
   ADMIN_ROOM_TEXT,
+  COIN_TEXT,
+  type CoinsBackEvent,
+  gameInfo,
   KICKED_TEXT,
   type RoomKickedEvent,
   chatSetOf,
@@ -28,13 +33,14 @@ import {
   type PluggedMove,
   type Rank,
   type RangColor,
+  type RoomMessage,
   type Suit,
   type RoomView,
   type SazaBadge,
   type ThrowEvent,
   type ServerRestarting,
 } from './types';
-import { mutedMember } from './lib/mute';
+import { isMuted, mutedMember } from './lib/mute';
 import { personOf, seatOwnerOf } from './lib/seatShare';
 import { resetServerClock, sampleServerTime, sampleView } from './lib/serverClock';
 import { sfx } from './lib/sounds';
@@ -63,12 +69,14 @@ export interface Note {
   loud?: boolean;
 }
 
-/** an emoji, or a quick message, floating up the screen */
+/** an emoji, or a quick or typed message, floating up the screen */
 export interface Reaction {
   key: number;
   emoji: string;
   /** set for a quick message instead of an emoji */
   text?: string;
+  /** a line typed by hand: two lines at most, shown a little longer */
+  typed?: boolean;
   who: string;
   at: number;
 }
@@ -84,11 +92,13 @@ export interface Flyer {
   label?: string;
 }
 
-/** a quick message shown as a speech bubble on the sender's seat during a game */
+/** a quick or typed message shown as a speech bubble on the sender's seat during a game */
 export interface ChatBubble {
   key: number;
   from: string;
   text: string;
+  /** a line typed by hand: two lines at most, shown a little longer */
+  typed?: boolean;
   at: number;
 }
 
@@ -145,8 +155,8 @@ export function useBluff() {
   const pendingRef = useRef<PendingWatch | null>(null);
   /** a reconnect is putting me back in my seat; moves wait until it is done */
   const [rejoining, setRejoiningState] = useState(false);
-  /** the server restarted and my game couldn't be brought back */
-  const [lostGame, setLostGame] = useState(false);
+  /** the server restarted and my game couldn't be brought back; priced: that game cost coins */
+  const [lostGame, setLostGame] = useState<{ priced: boolean } | null>(null);
   const rejoinGen = useRef(0);
   const restartSeen = useRef(false);
   const setPending = (p: PendingWatch | null) => {
@@ -200,7 +210,7 @@ export function useBluff() {
               clearSession();
               viewRef.current = null;
               setView(null);
-              if (hadGame) setLostGame(true);
+              if (hadGame) setLostGame({ priced: !!v?.fee });
               else pushNote('error', err.message);
               return;
             }
@@ -271,6 +281,15 @@ export function useBluff() {
       // tables that speak quick lines (Ludo) have no announcer voice: moves are shown, not read out
       if (n.kind !== 'room' && !speaksQuickChat(viewRef.current?.config.game)) speak(n.text);
     };
+    // one place only: at the table, another player's message is a bubble on their seat; my own, a watcher's and the lobby's float up
+    // shared seats: a partner's bubble goes on the seat they share; my own seat's (my partner's) floats up with their name
+    const showLine = (v: RoomView | null, from: string, who: string, text: string, typed = false) => {
+      const seat = v && v.phase !== 'lobby' ? seatOwnerOf(v, from) : null;
+      const onSeat = !!v && seat !== null && from !== v.meId && seat !== seatOwnerOf(v, v.meId);
+      // a seat shows its newest line only; a typed one counts from a little later, so every table keeps it longer
+      if (onSeat) setBubbles((prev) => [...prev.filter((b) => b.from !== seat).slice(-10), { key: ++noteSeq, from: seat, text, at: Date.now() + (typed ? TYPED_MORE_MS : 0), ...(typed && { typed }) }]);
+      else setReactions((prev) => [...prev.slice(-12), { key: ++noteSeq, emoji: '', text, who, at: Date.now(), ...(typed && { typed }) }]);
+    };
     // chat is shown; at tables that speak quick lines (Ludo) a quick line is also said aloud, typed lines never are
     const onChat = (c: ChatEvent) => {
       const v = viewRef.current;
@@ -296,12 +315,13 @@ export function useBluff() {
         if (line) speakLine(line, text, voiceShiftOf(c.from));
         else speak(text, false, voiceShiftOf(c.from));
       }
-      // one place only: at the table, another player's message is a bubble on their seat; my own, a watcher's and the lobby's float up
-      // shared seats: a partner's bubble goes on the seat they share; my own seat's (my partner's) floats up with their name
-      const seat = v && v.phase !== 'lobby' ? seatOwnerOf(v, c.from) : null;
-      const onSeat = !!v && seat !== null && c.from !== v.meId && seat !== seatOwnerOf(v, v.meId);
-      if (onSeat) setBubbles((prev) => [...prev.slice(-10), { key: ++noteSeq, from: seat, text, at: Date.now() }]);
-      else setReactions((prev) => [...prev.slice(-12), { key: ++noteSeq, emoji: '', text, who, at: Date.now() }]);
+      showLine(v, c.from, who, text);
+    };
+    // a typed line shows like a quick one (which comes as chat); lines loaded with the list don't come here
+    const onMsg = (m: RoomMessage) => {
+      const v = viewRef.current;
+      if (m.quick || !v || (m.from !== v.meId && isMuted({ id: m.from, username: m.username }))) return;
+      showLine(v, m.from, m.from === v.meId ? 'You' : m.name, m.text, true);
     };
     // at a table a seat partner has no seat of their own: their throws fly from and land on the seat they share
     const atSeat = (id: string) => {
@@ -316,6 +336,8 @@ export function useBluff() {
       setFlyers((prev) => [...prev.slice(-8), { key: ++noteSeq, from: atSeat(g.from), to: atSeat(g.to), emoji: '🪙', count: 5, label: `+🪙 ${g.amount}` }]);
     };
     const onGiftReceived = (g: GiftReceived) => pushNote('info', `🎁 ${g.fromName} sent you 🪙 ${g.amount}`);
+    // I'm not at that table any more, and its price came back
+    const onCoinsBack = (e: CoinsBackEvent) => pushNote('info', COIN_TEXT.yours(gameInfo(e.game).name, e.coins));
     // the server is shutting down for a deploy or restart; it comes back and the rejoin follows
     const onRestarting = (r?: ServerRestarting) => {
       restartSeen.current = true;
@@ -364,9 +386,11 @@ export function useBluff() {
     socket.on('state', onState);
     socket.on('announce', onAnnounce);
     socket.on('chat', onChat);
+    socket.on('room:msg', onMsg);
     socket.on('throw', onThrow);
     socket.on('gift', onGift);
     socket.on('gift:received', onGiftReceived);
+    socket.on('coins:back', onCoinsBack);
     socket.on('session:replaced', onReplaced);
     socket.on('server:restarting', onRestarting);
     socket.on('room:kicked', onKicked);
@@ -382,10 +406,12 @@ export function useBluff() {
       socket.off('state', onState);
       socket.off('announce', onAnnounce);
       socket.off('chat', onChat);
+      socket.off('room:msg', onMsg);
       socket.off('throw', onThrow);
       socket.off('gift', onGift);
       socket.off('room:nudged', onNudged);
       socket.off('gift:received', onGiftReceived);
+      socket.off('coins:back', onCoinsBack);
       socket.off('room:kicked', onKicked);
       socket.off('invite', onInvite);
       socket.off('watch:admitted', onAdmitted);
@@ -424,6 +450,10 @@ export function useBluff() {
         setView(null);
       }
       enter(res, loadName());
+    };
+    // a message that cost coins: the answer carries what I have left
+    const paid = (res: { coins?: number }) => {
+      if (typeof res.coins === 'number') setMyCoins(res.coins);
     };
     return {
       /** game: the game picked on Home (newer servers start the room in it; otherwise it is switched on the first view) */
@@ -561,7 +591,8 @@ export function useBluff() {
       /** host: let watchers chat and talk, or mute them (any time) */
       setWatchTalk: (on: boolean) => run(() => request('room:watchTalk', { on })),
       setConfig: (config: GameConfig) => run(() => request('room:config', config)),
-      start: () => run(() => request('room:start')),
+      /** fee: the game's price on my screen, so one that just went up is never a surprise */
+      start: () => run(() => request('room:start', { fee: viewRef.current?.fee ?? 0 })),
       /** lobby: ready to start, or not yet (the host starts once everyone is ready) */
       setReady: (ready: boolean) => run(() => request('room:ready', { ready })),
       /** host: buzz everyone not ready yet (server allows one every NUDGE_COOLDOWN_MS); errors come back to the Buzz button */
@@ -576,7 +607,7 @@ export function useBluff() {
       /** the get-ready banner was seen or answered */
       clearNudge: () => setNudged(null),
       toLobby: () => run(() => request('room:lobby')),
-      rematch: () => run(() => request('room:rematch')),
+      rematch: () => run(() => request('room:rematch', { fee: viewRef.current?.fee ?? 0 })),
       endGame: () => run(() => request('room:end')),
       /** game over: everything one player put down and still held, for the lie reveal; errors are shown where it was asked */
       playsOf: (playerId: string) => request<PlayerPlays>('room:plays', { playerId }),
@@ -624,11 +655,11 @@ export function useBluff() {
       shufflePairs: () => run(() => request('room:pairs')),
       askSwap: (memberId: string) => run(() => request('room:swap', { memberId })),
       answerSwap: (memberId: string, accept: boolean) => run(() => request('room:swapAnswer', { memberId, accept })),
-      chat: (kind: ChatKind, index: number) => run(() => request('chat:send', { kind, index })),
+      chat: (kind: ChatKind, index: number) => run(async () => paid(await request<{ coins?: number }>('chat:send', { kind, index }))),
       /** an emoji dropped on the last play (hold the pile) */
-      reactOnPile: (index: number) => run(() => request('chat:send', { kind: 'reaction', index, on: 'pile' })),
+      reactOnPile: (index: number) => run(async () => paid(await request<{ coins?: number }>('chat:send', { kind: 'reaction', index, on: 'pile' }))),
       /** throw an emoji at someone in the room; everyone sees it fly */
-      throwAt: (memberId: string, index: number) => run(() => request('chat:throw', { to: memberId, index })),
+      throwAt: (memberId: string, index: number) => run(async () => paid(await request<{ coins?: number }>('chat:throw', { to: memberId, index }))),
       /** a recorded voice note for everyone else in the room; errors come back to the mic button */
       dropFlyer: (key: number) => setFlyers((prev) => prev.filter((f) => f.key !== key)),
       reclaim: () => {
@@ -638,7 +669,7 @@ export function useBluff() {
       },
       toast: (text: string) => pushNote('info', text),
       /** the "game couldn't be recovered" card was closed */
-      clearLostGame: () => setLostGame(false),
+      clearLostGame: () => setLostGame(null),
     };
   }, [run, pushNote]);
 

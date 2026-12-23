@@ -29,12 +29,15 @@ export function ReconnectOverlay({ show, seated }: { show: boolean; seated: bool
   );
 }
 
-export function LostGameCard({ onHome }: { onHome: () => void }) {
+/** priced: that game cost coins, so the card says nothing about coins */
+export function LostGameCard({ priced, onHome }: { priced?: boolean; onHome: () => void }) {
   return (
     <Backdrop center onClose={onHome}>
       <div className="confirm-box">
         <h3>Game couldn't be recovered</h3>
-        <p className="muted">The game server restarted and that game couldn't be recovered. No coins moved.</p>
+        <p className="muted">
+          {priced ? "The game server restarted and that game couldn't be recovered." : "The game server restarted and that game couldn't be recovered. No coins moved."}
+        </p>
         <div className="confirm-actions">
           <button className="btn primary" onClick={onHome}>
             Back to Home

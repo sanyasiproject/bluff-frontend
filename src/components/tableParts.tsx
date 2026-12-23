@@ -1,9 +1,13 @@
 // Table pieces shared by every card table and the lobby / shop (kept out of the Bluff table so it can load lazily)
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useOfflinePlay } from '../offline/context';
+import { talkCost } from '../coins/prices';
+import { COIN_UI } from '../coins/text';
+import { useMyCoins } from '../coins/wallet';
 import { api } from '../lib/api';
 import { cx, placeLabel, rankPlural } from '../lib/cards';
 import { formatCoins } from '../lib/coins';
+import { useSettings } from '../lib/settings';
 import { gameInfo, gameOpt, isPlugged, type FriendsResponse, type PublicPlayer, type RoomView } from '../types';
 import type { Auth } from '../useAuth';
 import type { ChatBubble } from '../useBluff';
@@ -16,6 +20,7 @@ import { Backdrop } from './Overlays';
 import { GiftRow, ThrowRow } from './PlayerActions';
 import { HowToPlay } from './HowToPlay';
 import { SeatRank } from './Ranked';
+import { SeatBubble } from './SeatBubble';
 import { RoomCtx, VoteRemoveButton } from './RoomVote';
 import { watcherMuted } from '../lib/watchTalk';
 import { WatchTalkMenuButton } from './WatchTalk';
@@ -99,11 +104,7 @@ export function Seat({ player, turn, passed, viewing, action, bubble, onClick, l
       </span>
       {action && <span className="seat-action">{action}</span>}
       {tag}
-      {bubble && (
-        <span key={bubble.key} className="seat-bubble" data-no-translate>
-          {bubble.text}
-        </span>
-      )}
+      {bubble && <SeatBubble key={bubble.key} bubble={bubble} />}
     </>
   );
   return onClick ? (
@@ -135,6 +136,8 @@ export function SeatSheet({ player, auth, onThrow, onClose }: { player: PublicPl
   const offline = useOfflinePlay();
   // a watcher the host muted can't throw emoji
   const muted = watcherMuted(useContext(RoomCtx)?.view);
+  // what one throw costs me now
+  const throwCost = talkCost(useSettings(), 'emoji', useMyCoins());
   useEffect(() => {
     if (!auth.user || !player.username) return;
     api<FriendsResponse>('/friends', { token: auth.token })
@@ -149,6 +152,7 @@ export function SeatSheet({ player, auth, onThrow, onClose }: { player: PublicPl
       </h3>
       {!offline && !muted && (
         <ThrowRow
+          cost={throwCost}
           onThrow={(i) => {
             onThrow(i);
             // close so the flight is visible
@@ -211,7 +215,7 @@ export function GameMenu({
           ? `Crazy 7 · ${c.handSize} cards each · up to ${c.maxPicks} pick${c.maxPicks > 1 ? 's' : ''}${c.stack7 ? ' · 7s stack' : ''}`
           : `${c.bluffRule === 'one' ? 'Pick one card' : 'Show all cards'}${view.kismat ? ` · 🍀 ${rankPlural(view.kismat)} wild` : c.kismat ? ' · 🍀 Kismat card' : ''}${c.seedhi ? ' · 🪜 Seedhi' : ''}`}{' '}
         ·{' '}
-        {c.stake > 0 ? `🪙 ${formatCoins(c.stake)} each` : 'Free game'}
+        {view.fee ? (c.stake > 0 ? `${COIN_UI.gamePrice(view.fee)} · ${COIN_UI.stakeEach(c.stake)}` : COIN_UI.gamePrice(view.fee)) : c.stake > 0 ? `🪙 ${formatCoins(c.stake)} each` : 'Free game'}
         {onlyWatchers(view).length > 0 && ` · 👀 ${onlyWatchers(view).length} watching`}
       </p>
       <TapPlaceRow game={c.game} />

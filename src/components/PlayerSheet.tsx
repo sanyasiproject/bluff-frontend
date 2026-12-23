@@ -1,9 +1,12 @@
 import { AuraCanvas } from './AuraCanvas';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { talkCost } from '../coins/prices';
+import { useMyCoins } from '../coins/wallet';
 import { api, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
 import { monthYear, presenceText } from '../lib/dates';
 import { achievementsOf, percent, topEarned } from '../lib/progress';
+import { useSettings } from '../lib/settings';
 import type { PublicProfile } from '../types';
 import type { Auth } from '../useAuth';
 import { LevelBadge } from './LevelBadge';
@@ -41,6 +44,8 @@ export function PlayerSheet({ auth, name, username, level, avatar = null, childr
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const canLoad = !!auth.user && !!username;
+  // what one throw costs me now
+  const throwCost = talkCost(useSettings(), 'emoji', useMyCoins());
 
   const load = useCallback(async () => {
     if (!canLoad) return;
@@ -164,6 +169,7 @@ export function PlayerSheet({ auth, name, username, level, avatar = null, childr
           )}
           {onThrow && (
             <ThrowRow
+              cost={throwCost}
               onThrow={(i) => {
                 onThrow(i);
                 // close so the flight is visible

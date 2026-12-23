@@ -9,9 +9,10 @@ import { fileURLToPath } from 'node:url';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
+import { CUP_ENTRIES } from '../api/i.ts';
 import { CUP_PRIZE_FIRST, GAME_CATALOG } from '../src/types.ts';
 
-const ALL = [...GAME_CATALOG.map((g) => g.kind), 'default', 'cup', ...CUP_PRIZE_FIRST.map((n) => `cup-${n}`)];
+const ALL = [...GAME_CATALOG.map((g) => g.kind), 'default', 'cup', ...CUP_PRIZE_FIRST.map((n) => `cup-${n}`), 'cup-entry', ...CUP_ENTRIES.map((n) => `cup-entry-${n}`)];
 const args = process.argv.slice(2);
 const names = args.length ? ALL.filter((n) => args.includes(n)) : ALL;
 

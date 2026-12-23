@@ -425,26 +425,6 @@ p {
   min-height: 38px;
 }
 
-/* in a room: log in waits until the player leaves */
-.login-pill.off {
-  opacity: 0.55;
-}
-
-.login-hint {
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.6);
-  color: var(--ink);
-  font-size: 13px;
-  white-space: nowrap;
-  animation: login-hint-fade 2.4s ease forwards;
-}
-
-@keyframes login-hint-fade {
-  0%, 80% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
 .guest-hint {
   padding: 10px 14px;
   border: 1px dashed var(--faint);
@@ -2164,7 +2144,13 @@ button.seat {
   white-space: normal;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
   pointer-events: none;
+  transform: translateX(var(--bub-x, -50%));
   animation: bubble-life 4s ease forwards;
+}
+
+/* chess: the bubble opens beside the player's picture, not centred under it */
+.seat-bubble.ch-bubble {
+  --bub-x: 0%;
 }
 
 .seat-bubble::before {
@@ -2529,11 +2515,11 @@ button.seat {
 @keyframes bubble-life {
   0% {
     opacity: 0;
-    transform: translateX(-50%) translateY(-4px) scale(0.9);
+    transform: translateX(var(--bub-x, -50%)) translateY(-4px) scale(0.9);
   }
   8% {
     opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1);
+    transform: translateX(var(--bub-x, -50%)) translateY(0) scale(1);
   }
   85% {
     opacity: 1;

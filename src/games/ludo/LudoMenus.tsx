@@ -77,7 +77,8 @@ export function LudoMenus({ view, actions, panel, setPanel, leaveWhat = 'Your go
       {kick &&
         box(
           `Remove ${kick.name}?`,
-          playing && view.players.some((p) => p.id === kick.id) ? `${kickWhat} and they won't pay or win coins.` : 'They leave the room.',
+          // a game's price is paid already, so nothing is said about coins
+          playing && view.players.some((p) => p.id === kick.id) ? (view.fee ? `${kickWhat}.` : `${kickWhat} and they won't pay or win coins.`) : 'They leave the room.',
           'Cancel',
           'Remove',
           () => void actions.kick(kick.id),

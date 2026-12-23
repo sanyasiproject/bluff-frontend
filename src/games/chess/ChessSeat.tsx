@@ -88,8 +88,8 @@ export function ChessSeat({ player, name, color, rating, botLevel, diff, lead, s
       )}
       {children}
       {bubble && (
-        <span key={bubble.key} className="seat-bubble ch-bubble" data-no-translate>
-          {bubble.text}
+        <span key={bubble.key} className={cx('seat-bubble ch-bubble', bubble.typed && 'typed')} data-no-translate>
+          {bubble.typed ? <i className="typed-line">{bubble.text}</i> : bubble.text}
         </span>
       )}
     </div>

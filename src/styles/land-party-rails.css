@@ -187,24 +187,6 @@
   margin-top: 6px;
 }
 
-/* chat bubbles open towards the board */
-.pr-left .seat-bubble {
-  top: 50%;
-  left: calc(100% + 14px);
-  translate: 0 -50%;
-}
-
-.pr-right .seat-bubble {
-  top: 50%;
-  left: auto;
-  right: calc(100% + 14px);
-  translate: 0 -50%;
-}
-
-.pr-rail .seat-bubble::before {
-  display: none;
-}
-
 .pr-seat .seat-clock {
   left: auto;
   right: -8px;

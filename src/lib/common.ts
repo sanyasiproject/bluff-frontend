@@ -3,6 +3,8 @@ import { formatCoins } from './coins';
 
 /** how long a chat bubble stays by a seat */
 export const BUBBLE_MS = 4000;
+/** a line typed by hand stays this much longer (its motion: .typed in styles/land-prices.css) */
+export const TYPED_MORE_MS = 2000;
 
 export const DAY_MS = 86_400_000;
 

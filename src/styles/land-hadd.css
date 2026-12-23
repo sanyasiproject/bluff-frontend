@@ -43,16 +43,6 @@
   scrollbar-width: none;
 }
 
-.hd-seats .seat-bubble {
-  top: 50%;
-  left: calc(100% + 14px);
-  translate: 0 -50%;
-}
-
-.hd-seats .seat-bubble::before {
-  display: none;
-}
-
 .hd-seat .pr-extra {
   margin-top: 3px;
 }

@@ -122,10 +122,6 @@
     rotate: -8deg;
   }
 
-  .table .seat-bubble {
-    z-index: 30;
-  }
-
   /* ---------- the middle: round chip, the pile on the felt, what was just played ---------- */
 
   .table > section.center {

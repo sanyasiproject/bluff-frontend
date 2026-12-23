@@ -3,6 +3,7 @@ import { PresetsButton } from './RoomPresets';
 import { useState, type ReactNode, useEffect } from 'react';
 import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
+import { startCost } from '../coins/prices';
 import { cx } from '../lib/cards';
 import { compactCoins } from '../lib/coins';
 import { inviteLink, inviteMessage, inviteText } from '../lib/invite';
@@ -84,7 +85,8 @@ export function LobbyRoom(props: Props) {
     if (props.friendsOpen) setSheet(null);
   }, [props.friendsOpen]);
   const close = () => setSheet(null);
-  const stake = view.config.stake;
+  // what each player pays when the game starts: its price and the stake
+  const cost = startCost(view);
   const slots = view.slots ?? [null, null, null, null];
   const me = view.players.find((p) => p.id === view.meId);
   const meAny = me ?? view.watchers.find((w) => w.id === view.meId);
@@ -116,7 +118,7 @@ export function LobbyRoom(props: Props) {
 
   // ready, coins and the like, on one small line under the name
   const seatTag = (p: PublicPlayer) => {
-    const lowCoins = stake > 0 && p.registered && (p.coins ?? 0) < stake;
+    const lowCoins = cost > 0 && p.registered && (p.coins ?? 0) < cost;
     const needLogin = mustLogIn && !p.registered && !p.bot;
     return (
       <span className="room-seat-tags">
@@ -125,7 +127,7 @@ export function LobbyRoom(props: Props) {
             {p.ready ? '✅' : '⏳'}
           </span>
         )}
-        {coinsOn && !p.bot && (stake > 0 || needLogin) && (
+        {coinsOn && !p.bot && (cost > 0 || needLogin) && (
           <span className={cx('room-coins', (needLogin || lowCoins) && 'warn')}>
             {p.registered ? `🪙 ${compactCoins(p.coins ?? 0)}` : 'guest'}
           </span>

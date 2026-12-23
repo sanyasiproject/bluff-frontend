@@ -2,6 +2,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Avatar } from "../../components/Avatar";
 import { Backdrop } from "../../components/Overlays";
+import { startCost } from "../../coins/prices";
+import { COIN_UI } from "../../coins/text";
 import { cx } from "../../lib/cards";
 import { retryImport } from "../../lib/lazyRetry";
 import { confetti, reducedMotion } from "../../lib/motion";
@@ -140,7 +142,7 @@ export function ChessOver({ view, cv, myColor, onNext, onRematch }: Props) {
                 Continue
               </button>
             </div>
-            {onRematch && <p className="muted small">Rematch: colours swap</p>}
+            {onRematch && <p className="muted small">{view.fee ? `Rematch: colours swap · ${COIN_UI.next(startCost(view))}` : "Rematch: colours swap"}</p>}
           </div>
         </Backdrop>
       )}

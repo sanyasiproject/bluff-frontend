@@ -1,0 +1,433 @@
+/* prices on the play screens: how this app places the pieces of coin-prices.css (Home, the lobby, the chat tray, the pile tray), and lines typed by hand on seats and in the air */
+
+/* ---------- a typed line can be long: three rows at most, then "…" ---------- */
+.typed-line {
+  display: -webkit-box;
+  overflow: hidden;
+  font-style: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* on a seat: wider, and two seconds more than a ready line (TYPED_MORE_MS) */
+.seat-bubble.typed {
+  max-width: 200px;
+  animation-duration: 6s;
+}
+
+.sr-bub.typed {
+  width: max-content;
+  white-space: normal;
+}
+
+/* chess: three rows still fit under the top of the screen */
+.ch-bubble.typed {
+  top: 0;
+}
+
+/* by the seat, on top of the page: SeatBubble.tsx puts it there, under the trays and pages */
+.seat-bubble.on-top {
+  --bub-x: 0%;
+  position: fixed;
+  z-index: 42;
+}
+
+.seat-bubble.on-top::before {
+  left: var(--arrow, 50%);
+}
+
+.seat-bubble.on-top.up::before {
+  top: auto;
+  bottom: -5px;
+}
+
+.seat-bubble.on-top.beside::before {
+  display: none;
+}
+
+/* in the air: rises like a ready line, then rests in sight a little longer */
+.reaction.message.typed {
+  width: max-content;
+  animation: float-typed 5.4s ease-out forwards;
+}
+
+.typed > .float-msg {
+  max-width: min(60vw, 340px);
+}
+
+@keyframes float-typed {
+  0% {
+    transform: translate(-50%, 30px) scale(0.5);
+    opacity: 0;
+  }
+  7% {
+    transform: translate(-50%, 0) scale(1.08);
+    opacity: 1;
+  }
+  38% {
+    transform: translate(-50%, calc(-1 * min(220px, 34vh))) scale(1);
+  }
+  88% {
+    transform: translate(-50%, calc(-1 * min(220px, 34vh))) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, calc(-1 * min(236px, 37vh))) scale(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- hold the pile: one small line under the five emoji ---------- */
+.pile-tray.priced {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  border-radius: 22px;
+}
+
+/* takes the emoji's width, never its own */
+.pile-price {
+  grid-column: 1 / -1;
+  width: 0;
+  min-width: 100%;
+  padding: 0 4px 3px;
+  color: #ffd75e;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.pile-price.warn {
+  color: #ffc2c2;
+}
+
+/* the typing box is dimmed as a whole when I can't pay, so its button isn't dimmed twice */
+.room-chat-form.cn-off .btn:disabled {
+  opacity: 1;
+}
+
+/* ---------- the 💬 tray: the prices take little, so the messages keep their room ---------- */
+@media (orientation: landscape) {
+  .chat-tray.priced > .tray-handle {
+    display: none;
+  }
+
+  .chat-tray.priced.with-list {
+    gap: 8px;
+  }
+
+  .chat-tray.priced.with-list .message-pills {
+    max-height: 112px;
+  }
+
+  .chat-tray.priced :is(.cn-talk, .cn-have) {
+    line-height: 1.2;
+  }
+
+  /* "12 left" or what went wrong lies over the price's line, readable */
+  .chat-tray.priced .room-chat-note {
+    right: 0;
+    padding: 1px 8px;
+    border-radius: 8px;
+    background: #241760;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 599px) {
+  .chat-tray.priced.with-list {
+    gap: 4px;
+  }
+
+  .chat-tray.priced :is(.cn-talk, .cn-talk small, .cn-have) {
+    font-size: 11px;
+  }
+}
+
+/* the lowest phones: the ready lines in one row you swipe */
+@media (orientation: landscape) and (max-height: 359px) {
+  .chat-tray.priced.with-list .message-pills {
+    grid-template-rows: auto;
+  }
+}
+
+/* a narrow tray: when I can't pay, only what I need shows over each row */
+@media (orientation: landscape) and (max-height: 430px) and (max-width: 800px) {
+  .chat-tray.priced .cn-talk.warn:has(> small) > span {
+    display: none;
+  }
+}
+
+/* ---------- the big Home card: the price beside the players, in the same pill ---------- */
+.nt-feature-meta:has(> .nt-feature-price) {
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.nt-feature-price {
+  min-width: 0;
+  overflow: hidden;
+  padding-left: 7px;
+  text-overflow: ellipsis;
+  border-left: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffd75e;
+  font-weight: 900;
+}
+
+.nt-feature-price.is-free {
+  color: #b9ff8f;
+}
+
+@media (max-width: 700px) {
+  .nt-feature-meta:has(> .nt-feature-price) {
+    font-size: 11px;
+  }
+}
+
+/* ---------- the Play panel on low phones: with the price box the Create button still shows ---------- */
+@media (orientation: landscape) and (max-height: 379px) {
+  .hp-panel:has(.cn-box) {
+    gap: 6px;
+    padding-top: 4px;
+  }
+
+  .hp-panel:has(.cn-box) .hp-head {
+    min-height: 36px;
+  }
+
+  .hp-panel:has(.cn-box) > .guest-hint {
+    padding: 4px 10px;
+  }
+
+  .hp-panel:has(.cn-box) :is(.hp-card.stack, .hp-way) {
+    gap: 6px;
+  }
+
+  .hp-panel .cn-box {
+    gap: 0;
+    padding: 4px 8px;
+  }
+
+  .hp-panel .cn-box b {
+    font-size: 13px;
+  }
+
+  .hp-panel .cn-box small {
+    font-size: 11px;
+  }
+}
+
+/* ---------- the lobby ---------- */
+/* what a game costs, in words: only where the picker shows no pictures (a tall, narrow window) */
+.option-price {
+  color: #ffd75e;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* the zero stake says "No stake" where the others are short numbers */
+.stake-chip.none {
+  padding-inline: 4px;
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+@media (orientation: landscape) {
+  .option.has-art > .option-price {
+    display: none;
+  }
+
+  /* on a picker's picture: its own look, not the small grey words of the tile */
+  .option.has-art .option-art > .cn-tag {
+    bottom: 5px;
+    left: 5px;
+    color: #4a2c00;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
+  .option.has-art .option-art > .cn-tag.is-free {
+    color: #b9ff8f;
+  }
+
+  .option.has-art .option-art > .cn-tag b {
+    font-size: inherit;
+  }
+
+  /* Start says the players and the price: in two even lines where one is too long */
+  .room-dock-right > .btn.grow.priced {
+    width: min(300px, 100%);
+    padding: 0 12px;
+    font-size: 15px;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+}
+
+/* 💬 Suggest with its price: inside its tile, in two lines where it's narrow */
+.sg-btn.priced {
+  top: 6px;
+  left: 6px;
+  min-height: 30px;
+  max-width: calc(100% - 12px);
+  padding: 3px 9px;
+  font-size: 11px;
+  line-height: 1.1;
+  text-wrap: balance;
+  white-space: normal;
+}
+
+/* ---------- game over: what the next game costs, under "Waiting for the host" ---------- */
+.go-next {
+  display: block;
+  margin-top: 2px;
+  color: #ffd75e;
+  font-weight: 800;
+}
+
+/* ---------- Home: "New" stands beside the favourite star, not under it ---------- */
+.nt-home .hub-cell:has(> .fav-game) .hub-art > .hub-new {
+  left: 41px;
+}
+
+.nt-home .hub-cell:has(> .fav-game) .hub-tile.last .hub-new {
+  display: none;
+}
+
+/* ---------- Home on a small phone (667x375): the picture is low, so the price moves clear of the star ---------- */
+@media (orientation: landscape) {
+  @container (min-height: 151px) and (max-height: 190px) {
+    .nt-home .hub-cell:has(> .fav-game) .hub-art > .cn-tag {
+      right: 6px;
+      bottom: 5px;
+      left: auto;
+    }
+
+    .nt-home .hub-cell:has(> .fav-game) .hub-art > .hub-new {
+      left: 37px;
+      font-size: 8.5px;
+    }
+  }
+}
+
+/* ---------- Home on a short screen (a phone sideways with the browser's bar) ---------- */
+/* the rail is too low for the picture over the words: the picture fills the tile and the name sits on it, so its price always shows */
+@media (orientation: landscape) {
+  @container (max-height: 150px) {
+    .nt-home .hub-art {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    .nt-home .hub-art::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(14, 8, 44, 0.94) 12%, rgba(14, 8, 44, 0.6) 42%, transparent 72%);
+    }
+
+    .nt-home .hub-art > .cn-tag {
+      top: 6px;
+      right: 6px;
+      bottom: auto;
+      left: auto;
+    }
+
+    .nt-home .hub-art > .hub-last,
+    .nt-home .hub-meta {
+      display: none;
+    }
+
+    .nt-home .hub-body {
+      position: relative;
+      margin-top: auto;
+      padding: 0 9px 7px;
+    }
+
+    .nt-home .hub-name {
+      max-width: 100%;
+      overflow: hidden;
+      font-size: 14.5px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nt-home .hub-cell > .fav-game {
+      top: 4px;
+      left: 5px;
+      width: 24px;
+      height: 24px;
+      font-size: 13px;
+    }
+
+    .nt-home .hub-cell:has(> .fav-game) .hub-art > .hub-new {
+      left: 32px;
+    }
+  }
+
+  /* lower still: the star beside the name */
+  @container (max-height: 128px) {
+    .nt-home .hub-art > .cn-tag {
+      top: 4px;
+      right: 5px;
+      padding-block: 1px;
+      font-size: 11px;
+    }
+
+    .nt-home .hub-cell > .fav-game {
+      top: auto;
+      bottom: 5px;
+    }
+
+    .nt-home .hub-cell:has(> .fav-game) .hub-art > .hub-new {
+      left: 7px;
+    }
+
+    .nt-home .hub-cell:has(> .fav-game) .hub-body {
+      padding: 0 5px 7px 31px;
+    }
+
+    .nt-home .hub-name {
+      font-size: 12px;
+      letter-spacing: -0.01em;
+    }
+  }
+}
+
+/* the big card there: Play and "Have a code?" side by side, so the code button isn't cut off */
+@media (orientation: landscape) and (max-height: 340px) {
+  .nt-feature .nt-feature-actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+    width: 100%;
+  }
+
+  /* a long name goes on two lines */
+  .nt-feature .nt-feature-play.nt-btn.big {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding-inline: 10px;
+    font-size: 14.5px;
+    line-height: 1.1;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .nt-feature .nt-feature-code.nt-btn {
+    flex: none;
+    padding-inline: 11px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 340px) and (max-width: 700px) {
+  .nt-feature .nt-feature-play.nt-btn.big {
+    font-size: 13px;
+  }
+
+  .nt-feature .nt-feature-play.nt-btn.big svg {
+    display: none;
+  }
+}

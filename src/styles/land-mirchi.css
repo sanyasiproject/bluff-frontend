@@ -41,16 +41,6 @@
   scrollbar-width: none;
 }
 
-.mz-seats .seat-bubble {
-  top: 50%;
-  left: calc(100% + 14px);
-  translate: 0 -50%;
-}
-
-.mz-seats .seat-bubble::before {
-  display: none;
-}
-
 .mz-board {
   display: grid;
   place-items: center;

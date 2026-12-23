@@ -1,10 +1,13 @@
 import { VoteRemoveButton } from './RoomVote';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { feeGuests, shortPlayers, startCost } from '../coins/prices';
+import { COIN_UI } from '../coins/text';
 import { api, errorText } from '../lib/api';
 import { useBack } from '../lib/back';
 import { cx } from '../lib/cards';
 import { socket } from '../lib/socket';
 import { formatCoins, compactCoins } from '../lib/coins';
+import { useSettings } from '../lib/settings';
 import { markTutorialSeen, tutorialSeen } from '../lib/tutorial';
 import { useLandscape } from '../lib/useLandscape';
 import { prefetchTable } from '../games/tableLoaders';
@@ -32,6 +35,7 @@ import type { Auth } from '../useAuth';
 import type { Actions, Nudged } from '../useBluff';
 import { BuzzButton, NudgeBanner } from './LobbyNudge';
 import { AccountCorner } from './AccountCorner';
+import { AccountSheet } from './AccountSheet';
 import { ConfirmBox } from './ConfirmBox';
 import { SuitDrift } from './Ambient';
 import { FriendsSheet } from './FriendsSheet';
@@ -220,6 +224,8 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   // practice lessons: offered once the first time someone plays a game, open any time from How to play
   const [lesson, setLesson] = useState<GameKind | null>(null);
   const [, setSeenTick] = useState(0);
+  /** the log in / sign up sheet, opened from a guest's button when the game costs coins */
+  const [loginOpen, setLoginOpen] = useState(false);
   const offerLesson = !auth.checking && !lesson && !tutorialSeen(auth, view.config.game);
   const lessonSeen = (game: GameKind) => {
     markTutorialSeen(auth, game);
@@ -228,15 +234,22 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
 
   const stake = view.config.stake;
   const pot = stake * view.players.length;
+  // the game's own price now, and what each player pays when it starts (that and the stake)
+  const settings = useSettings();
+  const fee = view.fee ?? 0;
+  const cost = startCost(view);
+  // a guest has no coins to pay it with, unless an admin lets guests play free
+  const feeLogin = fee > 0 && !settings?.coins?.guestsFree;
   const bots = view.players.filter((p) => p.bot);
   // a rated Bluff table (Crazy 7 keeps the setting but ignores it); older servers don't have it
   const rankedKnown = typeof view.config.ranked === 'boolean';
   const ranked = isBluff && view.config.ranked === true;
   // ranked needs everyone seated logged in, at any stake
-  const mustLogIn = stake > 0 || ranked;
+  const mustLogIn = stake > 0 || ranked || feeLogin;
   const rankedGuests = ranked ? view.players.filter((p) => !p.registered && !p.bot) : [];
+  const feeOut = feeGuests(view, settings);
   const guests = stake > 0 ? view.players.filter((p) => !p.registered && !p.bot) : [];
-  const short = stake > 0 ? view.players.filter((p) => p.registered && (p.coins ?? 0) < stake) : [];
+  const short = shortPlayers(view);
   // people who haven't tapped I'm ready (the host, bots and older apps always count as ready)
   const notReady = view.players.filter((p) => !p.bot && p.id !== view.hostId && !p.ready);
   // the game's seats: sides with Pair up, else players
@@ -260,10 +273,12 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
         ? seatsBlock
         : rankedGuests.length > 0
         ? `Ranked games need everyone logged in: ${names(rankedGuests)}`
+        : feeOut.length > 0
+        ? COIN_UI.mustLogIn(names(feeOut))
         : guests.length > 0
         ? `${names(guests)} must log in to play for coins`
         : short.length > 0
-          ? `${names(short)} ${short.length > 1 ? "don't" : "doesn't"} have 🪙 ${formatCoins(stake)}`
+          ? `${names(short)} ${short.length > 1 ? "don't" : "doesn't"} have 🪙 ${formatCoins(cost)}`
           : notReady.length > 0
             ? `⏳ Waiting for ${names(notReady)} to tap I'm ready`
             : null;
@@ -440,13 +455,23 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
     </button>
   );
 
+  // a guest here can't pay the game's price: the button logs them in, and the seat becomes their account's
+  const payLogin = auth.accountsOn === true && !auth.user && feeOut.some((p) => p.id === view.meId);
+
   // host: Start; seated players: I'm ready; watchers: waiting for the host
-  const mainButton = isHost ? (
+  const mainButton = payLogin ? (
+    <button className="btn primary grow shine ready-go" onClick={() => setLoginOpen(true)}>
+      <span>{COIN_UI.logIn}</span>
+      <small>{COIN_UI.whenStarts(cost)}</small>
+    </button>
+  ) : isHost ? (
     <>
       {readyBlocked && <BuzzButton actions={actions} waiting={notReady.length} />}
-      <button className={cx('btn primary grow', startBlock === null ? 'shine' : 'blocked')} disabled={startBlock !== null} onClick={actions.start}>
+      <button className={cx('btn primary grow', startBlock === null ? 'shine' : 'blocked', startBlock === null && fee > 0 && 'priced')} disabled={startBlock !== null} onClick={actions.start}>
         {startBlock === null
-          ? `Start · ${view.players.length} players${stake > 0 ? ` · 🪙 ${compactCoins(pot)}` : ''}`
+          ? fee > 0
+            ? COIN_UI.start(view.players.length, cost)
+            : `Start · ${view.players.length} players${stake > 0 ? ` · 🪙 ${compactCoins(pot)}` : ''}`
           : readyBlocked
             ? `⏳ ${notReady.length} not ready`
             : '🔒 Start game'}
@@ -462,7 +487,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
     ) : (
       <button className={cx('btn primary grow shine ready-go', showNudge && 'nudge-glow')} onClick={() => void actions.setReady(true)}>
         <span>👍 I'm ready</span>
-        <small>Host starts when all are ready</small>
+        <small>{fee > 0 && seated.registered ? COIN_UI.whenStarts(cost) : feeLogin ? COIN_UI.guest : 'Host starts when all are ready'}</small>
       </button>
     )
   ) : (
@@ -483,6 +508,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   // sheets and popups both layouts share
   const overlays = (
     <>
+      {loginOpen && <AccountSheet initial="register" auth={auth} onClose={() => setLoginOpen(false)} />}
       {showNudge && nudged && <NudgeBanner key={nudged.key} nudged={nudged} onClose={actions.clearNudge} />}
       {viewing && (
         <PlayerSheet
@@ -683,10 +709,10 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
                   {p.id === view.meId && <span className="muted"> (you)</span>} <LevelBadge level={p.level} /> <SazaTag badge={p.saza} /> <StreakMark player={p} /> <MuteMark player={p} />
                   {ranked && p.rank && <RankMini rank={p.rank} />}
                   {coinsOn && (
-                    <span className={cx('player-coins', ((!p.registered && mustLogIn) || (stake > 0 && (p.coins ?? 0) < stake)) && 'warn')}>
+                    <span className={cx('player-coins', ((!p.registered && mustLogIn) || short.includes(p)) && 'warn')}>
                       {p.registered ? `🪙 ${compactCoins(p.coins ?? 0)}` : 'guest'}
                       {mustLogIn && !p.registered && ' · must log in'}
-                      {stake > 0 && p.registered && (p.coins ?? 0) < stake && ' · not enough'}
+                      {short.includes(p) && ' · not enough'}
                     </span>
                   )}
                   {/* everyone but the host says when they're ready to start */}

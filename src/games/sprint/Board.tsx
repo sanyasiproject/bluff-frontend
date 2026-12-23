@@ -49,8 +49,8 @@ export function Board({ ids, rankOf, colorOf, nameOf, me, finOf, bubbleOf, flash
               <span className="sr-row">{inner}</span>
             )}
             {b && (
-              <span key={b.key} className="sr-bub" data-no-translate>
-                {b.text}
+              <span key={b.key} className={cx('sr-bub', b.typed && 'typed')} data-no-translate>
+                {b.typed ? <i className="typed-line">{b.text}</i> : b.text}
               </span>
             )}
           </li>

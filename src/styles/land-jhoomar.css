@@ -40,16 +40,6 @@
   scrollbar-width: none;
 }
 
-.jm-seats .seat-bubble {
-  top: 50%;
-  left: calc(100% + 14px);
-  translate: 0 -50%;
-}
-
-.jm-seats .seat-bubble::before {
-  display: none;
-}
-
 /* five players: smaller cards so all fit */
 .jm-seats[data-n='5'] {
   gap: 6px;

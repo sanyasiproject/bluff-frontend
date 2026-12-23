@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { startCost } from '../coins/prices';
+import { COIN_UI } from '../coins/text';
 import { useOfflinePlay } from '../offline/context';
 import { useBack } from '../lib/back';
 import { claimText, cx, placeLabel, rankPlural } from '../lib/cards';
@@ -507,10 +509,17 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
                   setBusy(false);
                 }}
               >
-                🔁 Play again{view.config.stake > 0 ? ` · 🪙 ${formatCoins(view.config.stake)} each` : ''}
+                {view.fee ? (
+                  COIN_UI.again(startCost(view))
+                ) : (
+                  <>🔁 Play again{view.config.stake > 0 ? ` · 🪙 ${formatCoins(view.config.stake)} each` : ''}</>
+                )}
               </button>
             ) : (
-              <p className="muted small">Waiting for the host to play again…</p>
+              <p className="muted small">
+                Waiting for the host to play again…
+                {view.fee ? <span className="go-next">{COIN_UI.next(startCost(view))}</span> : null}
+              </p>
             )}
             <button className="btn ghost block" onClick={onLobby}>
               {offline ? '👥 Change players' : 'Back to lobby'}
@@ -606,7 +615,7 @@ function DailyProgress({ result }: { result: CoinResult }) {
   const next = nextGameReward(games);
   return (
     <p className="daily-line">
-      🎯 {games} game{games === 1 ? '' : 's'} today ·{' '}
+      {`🎯 ${games} ${games === 1 ? 'game' : 'games'} today ·`}{' '}
       {next ? (
         <>
           {next.left} more for <b className="gold-text">+{formatCoins(next.coins)}</b>
@@ -623,7 +632,13 @@ function CoinSummary({ view, nameOf, startLevel }: { view: RoomView; nameOf: (id
   const stake = view.config.stake;
   const everyone = [...view.players, ...view.leftPlayers];
   if (!everyone.some((p) => p.registered)) return null;
+  // the game's own price: what I paid for this game, or that it came back
+  const my = view.coinResults?.find((r) => r.playerId === selfId(view));
+  const feeLine = my?.feeBack ? COIN_UI.back(my.feeBack) : my?.fee ? COIN_UI.paid(my.fee) : null;
   if (view.stopped) {
+    if (feeLine) return <p className="muted small">{feeLine}</p>;
+    // a game with a price: only the results know if it came back
+    if (view.fee) return view.coinResults ? null : <p className="muted small">Adding up coins…</p>;
     return stake > 0 ? <p className="muted small">Stopped early · no coins moved</p> : null;
   }
   if (!view.coinResults) return <p className="muted small">Adding up coins…</p>;
@@ -632,7 +647,7 @@ function CoinSummary({ view, nameOf, startLevel }: { view: RoomView; nameOf: (id
   // my own coins, XP and missions (a seat partner has their own)
   const mine = view.coinResults.find((r) => r.playerId === selfId(view) && r.gamesToday !== null);
   const showRows = stake > 0 || rows.some((r) => r.bonus > 0 || r.bets !== 0);
-  if (!showRows && !mine) return null;
+  if (!showRows && !mine && !feeLine) return null;
   return (
     <div className="coin-results">
       <p className="label">Rewards</p>
@@ -642,6 +657,7 @@ function CoinSummary({ view, nameOf, startLevel }: { view: RoomView; nameOf: (id
           {view.players.some((p) => p.bot) && ' · bots win nothing, coins lost to them are gone'}
         </p>
       )}
+      {feeLine && <p className="muted small">{feeLine}</p>}
       {showRows &&
         rows.map((r) => (
           <div key={r.playerId} className="coin-row">

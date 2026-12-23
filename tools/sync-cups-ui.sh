@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copies the shared cups UI byte-identical from this app (Wide) into the Upright app: src/cups/ (not kit.tsx, each app's own, nor engine/,
-# synced from the backend by its tools/sync-cups.sh), src/bring/ (bring a friend), src/lib/i18n/hi.cups*.ts and hi.bring.ts, src/art/icons.tsx
-# and the shared style sheets (cups-open.css, cups-prize.css, cup-landing.css, bring.css).
+# synced from the backend by its tools/sync-cups.sh), src/bring/ (bring a friend), src/coins/ (prices), src/lib/i18n/hi.cups*.ts, hi.bring.ts and
+# hi.coins.ts, src/art/icons.tsx and the shared style sheets (cups-open.css, cups-prize.css, cup-landing.css, bring.css, coin-prices.css).
 # --check only compares and exits 1 on a difference.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -14,9 +14,10 @@ shared() {
     cd "$1/src"
     [ -d cups ] && find cups -type f ! -name .DS_Store ! -path cups/kit.tsx ! -path 'cups/engine/*'
     [ -d bring ] && find bring -type f ! -name .DS_Store
-    find lib/i18n -maxdepth 1 -type f \( -name 'hi.cups*.ts' -o -name hi.bring.ts \)
+    [ -d coins ] && find coins -type f ! -name .DS_Store
+    find lib/i18n -maxdepth 1 -type f \( -name 'hi.cups*.ts' -o -name hi.bring.ts -o -name hi.coins.ts \)
     echo art/icons.tsx
-    printf 'styles/%s\n' cups-open.css cups-prize.css cup-landing.css bring.css
+    printf 'styles/%s\n' cups-open.css cups-prize.css cup-landing.css bring.css coin-prices.css
   ) | LC_ALL=C sort
 }
 
@@ -47,7 +48,8 @@ fi
 mkdir -p "$app/src/cups"
 rsync -a --delete --checksum --exclude=/kit.tsx --exclude=/engine/ --exclude=.DS_Store "$here/src/cups/" "$app/src/cups/"
 rsync -a --delete --checksum --exclude=.DS_Store "$here/src/bring/" "$app/src/bring/"
-rsync -a --delete --checksum --include='hi.cups*.ts' --include=hi.bring.ts --exclude='*' "$here/src/lib/i18n/" "$app/src/lib/i18n/"
+rsync -a --delete --checksum --exclude=.DS_Store "$here/src/coins/" "$app/src/coins/"
+rsync -a --delete --checksum --include='hi.cups*.ts' --include=hi.bring.ts --include=hi.coins.ts --exclude='*' "$here/src/lib/i18n/" "$app/src/lib/i18n/"
 rsync -a --checksum "$here/src/art/icons.tsx" "$app/src/art/icons.tsx"
-rsync -a --checksum "$here/src/styles/"{cups-open,cups-prize,cup-landing,bring}.css "$app/src/styles/"
-check && echo "synced bluff-frontend-portrait: src/cups (not kit.tsx, engine/), src/bring, hi.cups*.ts, hi.bring.ts, icons.tsx and the shared style sheets"
+rsync -a --checksum "$here/src/styles/"{cups-open,cups-prize,cup-landing,bring,coin-prices}.css "$app/src/styles/"
+check && echo "synced bluff-frontend-portrait: src/cups (not kit.tsx, engine/), src/bring, src/coins, hi.cups*.ts, hi.bring.ts, hi.coins.ts, icons.tsx and the shared style sheets"

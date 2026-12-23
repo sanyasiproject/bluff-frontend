@@ -1,6 +1,7 @@
 import { pluggedSummary } from '../games/GameOptions';
 import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { COIN_UI } from '../coins/text';
 import { useBack } from '../lib/back';
 import { cx, rankPlural } from '../lib/cards';
 import { compactCoins, formatCoins } from '../lib/coins';
@@ -32,7 +33,10 @@ export function tableRules(view: RoomView): string[] {
     if (c.peeks > 0) lines.push(`🔍 ${c.peeks} peek${c.peeks > 1 ? 's' : ''} each`);
     if (c.shields > 0) lines.push(`🔒 ${c.shields} Card Shield${c.shields > 1 ? 's' : ''} each`);
   }
-  lines.push(c.stake > 0 ? `🪙 ${formatCoins(c.stake)} each · pot ${compactCoins(c.stake * (view.players.length + view.leftPlayers.length))}` : 'Free game');
+  // a game's price, then the stake; a game with neither is free
+  if (view.fee) lines.push(COIN_UI.gamePrice(view.fee));
+  if (c.stake > 0) lines.push(`${view.fee ? COIN_UI.stakeEach(c.stake) : `🪙 ${formatCoins(c.stake)} each`} · pot ${compactCoins(c.stake * (view.players.length + view.leftPlayers.length))}`);
+  else if (!view.fee) lines.push('Free game');
   return lines;
 }
 

@@ -1,4 +1,5 @@
 // Admin Switches tab: the editable copy of the remote switches and the patch it saves
+import { addCoinsDiff, coinDraftOf, type CoinDraft } from '../coins/adminPrices';
 import { BLOCKED_WORD_LEN, BLOCKED_WORDS_MAX, GAME_CATALOG, gameInfo, type AppBanner, type AppSettings, type BannerKind, type GameConfig, type GameKind, type GameSwitch, type SettingsPatch } from '../types';
 
 /** banner end: keep the saved one, never (0), or hours from the save */
@@ -11,6 +12,8 @@ export interface Draft {
   chat: AppSettings['chat'];
   /** blocked words as typed: one per line or comma separated */
   blockedWords: string;
+  /** coin prices as typed; null: an older server without them */
+  coins: CoinDraft | null;
 }
 
 /** the chat switches in the order shown, with their names for the save list */
@@ -63,6 +66,7 @@ export function draftOf(s: AppSettings): Draft {
     // older servers have no chat switches: all on
     chat: { room: s.chat?.room !== false, quick: s.chat?.quick !== false, dm: s.chat?.dm !== false, voice: s.chat?.voice !== false, cupVoice: s.chat?.cupVoice !== false },
     blockedWords: (s.blockedWords ?? []).join('\n'),
+    coins: coinDraftOf(s),
   };
 }
 
@@ -140,6 +144,8 @@ export function diff(saved: AppSettings, draft: Draft, now = Date.now()): { patc
     lines.push(`${name} ${onOff(on)}`);
   }
   if (Object.keys(chat).length > 0) patch.chat = chat;
+
+  addCoinsDiff(saved, draft.coins, patch, lines);
 
   // the whole list is sent, only when a word was added or removed
   const had = parseBlocked(base.blockedWords);

@@ -49,9 +49,9 @@ export function PluggedSettings({ view, land, show, coinsOn, set }: Props) {
   return (
     <section className="panel">
       {!land && <h2 className="section-title">Game settings</h2>}
-      {bots.length > 0 && show('stakes') && c.game !== 'chess' && <BotLevelPicker value={c.botLevel ?? 'expert'} onPick={(level) => set({ botLevel: level, ...capped({ ...c, botLevel: level }) })} />}
+      {bots.length > 0 && show('stakes') && c.game !== 'chess' && <BotLevelPicker value={c.botLevel ?? 'expert'} fee={view.fee} onPick={(level) => set({ botLevel: level, ...capped({ ...c, botLevel: level }) })} />}
       {coinsOn && show('stakes') && (
-        <StakePicker stake={c.stake} players={view.players.length} config={c} bots={bots.length > 0} isHost onPick={(n) => set({ stake: n })} />
+        <StakePicker stake={c.stake} players={view.players.length} config={c} bots={bots.length > 0} isHost fee={view.fee} onPick={(n) => set({ stake: n })} />
       )}
       {show('game') && c.game === 'chess' && <ChessSettingsLazy view={view} pick={pick} />}
       {show('game') &&

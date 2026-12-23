@@ -1081,7 +1081,10 @@ export function Table({ view, actions, bubbles, auth, notes = [] }: { view: Room
           title={`Remove ${confirmKick.name}?`}
           body={
             playing && view.players.some((p) => p.id === confirmKick.id)
-              ? "Their cards leave the game and they won't pay or win coins."
+              ? // a game's price is paid already, so nothing is said about coins
+                view.fee
+                ? 'Their cards leave the game.'
+                : "Their cards leave the game and they won't pay or win coins."
               : 'They leave the room.'
           }
           action="Remove"

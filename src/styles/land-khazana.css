@@ -41,16 +41,6 @@
   padding-top: 8px;
 }
 
-.kz-seats .seat-bubble {
-  top: 50%;
-  left: calc(100% + 14px);
-  translate: 0 -50%;
-}
-
-.kz-seats .seat-bubble::before {
-  display: none;
-}
-
 .kz-seat .pr-extra {
   margin-top: 4px;
 }

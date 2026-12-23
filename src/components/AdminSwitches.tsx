@@ -1,8 +1,11 @@
-// Admin ⚙️ Switches: per game on/off, hidden, NEW and option defaults; the Home banner; maintenance. One Save with a confirm.
+// Admin ⚙️ Switches: per game on/off, hidden, NEW and option defaults; the Home banner; maintenance; coin prices. One Save with a confirm.
 import { useEffect, useMemo, useState } from 'react';
+import { AdminCoinPrices } from '../coins/AdminCoinPrices';
+import { ADMIN_COINS, coinsReady } from '../coins/adminPrices';
 import { api, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
 import { timeAgo } from '../lib/dates';
+import { useSettings } from '../lib/settings';
 import { BANNER_MAX, BLOCKED_WORDS_MAX, GAME_CATALOG, gameInfo, gameOpt, type AdminSettingsResponse, type GameConfig, type GameKind, type GameSwitch } from '../types';
 import type { Auth } from '../useAuth';
 import { blockedProblem, CHAT_SWITCHES, diff, draftOf, EXPIRY_HOURS, parseBlocked, type Draft, type Expiry } from './adminSwitchDraft';
@@ -87,6 +90,8 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState('');
+  // games by plays, for the live price list
+  const popular = useSettings()?.popular;
 
   const take = (r: AdminSettingsResponse) => {
     setResp(r);
@@ -103,6 +108,7 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
   const dirty = !!changes && changes.lines.length > 0;
   const blocked = useMemo(() => parseBlocked(draft?.blockedWords ?? ''), [draft?.blockedWords]);
   const blockedError = blockedProblem(blocked);
+  const coinsOk = coinsReady(draft?.coins ?? null);
 
   const save = async () => {
     if (!changes || !dirty) return;
@@ -140,12 +146,13 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
               'No changes yet'
             )}
           </p>
+          {!coinsOk && <p className="small danger-text">{ADMIN_COINS.fix}</p>}
         </div>
         {saved && !dirty && <span className="ao-ok">✓ {saved}</span>}
         <button className="btn ghost" disabled={!dirty || busy} onClick={() => setDraft(base)}>
           Undo
         </button>
-        <button className="btn primary" disabled={!dirty || busy || !!blockedError} onClick={() => setAsking(true)}>
+        <button className="btn primary" disabled={!dirty || busy || !!blockedError || !coinsOk} onClick={() => setAsking(true)}>
           {busy ? 'Saving…' : 'Save'}
         </button>
       </div>
@@ -194,6 +201,8 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
               </div>
             ))}
           </section>
+
+          {draft.coins && <AdminCoinPrices className="ao-box" saved={resp.settings} draft={draft.coins} games={draft.games} popular={popular} onChange={(coins) => setDraft({ ...draft, coins })} />}
 
           <section className="panel ao-box">
             <h3 className="ao-h">🚫 Blocked words</h3>

@@ -22,7 +22,7 @@ import { retryImport } from './lib/lazyRetry';
 import { useLook } from './lib/look';
 import { autoPush } from './lib/push';
 import { loadName, loadTabSession } from './lib/storage';
-import { startSettings } from './lib/settings';
+import { getSettings, startSettings } from './lib/settings';
 import { loadGame } from './offline/store';
 import { useAuth } from './useAuth';
 import { useBluff } from './useBluff';
@@ -138,6 +138,17 @@ export default function App() {
     if (settled) void refresh();
   }, [settled, refresh]);
 
+  // a game's price leaves my coins as it starts
+  const paidGame = view?.phase === 'playing' && !!view.fee && amSeated(view);
+  useEffect(() => {
+    if (paidGame) void refresh();
+  }, [paidGame, refresh]);
+  // and it can come back when a game is stopped: back in the lobby, the room says I have more
+  const lobbyCoins = view?.phase === 'lobby' ? (view.players.find((p) => p.id === view.meId)?.coins ?? null) : null;
+  useEffect(() => {
+    if (lobbyCoins !== null && getSettings()?.coins && auth.user && lobbyCoins > auth.user.coins) void refresh();
+  }, [lobbyCoins, refresh]);
+
   // shared seats: tables play the seat I share as me (selfId keeps my own id for the chrome)
   const tableView = useMemo(() => (view ? seatView(view) : null), [view]);
 
@@ -207,7 +218,7 @@ export default function App() {
       <ShopFx view={replaced ? null : view} />
       {/* offline or still getting my seat back: the table dims and takes no taps */}
       <ReconnectOverlay show={!!view && !replaced && (status !== 'online' || rejoining)} seated={amSeated(view)} />
-      {lostGame && <LostGameCard onHome={actions.clearLostGame} />}
+      {lostGame && <LostGameCard priced={lostGame.priced} onHome={actions.clearLostGame} />}
       {view && !replaced && <SeatHeld view={view} />}
       {/* sharing a seat: who I play it with, small, over any table */}
       {view && !replaced && view.phase !== 'lobby' && <SharedSeatTag view={view} />}

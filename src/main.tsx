@@ -50,6 +50,8 @@ import './styles/land-night-pages.css';
 // voice picker and the host's get-ready buzz
 import './styles/voice-pick.css';
 import './styles/nudge.css';
+// what games and messages cost, on the lobby, the trays and Home (after coin-prices.css's own look)
+import './styles/land-prices.css';
 // tablets drop backdrop blur (must stay after every other style)
 import './styles/fx-lite.css';
 

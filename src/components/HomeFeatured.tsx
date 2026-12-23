@@ -2,6 +2,8 @@
 import { useMemo, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
+import { anyPriced, priceOf } from '../coins/prices';
+import { COIN_UI } from '../coins/text';
 import { cx } from '../lib/cards';
 import { FEATURE_ROTATE_MS, useFeatureRotation, useFeatureSwipe } from '../lib/featureRotation';
 import { gameIsNew, listedGames, useSettings } from '../lib/settings';
@@ -37,6 +39,8 @@ export function HomeFeatured({ kind: start, onPlay, onCode, chip, user = null }:
   const swipe = useFeatureSwipe(step);
   const g = gameInfo(kind);
   const isNew = gameIsNew(settings, g);
+  // what a game costs each player, beside the player count while some games cost coins
+  const price = priceOf(settings, kind);
   const hold = {
     onPointerEnter: (e: PointerEvent) => e.pointerType === 'mouse' && setHeld(true),
     onPointerLeave: () => setHeld(false),
@@ -83,6 +87,7 @@ export function HomeFeatured({ kind: start, onPlay, onCode, chip, user = null }:
           <span className="nt-feature-meta">
             <Icon name="friends" size={16} /> {g.minPlayers === g.maxPlayers ? g.maxPlayers : `${g.minPlayers}–${g.maxPlayers}`} players
             {g.teams && ' · 2v2'}
+            {anyPriced(settings) && <b className={cx('nt-feature-price', price === 0 && 'is-free')}>{price > 0 ? COIN_UI.perGame(price) : COIN_UI.free}</b>}
           </span>
         </div>
         <div className="nt-feature-actions">

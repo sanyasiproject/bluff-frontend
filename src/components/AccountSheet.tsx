@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { InviterLine } from '../bring/BringStrip';
+import { guestsFreeOnly } from '../coins/prices';
+import { COIN_UI } from '../coins/text';
 import { cupToast } from '../cups/kit';
 import { errorText } from '../lib/api';
 import { askPermission, autoPush } from '../lib/push';
 import { cx } from '../lib/cards';
+import { useSettings } from '../lib/settings';
 import type { Auth } from '../useAuth';
 import { ForgotPassword } from './ForgotPassword';
 import { Backdrop } from './Overlays';
@@ -13,6 +16,7 @@ export type AccountMode = 'login' | 'register';
 /** log in or create an account; guests can play without one while an admin allows it */
 export function AccountSheet({ initial, auth, onClose }: { initial: AccountMode; auth: Auth; onClose: () => void }) {
   const [mode, setMode] = useState<AccountMode>(initial);
+  const freeOnly = guestsFreeOnly(useSettings());
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [password, setPassword] = useState('');
@@ -112,7 +116,7 @@ export function AccountSheet({ initial, auth, onClose }: { initial: AccountMode;
         )}
       </form>
       <p className="muted small center-text">
-        {auth.guestsAllowed ? 'Your wins, stats and coins are saved to your account. Guests can still play without one.' : 'Your wins, stats and coins are saved to your account.'}
+        {!auth.guestsAllowed ? 'Your wins, stats and coins are saved to your account.' : freeOnly ? COIN_UI.accountWhy : 'Your wins, stats and coins are saved to your account. Guests can still play without one.'}
       </p>
     </Backdrop>
   );

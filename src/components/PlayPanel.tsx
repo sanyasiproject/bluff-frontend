@@ -2,7 +2,9 @@ import { invitePin } from '../lib/invite';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
+import { PriceBox } from '../coins/PriceTag';
 import { openCup } from '../cups/nav';
+import { useSettings } from '../lib/settings';
 import { gameInfo, type GameKind } from '../types';
 import type { Auth } from '../useAuth';
 import type { Actions, PendingWatch } from '../useBluff';
@@ -38,6 +40,7 @@ export function PlayPanel(p: Props) {
   const { auth, actions, online, busy, go, playName, invite, pendingWatch } = p;
   const [code, setCode] = useState('');
   const info = gameInfo(p.game ?? 'bluff');
+  const settings = useSettings();
   const paused = !!p.maintenance;
   const pausedLine = paused ? <p className="hp-maint">🛠️ Under maintenance: new rooms and joining are paused for a little while.</p> : null;
   // 5 letters is a cup: its page opens (guests see the cup first; it waits through log in or sign up)
@@ -159,6 +162,8 @@ export function PlayPanel(p: Props) {
                 </small>
               </span>
             </div>
+            {/* what the game costs; a guest can still open the room (the host can switch games there) */}
+            <PriceBox s={settings} kind={info.kind} coins={auth.user?.coins ?? null} />
             <button className="btn primary block shine" disabled={!playName || !online || busy || paused} onClick={() => go(() => actions.create(playName, info.kind))}>
               Create a room
             </button>

@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
+import { talkCost } from '../coins/prices';
+import { TalkCoins, TalkHead } from '../coins/PriceTag';
+import { COIN_UI } from '../coins/text';
+import { useMyCoins } from '../coins/wallet';
 import { useBack } from '../lib/back';
+import { cx } from '../lib/cards';
 import { chatOn, useSettings } from '../lib/settings';
 import { chatSetOf, type ChatKind, type RoomView } from '../types';
 import { RoomChatInput, RoomChatList, useRoomChat } from './RoomChat';
@@ -17,12 +22,22 @@ export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: nu
   // the table's own emoji and lines: each game has its own set
   const set = chatSetOf(view?.config.game);
   // an admin switched quick chat off: no emoji or quick lines
-  const quick = chatOn(useSettings(), 'quick');
+  const settings = useSettings();
+  const quick = chatOn(settings, 'quick');
+  // what each kind of message costs me now; while all are free nothing about coins shows
+  const coins = useMyCoins();
+  const emojiCost = talkCost(settings, 'emoji', coins);
+  const readyCost = talkCost(settings, 'ready', coins);
+  const typedCost = talkCost(settings, 'typed', coins);
+  const noEmoji = emojiCost.short || emojiCost.login;
+  const noReady = readyCost.short || readyCost.login;
   // offline on one phone: nobody to chat with
   const offline = useOfflinePlay();
   // a watcher the host muted reads the chat but can't send
   const muted = watcherMuted(view);
   if (offline) return null;
+  /** the prices of what this tray offers me */
+  const costs = muted ? [] : [...(quick ? [emojiCost, readyCost] : []), ...(view && chatOn(settings, 'room') ? [typedCost] : [])];
 
   const send = (kind: ChatKind, index: number) => {
     onSend(kind, index);
@@ -39,25 +54,28 @@ export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: nu
       {open &&
         createPortal(
           <div className="tray-backdrop" onClick={() => setOpen(false)}>
-            <div className={view ? 'chat-tray with-list' : 'chat-tray'} role="dialog" aria-label="Chat" onClick={(e) => e.stopPropagation()}>
+            <div className={cx('chat-tray', view && 'with-list', costs.some((c) => c.price > 0) && 'priced')} role="dialog" aria-label="Chat" onClick={(e) => e.stopPropagation()}>
               <div className="tray-handle" />
+              <TalkCoins coins={coins} costs={costs} />
               {view && <RoomChatList list={list} meId={selfId(view)} />}
-              {view && !muted && <RoomChatInput />}
+              {view && !muted && <RoomChatInput cost={typedCost} onSent={() => setOpen(false)} />}
               {muted && <WatchMutedNote />}
               {!quick && !muted && <p className="muted small quick-chat-off">Quick chat is turned off for now</p>}
+              {quick && !muted && <TalkHead cost={emojiCost} line={COIN_UI.emoji} />}
               {quick && !muted && (
-                <div className="reaction-row">
+                <div className={cx('reaction-row', noEmoji && 'cn-off')}>
                   {set.reactions.map((emoji, i) => (
-                    <button key={emoji} className="reaction-btn" aria-label={`React ${emoji}`} onClick={() => send('reaction', i)}>
+                    <button key={emoji} className="reaction-btn" aria-label={`React ${emoji}`} disabled={noEmoji} onClick={() => send('reaction', i)}>
                       {emoji}
                     </button>
                   ))}
                 </div>
               )}
+              {quick && !muted && <TalkHead cost={readyCost} line={COIN_UI.ready} />}
               {quick && !muted && (
-                <div className="message-pills" data-no-translate>
+                <div className={cx('message-pills', noReady && 'cn-off')} data-no-translate>
                   {set.messages.map((text, i) => (
-                    <button key={text} className="message-pill" onClick={() => send('message', i)}>
+                    <button key={text} className="message-pill" disabled={noReady} onClick={() => send('message', i)}>
                       {text}
                     </button>
                   ))}

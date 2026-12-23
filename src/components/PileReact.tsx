@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { talkCost } from '../coins/prices';
+import { COIN_UI } from '../coins/text';
+import { useMyCoins } from '../coins/wallet';
+import { useOfflinePlay } from '../offline/context';
 import { cx } from '../lib/cards';
 import { usePileReactions } from '../lib/pileReactions';
 import { chatOn, useSettings } from '../lib/settings';
@@ -17,7 +21,12 @@ export function PileReact({ onReact, children }: { onReact: (index: number) => v
   const timer = useRef<number>();
   const shown = usePileReactions();
   // pile emoji are part of quick chat: an admin can switch them off
-  const quick = chatOn(useSettings(), 'quick');
+  const settings = useSettings();
+  const quick = chatOn(settings, 'quick');
+  // what one emoji costs me now (offline on one phone: nothing)
+  const offline = useOfflinePlay();
+  const cost = talkCost(offline ? null : settings, 'emoji', useMyCoins());
+  const cant = cost.short || cost.login;
   // a one-time tip on this phone
   const [hint, setHint] = useState(() => loadPref(HINT_PREF) !== '1');
 
@@ -69,12 +78,14 @@ export function PileReact({ onReact, children }: { onReact: (index: number) => v
       {open && quick && (
         <>
           <div className="pile-scrim" onPointerDown={(e) => e.stopPropagation()} onClick={() => setOpen(false)} />
-          <div className="pile-tray" role="dialog" aria-label="React to the last play" onPointerDown={(e) => e.stopPropagation()}>
+          <div className={cx('pile-tray', cost.price > 0 && 'priced')} role="dialog" aria-label="React to the last play" onPointerDown={(e) => e.stopPropagation()}>
             {PILE_EMOJI.map((i) => (
               <button
                 key={i}
                 type="button"
+                className={cant ? 'cn-off' : undefined}
                 aria-label={`React ${REACTIONS[i]}`}
+                disabled={cant}
                 onClick={() => {
                   onReact(i);
                   setOpen(false);
@@ -83,6 +94,7 @@ export function PileReact({ onReact, children }: { onReact: (index: number) => v
                 {REACTIONS[i]}
               </button>
             ))}
+            {cost.price > 0 && <small className={cx('pile-price', cant && 'warn')}>{cost.login ? COIN_UI.talkLogin : cost.short ? COIN_UI.talkNeed(cost.price) : COIN_UI.emoji(cost.price)}</small>}
           </div>
         </>
       )}

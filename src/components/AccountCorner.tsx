@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Icon } from '../art/icons';
 import { compactCoins } from '../lib/coins';
 import type { Auth } from '../useAuth';
@@ -27,12 +27,6 @@ interface Props {
 /** top-right corner: the Friends pill (friends online, unread messages), then coins + avatar that opens the profile page; a Log in button for guests */
 export function AccountCorner({ auth, onOpenAdmin, roomCode, onInvite, onJoin, showOnline = true }: Props) {
   const [sheet, setSheet] = useState<Sheet | null>(null);
-  const [loginHint, setLoginHint] = useState(false);
-  useEffect(() => {
-    if (!loginHint) return;
-    const t = window.setTimeout(() => setLoginHint(false), 2400);
-    return () => window.clearTimeout(t);
-  }, [loginHint]);
   const friends = useOnlineFriends(auth.user && showOnline ? auth.token : null);
   const unread = useDmUnread(auth.user ? auth.token : null);
   const close = () => setSheet(null);
@@ -75,20 +69,10 @@ export function AccountCorner({ auth, onOpenAdmin, roomCode, onInvite, onJoin, s
           )}
         </button>
       ) : (
-        <button
-          className={`btn small primary login-pill${roomCode ? ' off' : ''}`}
-          aria-disabled={roomCode ? true : undefined}
-          title={roomCode ? 'Leave the room first' : undefined}
-          onClick={() => (roomCode ? setLoginHint(true) : setSheet('login'))}
-        >
+        // in a lobby too: the server gives the guest's seat to the account (room:rejoin)
+        <button className="btn small primary login-pill" onClick={() => setSheet('login')}>
           Log in
         </button>
-      )}
-      {/* logging in inside a room would keep the old guest seat */}
-      {!user && roomCode && loginHint && (
-        <span className="login-hint" role="status">
-          Leave the room first
-        </span>
       )}
 
       {(sheet === 'login' || sheet === 'register') && <AccountSheet initial={sheet} auth={auth} onClose={close} />}

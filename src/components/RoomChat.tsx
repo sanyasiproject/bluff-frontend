@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import type { TalkCost } from '../coins/prices';
+import { TalkHead } from '../coins/PriceTag';
+import { COIN_UI } from '../coins/text';
 import { cx } from '../lib/cards';
 import { isMuted, useMuteVersion } from '../lib/mute';
 import { markSeen, sayInRoom, unreadOf, useRoomChatSync, useRoomMessages } from '../lib/roomChat';
@@ -51,50 +54,58 @@ export function RoomChatList({ list, meId }: { list: RoomMessage[]; meId: string
   );
 }
 
-/** type a line for everyone in the room */
-export function RoomChatInput() {
+/** type a line for everyone in the room; cost: what a line costs me, onSent: it went out */
+export function RoomChatInput({ cost, onSent }: { cost: TalkCost; onSent?: () => void }) {
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const left = ROOM_CHAT_LENGTH - [...text].length;
   // an admin switched room chat off: the list stays, typing waits
   const off = !chatOn(useSettings(), 'room');
+  // too few coins for a line, or a guest who must log in
+  const cant = !off && (cost.short || cost.login);
 
   const submit = async () => {
-    if (!text.trim() || busy) return;
+    if (!text.trim() || busy || cant) return;
     setBusy(true);
     const err = await sayInRoom(text);
     setBusy(false);
     setError(err);
-    if (!err) setText('');
+    if (!err) {
+      setText('');
+      onSent?.();
+    }
   };
 
   return (
-    <form
-      className="room-chat-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void submit();
-      }}
-    >
-      <input
-        className="input"
-        value={text}
-        maxLength={ROOM_CHAT_LENGTH}
-        placeholder="Message everyone in the room"
-        aria-label="Message everyone in the room"
-        enterKeyHint="send"
-        disabled={off}
-        onChange={(e) => setText(e.target.value)}
-      />
-      <button className="btn primary" disabled={!text.trim() || busy || off}>
-        Send
-      </button>
-      {off ? (
-        <p className="room-chat-note muted">Chat is turned off for now</p>
-      ) : (
-        (error || left <= 20) && <p className={cx('room-chat-note', error && 'form-error')}>{error ?? `${left} left`}</p>
-      )}
-    </form>
+    <>
+      {!off && <TalkHead cost={cost} line={COIN_UI.typed} />}
+      <form
+        className={cx('room-chat-form', cant && 'cn-off')}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <input
+          className="input"
+          value={text}
+          maxLength={ROOM_CHAT_LENGTH}
+          placeholder="Message everyone in the room"
+          aria-label="Message everyone in the room"
+          enterKeyHint="send"
+          disabled={off || cant}
+          onChange={(e) => setText(e.target.value)}
+        />
+        <button className="btn primary" disabled={!text.trim() || busy || off || cant}>
+          Send
+        </button>
+        {off ? (
+          <p className="room-chat-note muted">Chat is turned off for now</p>
+        ) : (
+          (error || left <= 20) && <p className={cx('room-chat-note', error && 'form-error')}>{error ?? `${left} left`}</p>
+        )}
+      </form>
+    </>
   );
 }
