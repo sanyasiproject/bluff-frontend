@@ -7,12 +7,12 @@ import { COIN_UI } from '../coins/text';
 import { cx } from '../lib/cards';
 import { FEATURE_ROTATE_MS, useFeatureRotation, useFeatureSwipe } from '../lib/featureRotation';
 import { gameIsNew, listedGames, useSettings } from '../lib/settings';
-import { bannerOrder } from '../lib/favGames';
+import { homeOrder } from '../lib/favGames';
 import { GAME_CATALOG, gameInfo, type GameKind, type PublicSettings, type PublicUser } from '../types';
 import '../styles/feature-rotate.css';
 
-/** the banner's games in turn (only games on Home): my favourites and the most played, with a NEW one after each */
-const bannerGames = (s: PublicSettings | null, user: PublicUser | null): GameKind[] => bannerOrder(listedGames(s), s, (g) => gameIsNew(s, g), user);
+/** the banner's games in turn (only games on Home): Home's order */
+const bannerGames = (s: PublicSettings | null, user: PublicUser | null): GameKind[] => homeOrder(listedGames(s), s, user).map((g) => g.kind);
 
 /** the game to feature: the banner's first */
 export const featuredGame = (s: PublicSettings | null, user: PublicUser | null): GameKind => bannerGames(s, user)[0] ?? GAME_CATALOG[0].kind;

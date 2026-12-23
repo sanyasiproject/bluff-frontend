@@ -62,7 +62,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
     setGame(kind);
     setPlay(true);
   };
-  /** the banner's first game: a favourite, else the most played */
+  /** the banner's first game: a favourite, else a new game */
   const featured = useMemo(() => featuredGame(settings, auth.user), [settings, auth.user]);
   // a switched-off game can't start a room: the featured one instead
   const game = gameEnabled(settings, pickedGame) ? pickedGame : featured;

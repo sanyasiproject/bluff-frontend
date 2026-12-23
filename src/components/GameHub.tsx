@@ -31,7 +31,7 @@ export function GameHub({ auth, onPick }: { auth?: Auth; onPick: (kind: GameKind
   };
   // games an admin hid or switched off are left out (still playable by code); the one played last keeps its ▶ mark
   const settings = useSettings();
-  // my favourite games first (most played by me first), then most played by everyone (the server's last 30 days); NEW games have a chip
+  // my favourite games first (most played by me first), then NEW games, then most played by everyone (the server's last 30 days)
   const user = auth?.user ?? null;
   const favs = new Set(user?.favGames ?? []);
   const shown = homeOrder(listedGames(settings), settings, user);
