@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { clearInviter, getInviter } from './bring/from';
 import { api, ApiError, serverStatus } from './lib/api';
 import { asGamePage, gamePageQuery } from './lib/gamePage';
 import { disablePush } from './lib/push';
@@ -134,6 +135,7 @@ export function useAuth() {
     setUser(res.user);
     if (res.bonus > 0) setBonus(res.bonus);
     reconnectSocket();
+    clearInviter();
     return res;
   };
 
@@ -154,7 +156,7 @@ export function useAuth() {
     login: async (username: string, password: string) =>
       signIn(await api<AuthResponse>('/auth/login', { body: { username, password } })),
     register: async (username: string, password: string, displayName: string) =>
-      signIn(await api<AuthResponse>('/auth/register', { body: { username, password, displayName } })),
+      signIn(await api<AuthResponse>('/auth/register', { body: { username, password, displayName, invitedBy: getInviter()?.user } })),
     /** forgot password: the admin's 6-digit code sets a new password and logs in */
     resetPassword: async (username: string, code: string, password: string) =>
       signIn(await api<AuthResponse>('/auth/reset', { body: { username, code, password } satisfies ResetPasswordBody })),

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
 import { presenceText } from '../lib/dates';
+import { BringCard } from '../bring/BringCard';
 import type { FriendsResponse, FriendView, PlayerSearchResult, SupportChat } from '../types';
 import type { Auth } from '../useAuth';
 import type { InviteAck } from '../useBluff';
@@ -354,8 +355,10 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
           {found && found.length > 0 && (
             <ul className="friend-list search-results">{found.map((p) => person(p, foundAction(p)))}</ul>
           )}
-          {/* landscape only: fills the empty side while there's nothing to search or accept */}
-          {query.trim().length < 2 && data?.incoming.length === 0 && (
+          {/* bring a friend: the reward, my link and how far they are */}
+          {query.trim().length < 2 && data && data.incoming.length === 0 && <BringCard auth={auth} />}
+          {/* landscape only: fills the empty side while there's nothing to search or accept (older servers have no reward) */}
+          {query.trim().length < 2 && data?.incoming.length === 0 && auth.user?.friendSpins === undefined && (
             <div className="lp2-fr-tip" aria-hidden>
               <span className="lp2-fr-tip-icon">🔍</span>
               <b>Find your friends</b>
@@ -388,6 +391,7 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
               </ul>
             </>
           )}
+          {data && data.incoming.length > 0 && query.trim().length < 2 && <BringCard auth={auth} fold />}
         </div>
 
         <div className="lp2-fr-main">

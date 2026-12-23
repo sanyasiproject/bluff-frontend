@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import { InviterLine } from '../bring/BringStrip';
+import { cupToast } from '../cups/kit';
 import { errorText } from '../lib/api';
 import { askPermission, autoPush } from '../lib/push';
 import { cx } from '../lib/cards';
@@ -8,7 +10,7 @@ import { Backdrop } from './Overlays';
 
 export type AccountMode = 'login' | 'register';
 
-/** log in or create an account; guests can still play without one */
+/** log in or create an account; guests can play without one while an admin allows it */
 export function AccountSheet({ initial, auth, onClose }: { initial: AccountMode; auth: Auth; onClose: () => void }) {
   const [mode, setMode] = useState<AccountMode>(initial);
   const [username, setUsername] = useState('');
@@ -28,6 +30,7 @@ export function AccountSheet({ initial, auth, onClose }: { initial: AccountMode;
     try {
       const res = mode === 'login' ? await auth.login(username, password) : await auth.register(username, password, displayName.trim());
       void autoPush(res.token, res.user.id, permission);
+      if (res.invitedBy) cupToast(`Friend request sent to ${res.invitedBy}`);
       onClose();
     } catch (err) {
       setError(errorText(err));
@@ -54,6 +57,7 @@ export function AccountSheet({ initial, auth, onClose }: { initial: AccountMode;
           </button>
         ))}
       </div>
+      {mode === 'register' && <InviterLine />}
       <form className="stack" onSubmit={submit}>
         <label className="label" htmlFor="acc-user">
           Username
@@ -107,7 +111,9 @@ export function AccountSheet({ initial, auth, onClose }: { initial: AccountMode;
           </button>
         )}
       </form>
-      <p className="muted small center-text">Your wins, stats and coins are saved to your account. Guests can still play without one.</p>
+      <p className="muted small center-text">
+        {auth.guestsAllowed ? 'Your wins, stats and coins are saved to your account. Guests can still play without one.' : 'Your wins, stats and coins are saved to your account.'}
+      </p>
     </Backdrop>
   );
 }

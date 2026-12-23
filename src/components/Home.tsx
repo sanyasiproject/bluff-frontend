@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { clearInvite, inviteCode, invitePin } from '../lib/invite';
 import { loadName, loadSavedSession, loadTabSession } from '../lib/storage';
 import type { Auth } from '../useAuth';
@@ -9,7 +9,7 @@ import { BaithakLogo, BaithakWordmark } from '../art/BaithakLogo';
 import { APP_FULL_NAME } from '../art/appVariant';
 import { HomeFeatured, featuredGame } from './HomeFeatured';
 import { MaintenanceCard, OpsBanner } from './HomeOps';
-import { gameEnabled, gameListed, getSettings, inMaintenance, liveBanner, useSettings } from '../lib/settings';
+import { gameEnabled, getSettings, inMaintenance, liveBanner, useSettings } from '../lib/settings';
 import { GameHub } from './GameHub';
 import { lastGame } from '../games/lastPlayed';
 import { prefetchFavourites, prefetchTable, whenIdle } from '../games/tableLoaders';
@@ -27,6 +27,7 @@ import { SERVER_URL } from '../lib/socket';
 import { LessonChooser } from './tutorial/LessonOffer';
 import { TutorialPage } from './tutorial/TutorialPage';
 import { markTutorialSeen } from '../lib/tutorial';
+import { BringStrip, useBringLine } from '../bring/BringStrip';
 import { CupHomeStrip } from '../cups/CupAlerts';
 import type { GameKind } from '../types';
 
@@ -42,11 +43,9 @@ interface HomeProps {
   onOffline?: () => void;
   /** opens the 🏆 Cups screens (logged-in players) */
   onCups?: () => void;
-  /** a ?cup= link waits for a login: Log in opens by itself for guests */
-  cupsLogin?: boolean;
 }
 
-export function Home({ status, connectionId, actions, auth, onOpenAdmin, pendingWatch, onOffline, onCups, cupsLogin }: HomeProps) {
+export function Home({ status, connectionId, actions, auth, onOpenAdmin, pendingWatch, onOffline, onCups }: HomeProps) {
   const [name, setName] = useState(loadName);
   const [invite, setInvite] = useState(inviteCode);
   const [busy, setBusy] = useState(false);
@@ -63,9 +62,8 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
     setGame(kind);
     setPlay(true);
   };
-  /** the banner's game, picked once per visit (again if an admin takes it off Home) */
-  const [featuredFirst] = useState<GameKind>(() => featuredGame(getSettings()));
-  const featured = gameListed(settings, featuredFirst) ? featuredFirst : featuredGame(settings);
+  /** the banner's first game: a favourite, else the most played */
+  const featured = useMemo(() => featuredGame(settings, auth.user), [settings, auth.user]);
   // a switched-off game can't start a room: the featured one instead
   const game = gameEnabled(settings, pickedGame) ? pickedGame : featured;
   const [friends, setFriends] = useState(false);
@@ -75,6 +73,8 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
   /** How to play: choosing a lesson, then the lesson itself */
   const [chooser, setChooser] = useState(false);
   const [lesson, setLesson] = useState<GameKind | null>(null);
+  // a friend's link: the gift waiting for a sign-up or a first full game takes the prize banner's place
+  const bring = useBringLine(auth);
   const autoJoin = useRef<{ connectionId: string | null; tries: number }>({ connectionId: null, tries: 0 });
   const saved = loadSavedSession();
   const online = status === 'online';
@@ -90,11 +90,6 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
     if (play) prefetchTable(game);
   }, [play, game]);
 
-  // a cup invite link opened by a guest: cups need an account, so Log in comes up first
-  const askCupLogin = !!cupsLogin && !auth.user && !auth.checking;
-  useEffect(() => {
-    if (askCupLogin) setAccountSheet('login');
-  }, [askCupLogin]);
   useEffect(() => {
     if (!cupsAfterLogin) return;
     if (auth.user) {
@@ -219,7 +214,8 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
           {maintenance && settings && <MaintenanceCard maintenance={settings.maintenance} canRejoin={!!saved && online} />}
           <GameHub auth={auth} onPick={openGame} />
           {/* cups that need me: a ready match (▶ with its countdown), a lobby filling up, or a guest's cup link */}
-          <CupHomeStrip onLogin={() => setAccountSheet('login')} onBanner={auth.user ? onCups : auth.accountsOn === true && !auth.checking ? () => (setCupsAfterLogin(true), setAccountSheet('login')) : undefined} />
+          {bring && <BringStrip line={bring} onSignUp={() => setAccountSheet('register')} />}
+          <CupHomeStrip onBanner={bring ? undefined : auth.user ? onCups : auth.accountsOn === true && !auth.checking ? () => (setCupsAfterLogin(true), setAccountSheet('login')) : undefined} />
           {serverStatus && <div className="home-sub">{serverStatus}</div>}
           {/* pass-and-play on this phone; big when the server can't be reached */}
           <div className="nt-side-row">

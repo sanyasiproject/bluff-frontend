@@ -1,4 +1,6 @@
-// Invite links look like https://bluff-frontend.vercel.app/i/ludo/ABCD?by=Priya&pin=1234 (a preview page, api/i.ts,
+import { loadCachedUser } from './userCache';
+
+// Invite links look like https://bluff-frontend.vercel.app/i/ludo/ABCD?by=Priya&u=priya_07&pin=1234 (a preview page, api/i.ts,
 // that sends players on to /?room=ABCD&pin=1234); old /?room=ABCD links still work
 
 // /i/<kind>/<CODE>: read here too, for when the offline cache serves the app at that path
@@ -43,6 +45,9 @@ export function inviteLink(code: string, pin?: string | null, from?: InviteFrom)
   const q = new URLSearchParams();
   const by = firstName(from?.by);
   if (by) q.set('by', by);
+  // my username: a new friend who signs up through it brings us both a reward (src/bring)
+  const me = loadCachedUser()?.username;
+  if (me) q.set('u', me);
   if (pin) q.set('pin', pin);
   const qs = q.toString();
   return `${location.origin}/i/${kind}/${code}${qs ? `?${qs}` : ''}`;

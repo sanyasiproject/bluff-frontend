@@ -12,12 +12,12 @@ import { GAME_CATEGORIES, type GameCategory, type GameKind } from '../types';
 import type { Auth } from '../useAuth';
 import { FavGameButton } from './FavGameButton';
 
-type Cat = 'all' | GameCategory;
+type Cat = 'all' | 'new' | GameCategory;
 const CAT_KEY = 'hubCategory';
-const isCat = (v: string | null): v is Cat => v === 'all' || GAME_CATEGORIES.some((c) => c.id === v);
+const isCat = (v: string | null): v is Cat => v === 'all' || v === 'new' || GAME_CATEGORIES.some((c) => c.id === v);
 
 export function GameHub({ auth, onPick }: { auth?: Auth; onPick: (kind: GameKind) => void }) {
-  const [cat, setCat] = useState<Cat>(() => {
+  const [picked, setCat] = useState<Cat>(() => {
     const v = loadPref(CAT_KEY);
     return isCat(v) ? v : 'all';
   });
@@ -28,11 +28,13 @@ export function GameHub({ auth, onPick }: { auth?: Auth; onPick: (kind: GameKind
   };
   // games an admin hid or switched off are left out (still playable by code); the one played last keeps its ▶ mark
   const settings = useSettings();
-  // my favourite games first (most played by me first), then NEW games, then most played by everyone (the server's last 30 days)
+  // my favourite games first (most played by me first), then most played by everyone (the server's last 30 days); NEW games have a chip
   const user = auth?.user ?? null;
   const favs = new Set(user?.favGames ?? []);
-  const shown = homeOrder(listedGames(settings), settings, (g) => gameIsNew(settings, g), user);
-  const games = shown.filter((g) => cat === 'all' || g.category === cat);
+  const shown = homeOrder(listedGames(settings), settings, user);
+  const fresh = shown.filter((g) => gameIsNew(settings, g));
+  const cat = picked === 'new' && fresh.length === 0 ? 'all' : picked;
+  const games = cat === 'new' ? fresh : shown.filter((g) => cat === 'all' || g.category === cat);
   const count = (c: GameCategory) => shown.filter((g) => g.category === c).length;
   return (
     <section className="hub" aria-label="Games">
@@ -40,6 +42,11 @@ export function GameHub({ auth, onPick }: { auth?: Auth; onPick: (kind: GameKind
         <button type="button" role="tab" aria-selected={cat === 'all'} className={cx('hub-chip nt-chip', cat === 'all' && 'on')} onClick={() => pick('all')}>
           ✨ All <small>{shown.length}</small>
         </button>
+        {fresh.length > 0 && (
+          <button type="button" role="tab" aria-selected={cat === 'new'} className={cx('hub-chip nt-chip', cat === 'new' && 'on')} onClick={() => pick('new')}>
+            🆕 New <small>{fresh.length}</small>
+          </button>
+        )}
         {GAME_CATEGORIES.map((c) => (
           <button key={c.id} type="button" role="tab" aria-selected={cat === c.id} className={cx('hub-chip nt-chip', cat === c.id && 'on')} onClick={() => pick(c.id)}>
             {c.emoji} {c.name} <small>{count(c.id)}</small>

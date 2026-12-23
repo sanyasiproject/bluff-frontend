@@ -40,11 +40,10 @@ export function PlayPanel(p: Props) {
   const info = gameInfo(p.game ?? 'bluff');
   const paused = !!p.maintenance;
   const pausedLine = paused ? <p className="hp-maint">🛠️ Under maintenance: new rooms and joining are paused for a little while.</p> : null;
-  // 5 letters is a cup: its page opens (guests log in first; the code waits through log in or sign up)
+  // 5 letters is a cup: its page opens (guests see the cup first; it waits through log in or sign up)
   const openCupCode = () => {
     openCup(code, { login: !auth.user });
     p.onClose();
-    if (!auth.user) p.onAccount('login');
   };
 
   const nameField = auth.user ? (
@@ -182,7 +181,7 @@ export function PlayPanel(p: Props) {
               />
               {code.length === 5 ? (
                 <button className="btn" disabled={busy} onClick={openCupCode}>
-                  🏆 Open cup
+                  🏆 Open the cup
                 </button>
               ) : (
                 <button className="btn" disabled={!playName || code.length !== 4 || !online || busy || paused} onClick={() => go(() => actions.join(code, playName))}>

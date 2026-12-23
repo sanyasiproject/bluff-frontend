@@ -1,14 +1,22 @@
-// Dev only (?ogCard=<kind>|default): the 1200×630 chat preview picture for invites; tools/og-images.mjs saves each as public/og/<kind>.jpg
+// Dev only (?ogCard=<kind>|default|cup|cup-<coins>): the 1200×630 chat preview picture for invites; tools/og-images.mjs saves each as public/og/<name>.jpg
 import '../styles/night.css';
+import { OgCup } from '../cups/OgCup';
 import { GAME_CATALOG } from '../types';
 import { BaithakLogo, BaithakWordmark } from './BaithakLogo';
 import { GameArt } from './GameArt';
 
 const ALL = ['ludo', 'bluff', 'crazy7', 'rang', 'snakes', 'rmcs', 'darts', 'dots', 'colorwar', 'fruit', 'spikes', 'chess', 'carrom', 'bomb', 'seabattle', 'gomoku', 'uttt', 'wordhunt'];
 
-export function OgCard() {
-  const kind = new URLSearchParams(location.search).get('ogCard') || 'default';
+/** kind: from the address on the dev page, given by the picture tool */
+export function OgCard({ kind = new URLSearchParams(location.search).get('ogCard') || 'default' }: { kind?: string }) {
   const info = GAME_CATALOG.find((g) => g.kind === kind);
+  const cup = /^cup(?:-(\d+))?$/.exec(kind);
+  if (cup)
+    return (
+      <div className="nt-night" style={{ position: 'fixed', left: 0, top: 0 }}>
+        <OgCup top={Number(cup[1]) || null} />
+      </div>
+    );
   return (
     <div
       className="nt-night og-card"
@@ -55,7 +63,7 @@ export function OgCard() {
         <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', alignContent: 'center', gap: 22 }}>
           <BaithakLogo size={190} />
           <BaithakWordmark size={92} showVariant />
-          <div style={{ font: '800 34px/1 system-ui, sans-serif', color: '#ffd75e' }}>18 free games to play with friends</div>
+          <div style={{ font: '800 34px/1 system-ui, sans-serif', color: '#ffd75e' }}>{GAME_CATALOG.length} free games to play with friends</div>
         </div>
       )}
     </div>

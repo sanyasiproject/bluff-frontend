@@ -3,19 +3,17 @@ import { useMemo, useState, type CSSProperties, type PointerEvent, type ReactNod
 import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
 import { cx } from '../lib/cards';
-import { lastGame } from '../games/lastPlayed';
 import { FEATURE_ROTATE_MS, useFeatureRotation, useFeatureSwipe } from '../lib/featureRotation';
 import { gameIsNew, listedGames, useSettings } from '../lib/settings';
-import { homeOrder } from '../lib/favGames';
+import { bannerOrder } from '../lib/favGames';
 import { GAME_CATALOG, gameInfo, type GameKind, type PublicSettings, type PublicUser } from '../types';
 import '../styles/feature-rotate.css';
 
-/** the game to feature: the first new one, else the one played last, else the first in the catalog (only games on Home) */
-export function featuredGame(s: PublicSettings | null = null): GameKind {
-  const shown = listedGames(s);
-  const last = lastGame();
-  return shown.find((g) => gameIsNew(s, g))?.kind ?? (last && shown.some((g) => g.kind === last) ? last : null) ?? shown[0]?.kind ?? GAME_CATALOG[0].kind;
-}
+/** the banner's games in turn (only games on Home): my favourites and the most played, with a NEW one after each */
+const bannerGames = (s: PublicSettings | null, user: PublicUser | null): GameKind[] => bannerOrder(listedGames(s), s, (g) => gameIsNew(s, g), user);
+
+/** the game to feature: the banner's first */
+export const featuredGame = (s: PublicSettings | null, user: PublicUser | null): GameKind => bannerGames(s, user)[0] ?? GAME_CATALOG[0].kind;
 
 interface Props {
   /** the usual pick; the card starts here and moves through every game on Home */
@@ -32,8 +30,7 @@ interface Props {
 
 export function HomeFeatured({ kind: start, onPlay, onCode, chip, user = null }: Props) {
   const settings = useSettings();
-  // the same order as the game list: my favourites, then NEW, then most played
-  const list = useMemo(() => homeOrder(listedGames(settings), settings, (g) => gameIsNew(settings, g), user).map((x) => x.kind), [settings, user]);
+  const list = useMemo(() => bannerGames(settings, user), [settings, user]);
   // held: a finger or the mouse on the card keeps this game
   const [held, setHeld] = useState(false);
   const { kind, step } = useFeatureRotation(start, list, held);

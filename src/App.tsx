@@ -12,6 +12,7 @@ import { Reactions } from './components/Reactions';
 import { ShopFx } from './components/ShopFx';
 import { RotateGate } from './components/RotateGate';
 import { LiveVoiceSync } from './components/LiveVoice';
+import { useFriendSpinNews } from './bring/BringStrip';
 import { CupVoiceSync } from './cups/voice/follow';
 import { JoinAsks } from './components/JoinAsks';
 import { Splash } from './components/Splash';
@@ -42,6 +43,7 @@ import { SharedSeatTag } from './components/SharedSeats';
 // screens Home doesn't need are downloaded when first opened (Home prefetches the likely ones when idle)
 const AdminPanel = lazy(retryImport(() => import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel }))));
 const CupsScreen = lazy(retryImport(() => import('./cups/CupsScreen').then((m) => ({ default: m.CupsScreen }))));
+const CupLanding = lazy(retryImport(() => import('./cups/CupLanding').then((m) => ({ default: m.CupLanding }))));
 const loadCrazy7 = retryImport(() => import('./components/Crazy7Table'));
 const loadRang = retryImport(() => import('./components/RangTable'));
 const loadBluff = retryImport(() => import('./components/Table'));
@@ -76,7 +78,10 @@ export default function App() {
   // cups live outside rooms: their screens show whenever no room is open (logged-in players only)
   const cups = useLiveCups(auth, actions);
   const cupNav = useCupNav();
+  useFriendSpinNews(auth);
   const cupsOpen = cupNav.open && auth.user !== null;
+  // a cup link opened without an account: the cup itself first, the account after Join
+  const cupLink = cupNav.open && cupNav.fromLink && !cupNav.hold && auth.user === null && !auth.checking;
 
   // remote switches (games, banner, maintenance) for the online screens
   useEffect(startSettings, []);
@@ -138,7 +143,7 @@ export default function App() {
 
   let screen;
   // a new screen gets a fresh error boundary
-  const screenKey = replaced ? 'replaced' : !view ? (offline ? 'offline' : adminOpen ? 'admin' : cupsOpen ? 'cups' : 'home') : view.phase === 'lobby' ? 'lobby' : `table:${view.config.game}`;
+  const screenKey = replaced ? 'replaced' : !view ? (offline ? 'offline' : adminOpen ? 'admin' : cupsOpen ? 'cups' : cupLink ? 'cuplink' : 'home') : view.phase === 'lobby' ? 'lobby' : `table:${view.config.game}`;
   if (offline && !view && !replaced) {
     // needs no server, so it doesn't wait for the intro
     screen = <OfflineApp onExit={() => setOffline(false)} myName={auth.user?.displayName} />;
@@ -158,6 +163,8 @@ export default function App() {
     screen = <AdminPanel auth={auth} onBack={() => setAdminOpen(false)} onWatch={(code) => actions.adminWatch(code, auth.user?.displayName ?? 'Admin')} />;
   } else if (!view && cupsOpen) {
     screen = <CupsScreen source={cups} />;
+  } else if (!view && cupLink) {
+    screen = <CupLanding source={cups} auth={auth} />;
   } else if (!view) {
     screen = (
       <Home
@@ -169,7 +176,6 @@ export default function App() {
         pendingWatch={pendingWatch}
         onOffline={() => setOffline(true)}
         onCups={openCups}
-        cupsLogin={cupNav.open && cupNav.fromLink}
       />
     );
   } else if (view.phase === 'lobby' && view.cupMatch) {

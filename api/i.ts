@@ -1,4 +1,5 @@
-// Vercel Function at /i/<kind>/<CODE>?by=&pin=: a tiny page with Open Graph tags for chat previews, then on to the room
+// Vercel Function at /i/<kind>/<CODE>?by=&pin=: a tiny page with Open Graph tags for chat previews, then on to the room.
+// /i/cup/<CODE> is a cup's page, /i/cup/<CODE>.ics its calendar entry, /i/friend/<username> an invite to the app
 // Everything comes from the URL; it never calls the backend (which may be asleep)
 
 const SITE = 'Game Baithak';
@@ -7,21 +8,53 @@ const FALLBACK_HOST = 'bluff-frontend.vercel.app';
 
 // kind → [name, tagline], as in GAME_CATALOG (a test keeps them in step)
 export const OG_GAMES: Record<string, [string, string]> = {
+  barsaat: ['Barsaat', 'Dig or pile one square in secret. The monsoon decides who owns each valley'],
+  hadd: ['Hadd', 'One piece each: claim, fortify or raid, all at once'],
+  hawa: ['Hawa Ka Rukh', "Balloons can't steer. Pick the wind, win the villages"],
+  jhoomar: ['Jhoomar', 'Snip a thread by your bead. What falls is yours'],
+  khotasikka: ['Khota Sikka', 'Everyone forges one coin. One balance weighs them all'],
+  bandar: ['Bandar Aaya!', 'Monkeys chase the nearest kid. Lure them onto your friends'],
+  mirchi: ['Mirchi Maidan', 'Plant chillies, dig the field, carry the crop home'],
+  raatbazaar: ['Raat Bazaar', 'Open stalls first: each pays its rate for every minute left'],
+  hissa: ['Hissa', 'You cut, they choose, you keep the last piece'],
+  imli: ['Imli Daana', 'Sow any pit on one shared ring. The last seed captures'],
+  dhoop: ['Dhoop Chhaon', 'Build tall, shade rivals, sell before the tariff falls'],
+  mela: ['Mela Maidan', 'Rival stalls may never touch. Grab the busy plots'],
+  aaina: ['Aaina Mahal', 'Slide the mirrors, bend the light onto your murals'],
+  khazana: ['Khazana Khoj', 'Everyone holds one secret tip. Read theirs, dig first'],
+  nim: ['Nim', 'Piles of coins, your rules. Leave them no good move'],
+  wythoff: ['Wythoff', 'Two piles: take from one, or the same from both'],
+  fibnim: ['Fibonacci Nim', 'Take up to twice what they just took'],
+  grundy: ['Grundy Split', 'Split a pile into two unequal piles. No split left, you lose'],
+  staircase: ['Staircase Nim', 'Move coins down the stairs. Make the last move'],
+  coinrow: ['Coins in a Row', 'Take from either end. Biggest total wins'],
+  stonerow: ['Row of Piles', 'Take the first piles: up to twice the biggest take so far'],
+  chomp: ['Chomp', 'Eat the chocolate bar. Whoever eats the poison loses'],
+  domineering: ['Domineering', 'You lay dominoes down, they lay them across. Last to fit wins'],
   ludo: ['Ludo', 'Roll, race and knock gotis home'],
+  sikka: ['Sikka Line', 'Drop coins, line them up before anyone else'],
+  goti: ['Goti Kood', 'Jump, capture, crown your kings'],
+  kanche: ['Kanche Jhatka', 'Drop a marble, tilt the tray, lock your colour'],
+  bingo: ['Bingo', 'Fill your grid, call numbers, light up B-I-N-G-O'],
+  nava: ['Navakankari', 'Make lines of three, take their gotis'],
+  rasta: ['Rasta Rok', 'Race to the far side, slow rivals with walls'],
+  ank: ['Ank Nishana', 'Same six numbers for all. Hit the target'],
+  tapu: ['Tapu', 'Step, sink a tile, be the last one who can move'],
   snakes: ['Saanp Seedhi', 'Climb the ladders, dodge the snakes'],
   rmcs: ['Raja Mantri Chor Sipahi', 'Find the Chor before he gets away'],
   spikes: ['Spike Attack', 'Dodge the spikes, keep your 3 lives'],
+  sprint: ['Sadak Sprint', 'Three lanes, one finish line. Dodge and race'],
   fruit: ['Fruit Slice Duel', 'Fastest sword takes the fruit. Never cut the magnet!'],
   darts: ['Darts', 'Count down from 301, land exactly on zero'],
   colorwar: ['Colour Wars', 'Grow dots, burst and take over the board'],
   dots: ['Dots and Boxes', 'Draw lines, close boxes, steal the board'],
-  chess: ['Chess', 'Nine variants, real clocks, ratings from 800'],
   carrom: ['Carrom', 'Flick the striker, pocket your coins, cover the queen'],
   seabattle: ['Sea Battle', 'Hide your fleet, hunt everyone else’s'],
   bomb: ['Bomb Pass', 'Solve it fast, pass the bomb before it blows'],
   gomoku: ['Five in a Row', 'Line up five stones before anyone else'],
   uttt: ['Ultimate Tic-Tac-Toe', 'Nine boards in one. Every move sends your rival'],
   wordhunt: ['Word Grid Hunt', 'Trace words in the letter grid, all at once'],
+  chess: ['Chess', 'Nine variants, real clocks, ratings from 800'],
   bluff: ['Bluff', 'Lie with a straight face, catch the liars'],
   crazy7: ['Crazy 7', 'Match suit or number, 7s make them pick'],
   rang: ['Rang', 'Colour cards, wilds and +4s'],
@@ -32,6 +65,8 @@ export interface InviteParams {
   code: string | null;
   pin: string | null;
   by: string | null;
+  /** the sharer's username, for the reward for bringing a friend */
+  user: string | null;
 }
 
 export const escapeHtml = (s: string): string =>
@@ -62,13 +97,16 @@ export function parseInvite(url: string): InviteParams {
     code: /^[A-Z]{4}$/.test(codeRaw) ? codeRaw : null,
     pin: /^[0-9]{4}$/.test(pinRaw) ? pinRaw : null,
     by: cleanName(u.searchParams.get('by')),
+    user: cleanUser(u.searchParams.get('u')),
   };
 }
 
 /** where the player lands: the app's own ?room= link */
 export function roomPath(p: InviteParams): string {
   if (!p.code) return '/';
-  return `/?room=${p.code}${p.pin ? `&pin=${p.pin}` : ''}`;
+  // with a username, the name goes along too ("Ravi invited you")
+  const from = p.user ? `&${new URLSearchParams({ ...(p.by ? { by: p.by } : {}), u: p.user }).toString()}` : '';
+  return `/?room=${p.code}${p.pin ? `&pin=${p.pin}` : ''}${from}`;
 }
 
 /** the preview page for an invite; origin like https://bluff-frontend.vercel.app */
@@ -81,7 +119,11 @@ export function renderInvite(p: InviteParams, origin: string): string {
   const description = lines.map((l) => (l!.endsWith('.') || l!.endsWith('!') ? l : `${l}.`)).join(' ');
   const image = `${origin}/og/${game ? p.kind : 'default'}.jpg`;
   const url = p.code ? `${origin}/i/${game ? p.kind : 'game'}/${p.code}` : `${origin}/`;
-  const go = roomPath(p);
+  return renderPage({ title, description, image, url, go: roomPath(p), opening: gameName ?? SITE }, gameName ?? SITE);
+}
+
+/** the page itself: tags for chat apps, then on to the app (go.js, or the meta refresh without scripts) */
+function renderPage({ title, description, image, url, go, opening }: LinkCard, alt: string): string {
   const e = escapeHtml;
   return `<!doctype html>
 <html lang="en">
@@ -98,7 +140,7 @@ export function renderInvite(p: InviteParams, origin: string): string {
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${e(gameName ?? SITE)}">
+<meta property="og:image:alt" content="${e(alt)}">
 <meta property="og:url" content="${e(url)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
@@ -108,11 +150,142 @@ export function renderInvite(p: InviteParams, origin: string): string {
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#120c2c;color:#fff;font:16px system-ui,sans-serif}a{color:#ffd166}</style>
 </head>
 <body>
-<p><a href="${e(go)}">Opening ${e(gameName ?? SITE)}…</a></p>
+<p><a href="${e(go)}">Opening ${e(opening)}…</a></p>
 </body>
 </html>
 `;
 }
+
+// ---------- cup links, "bring a friend" links and the calendar file (this part is the same in both apps) ----------
+
+/** what a chat app shows for a link, and where people go next */
+export interface LinkCard {
+  title: string;
+  description: string;
+  image: string;
+  url: string;
+  go: string;
+  /** "Opening Diwali Cup…" while the app loads */
+  opening: string;
+}
+
+/** 1st prizes a cup can give, each with its own picture /og/cup-<coins>.jpg (a test keeps them in step with CUP_PRIZE_FIRST) */
+export const CUP_TOPS: readonly number[] = [17_000, 20_000, 24_000, 30_000, 39_000, 50_000, 63_000, 78_000, 95_000, 115_000, 140_000, 170_000, 205_000, 250_000];
+
+const coins = (n: number): string => n.toLocaleString('en-IN');
+
+/** /i/<kind>/<code>, or the rewrite's ?kind=&code= */
+const partsOf = (u: URL): [string, string] => {
+  const [i, kind, code] = u.pathname.split('/').filter(Boolean);
+  return i === 'i' ? [kind ?? '', code ?? ''] : [u.searchParams.get('kind') ?? '', u.searchParams.get('code') ?? ''];
+};
+
+/** a cup's name from the link: letters, numbers and a few signs, at most 32 */
+export const cleanCupName = (raw: string | null | undefined): string | null =>
+  [...(raw ?? '').slice(0, 200).replace(/<[^>]*>?/g, ' ').replace(/[^\p{L}\p{M}\p{N} &'!-]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, 32).join('').trim() || null;
+
+/** a username as accounts have them, else null */
+export const cleanUser = (raw: string | null | undefined): string | null => (raw && /^[a-z0-9_]{3,20}$/.test(raw) ? raw : null);
+
+/** a cup's card: who invites, its name, game and the most 1st place can win. All of it comes from the link, so a sleeping server never matters */
+function cupCard(u: URL, code: string, origin: string, gameName: (kind: string) => string | null): LinkCard {
+  const by = cleanName(u.searchParams.get('by'));
+  const user = cleanUser(u.searchParams.get('u'));
+  const name = cleanCupName(u.searchParams.get('n'));
+  const kind = (u.searchParams.get('g') ?? '').toLowerCase();
+  const game = gameName(kind);
+  const top = CUP_TOPS.find((t) => String(t) === u.searchParams.get('p')) ?? null;
+  // the cup's own facts go on to the app and stay in og:url (some apps read the page again from there)
+  const facts = new URLSearchParams();
+  if (name) facts.set('n', name);
+  if (game) facts.set('g', kind);
+  if (top) facts.set('p', String(top));
+  const go = new URLSearchParams({ cup: code });
+  if (by) go.set('by', by);
+  if (user) go.set('u', user);
+  facts.forEach((v, k) => go.set(k, v));
+  const what = name ?? 'a cup';
+  const win = top ? `Win up to ${coins(top)} coins${game ? ` at ${game}` : ''}.` : game ? `A ${game} cup with friends.` : 'A cup with friends.';
+  const query = facts.toString();
+  return {
+    title: `🏆 ${by ? `${by} invited you to ${what}` : `You're invited to ${what}`} · Game Baithak`,
+    description: `${win} Free entry. Tap to join, no download. Code ${code}.`,
+    image: `${origin}/og/${top ? `cup-${top}` : 'cup'}.jpg`,
+    url: `${origin}/i/cup/${code}${query ? `?${query}` : ''}`,
+    go: `/?${go.toString()}`,
+    opening: name ?? 'the cup',
+  };
+}
+
+/** /i/friend/ravi_07?by=Ravi: play with me, and both of us get a reward */
+function friendCard(u: URL, user: string, origin: string): LinkCard {
+  const by = cleanName(u.searchParams.get('by'));
+  return {
+    title: `${by ? `${by} wants to play with you` : 'Come and play with me'} · Game Baithak`,
+    description: 'Ludo, Carrom, Chess, Bluff and many more games with friends. 1,000 coins after your first full game. Free, no download.',
+    image: `${origin}/og/default.jpg`,
+    url: `${origin}/i/friend/${user}`,
+    go: `/?${new URLSearchParams({ u: user, ...(by ? { by } : {}) }).toString()}`,
+    opening: 'Game Baithak',
+  };
+}
+
+/** the card of a cup or friend link; null for a room link */
+export function cardOf(u: URL, origin: string, gameName: (kind: string) => string | null): LinkCard | null {
+  const [kind, code] = partsOf(u);
+  if (kind === 'cup' && /^[a-z]{5}$/i.test(code)) return cupCard(u, code.toUpperCase(), origin, gameName);
+  const user = kind === 'friend' ? cleanUser(code.toLowerCase()) : null;
+  return user ? friendCard(u, user, origin) : null;
+}
+
+const DAY_MS = 86_400_000;
+
+/** /i/cup/CODE.ics?n=&at=&end=: the cup as a calendar entry with a reminder 15 minutes before (null: not such a link, or odd times) */
+export function icsOf(u: URL, origin: string): string | null {
+  const [kind, file] = partsOf(u);
+  const code = kind === 'cup' ? /^([a-z]{5})\.ics$/i.exec(file)?.[1].toUpperCase() : undefined;
+  const at = Number(u.searchParams.get('at'));
+  const end = Number(u.searchParams.get('end'));
+  if (!code || !Number.isSafeInteger(at) || !Number.isSafeInteger(end) || at < DAY_MS || at > 4e12 || end <= at || end - at > 2 * DAY_MS) return null;
+  const stamp = (t: number) => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const text = (s: string) => s.replace(/[\\;,]/g, (c) => `\\${c}`);
+  const link = `${origin}/i/cup/${code}`;
+  // a calendar line holds 75 bytes; the rest goes on the next one after a space
+  const fold = (line: string) => {
+    const rows = [''];
+    for (const ch of line) {
+      if (new TextEncoder().encode(rows[rows.length - 1] + ch).length > 74) rows.push(' ');
+      rows[rows.length - 1] += ch;
+    }
+    return rows.join('\r\n');
+  };
+  return (
+    [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Game Baithak//Cups//EN',
+      'BEGIN:VEVENT',
+      `UID:cup-${code}-${at}@gamebaithak`,
+      `DTSTAMP:${stamp(at)}`,
+      `DTSTART:${stamp(at)}`,
+      `DTEND:${stamp(end)}`,
+      `SUMMARY:${text(`🏆 ${cleanCupName(u.searchParams.get('n')) ?? 'Cup'} · Game Baithak`)}`,
+      `DESCRIPTION:${text(`Open the cup: ${link}`)}`,
+      `URL:${link}`,
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:The cup starts soon',
+      'TRIGGER:-PT15M',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ]
+      .map(fold)
+      .join('\r\n') + '\r\n'
+  );
+}
+
+// ---------- end of the part both apps share ----------
 
 /** https://host of this request, falling back to the production host */
 export function originOf(headers: Record<string, string | string[] | undefined>): string {
@@ -133,8 +306,21 @@ interface Res {
 }
 
 export default function handler(req: Req, res: Res): void {
-  const html = renderInvite(parseInvite(req.url ?? '/'), originOf(req.headers));
+  const url = new URL(req.url ?? '/', 'https://x.invalid');
+  const origin = originOf(req.headers);
   res.statusCode = 200;
+  const ics = icsOf(url, origin);
+  if (ics) {
+    // inline: iPhones show the entry with an Add button
+    res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+    res.setHeader('Content-Disposition', 'inline; filename="game-baithak-cup.ics"');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.end(ics);
+    return;
+  }
+  const card = cardOf(url, origin, (kind) => (Object.hasOwn(OG_GAMES, kind) ? OG_GAMES[kind][0] : null));
+  const html = card ? renderPage(card, card.title) : renderInvite(parseInvite(req.url ?? '/'), origin);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=86400');
   res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'");

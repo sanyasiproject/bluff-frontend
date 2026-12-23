@@ -10,6 +10,7 @@
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
     "test:invite": "node --test tools/invite-page.test.ts",
+    "test:cups": "node --test tools/cups-when.test.ts tools/cups-keep.test.ts",
     "og-images": "node tools/og-images.mjs",
     "avatars": "node tools/draw-characters.ts"
   },

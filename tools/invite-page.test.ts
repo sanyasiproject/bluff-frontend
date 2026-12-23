@@ -1,8 +1,9 @@
 // Tests for the invite preview function (api/i.ts); run: npm run test:invite (Node's test runner, no extra packages)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import handler, { cleanName, OG_GAMES, originOf, parseInvite, renderInvite } from '../api/i.ts';
+import { existsSync } from 'node:fs';
+import handler, { cleanCupName, cleanName, cleanUser, CUP_TOPS, OG_GAMES, originOf, parseInvite, renderInvite } from '../api/i.ts';
+import { CUP_PRIZE_FIRST, FRIEND_REWARD, GAME_CATALOG } from '../src/types.ts';
 
 const ORIGIN = 'https://bluff-frontend.vercel.app';
 const meta = (html: string, prop: string) => html.match(new RegExp(`<meta (?:property|name)="${prop}" content="([^"]*)"`))?.[1];
@@ -14,13 +15,11 @@ function run(url: string, headers: Record<string, string> = { host: 'bluff-front
 }
 
 test('every catalog game has a name, tagline and picture', () => {
-  const types = readFileSync(new URL('../src/types.ts', import.meta.url), 'utf8');
-  const catalog = [...types.matchAll(/kind: '([a-z0-9]+)', name: '([^']+)', emoji: '[^']*', tagline: '([^']+)'/g)];
-  assert.ok(catalog.length >= 18);
-  for (const [, kind, name, tagline] of catalog) {
-    assert.deepEqual(OG_GAMES[kind], [name, tagline], kind);
-    assert.ok(existsSync(new URL(`../public/og/${kind}.jpg`, import.meta.url)), `og/${kind}.jpg`);
+  for (const g of GAME_CATALOG) {
+    assert.deepEqual(OG_GAMES[g.kind], [g.name, g.tagline], g.kind);
+    assert.ok(existsSync(new URL(`../public/og/${g.kind}.jpg`, import.meta.url)), `og/${g.kind}.jpg`);
   }
+  assert.equal(Object.keys(OG_GAMES).length, GAME_CATALOG.length);
   assert.ok(existsSync(new URL('../public/og/default.jpg', import.meta.url)));
 });
 
@@ -75,7 +74,7 @@ test('bad values are dropped: unknown game, bad code, bad PIN', () => {
   assert.match(html, /url=\/\?room=ABCD">/);
   const noCode = run('/i/ludo/AB1D').body;
   assert.match(noCode, /content="0;url=\/">/);
-  assert.deepEqual(parseInvite('/i/LUDO/abcd?pin=12345'), { kind: 'ludo', code: 'ABCD', pin: null, by: null });
+  assert.deepEqual(parseInvite('/i/LUDO/abcd?pin=12345'), { kind: 'ludo', code: 'ABCD', pin: null, by: null, user: null });
 });
 
 test('origin comes from the forwarded host, never from junk', () => {
@@ -83,4 +82,70 @@ test('origin comes from the forwarded host, never from junk', () => {
   assert.equal(originOf({ host: 'localhost:3000', 'x-forwarded-proto': 'http' }), 'http://localhost:3000');
   assert.equal(originOf({ host: 'evil.com/"><script>' }), ORIGIN);
   assert.equal(renderInvite(parseInvite('/i/ludo/ABCD'), ORIGIN).includes('You&#39;re invited to play Ludo'), true);
+});
+
+// ---------- cups, "bring a friend" and the calendar file (the same tests in both apps) ----------
+
+test('a cup link shows who invites, the cup, its game and its prize', () => {
+  const html = run('/i/cup/ABCDE?by=Ravi&u=ravi_07&n=Diwali%20Cup&g=darts&p=24000').body;
+  assert.equal(meta(html, 'og:title'), '🏆 Ravi invited you to Diwali Cup · Game Baithak');
+  assert.equal(meta(html, 'og:description'), 'Win up to 24,000 coins at Darts. Free entry. Tap to join, no download. Code ABCDE.');
+  assert.equal(meta(html, 'og:image'), `${ORIGIN}/og/cup-24000.jpg`);
+  assert.equal(meta(html, 'og:url'), `${ORIGIN}/i/cup/ABCDE?n=Diwali+Cup&amp;g=darts&amp;p=24000`);
+  assert.match(html, /content="0;url=\/\?cup=ABCDE&amp;by=Ravi&amp;u=ravi_07&amp;n=Diwali\+Cup&amp;g=darts&amp;p=24000">/);
+  assert.equal(run('/api/i?kind=cup&code=abcde&by=Ravi&u=ravi_07&n=Diwali%20Cup&g=darts&p=24000').body, html);
+});
+
+test('a cup link with nothing but its code still works', () => {
+  const html = run('/i/cup/abcde').body;
+  assert.equal(meta(html, 'og:title'), '🏆 You&#39;re invited to a cup · Game Baithak');
+  assert.equal(meta(html, 'og:image'), `${ORIGIN}/og/cup.jpg`);
+  assert.match(html, /content="0;url=\/\?cup=ABCDE">/);
+});
+
+test('odd values in a cup link are dropped', () => {
+  const html = run(`/i/cup/ABCDE?n=${encodeURIComponent('"><img src=x onerror=alert(1)>Holi <b>Cup</b>')}&g=nope&p=999999&u=${encodeURIComponent('Bad User!')}`).body;
+  assert.doesNotMatch(html, /<img|onerror|<b>/);
+  assert.equal(meta(html, 'og:title'), '🏆 You&#39;re invited to Holi Cup · Game Baithak');
+  assert.equal(meta(html, 'og:image'), `${ORIGIN}/og/cup.jpg`);
+  assert.match(html, /content="0;url=\/\?cup=ABCDE&amp;n=Holi\+Cup">/);
+  assert.equal(cleanCupName('A'.repeat(60))?.length, 32);
+  assert.equal(cleanCupName('दिवाली कप 2026'), 'दिवाली कप 2026');
+  assert.equal(cleanUser('ravi_07'), 'ravi_07');
+  assert.equal(cleanUser('Ravi'), null);
+});
+
+test('every prize a cup can give has its picture', () => {
+  assert.deepEqual([...CUP_TOPS], [...CUP_PRIZE_FIRST]);
+  for (const name of ['cup', ...CUP_TOPS.map((t) => `cup-${t}`)]) assert.ok(existsSync(new URL(`../public/og/${name}.jpg`, import.meta.url)), `public/og/${name}.jpg`);
+});
+
+test('a "bring a friend" link opens the app and says who sent it', () => {
+  const html = run('/i/friend/ravi_07?by=Ravi').body;
+  assert.equal(meta(html, 'og:title'), 'Ravi wants to play with you · Game Baithak');
+  assert.match(meta(html, 'og:description') ?? '', new RegExp(`${FRIEND_REWARD.welcome.toLocaleString('en-IN')} coins after your first full game`));
+  assert.match(html, /content="0;url=\/\?u=ravi_07&amp;by=Ravi">/);
+  assert.match(run('/i/friend/x!').body, /content="0;url=\/">/);
+});
+
+test('a room link passes the sharer on, for the reward', () => {
+  assert.match(run('/i/ludo/ABCD?by=Priya&u=priya&pin=1234').body, /content="0;url=\/\?room=ABCD&amp;pin=1234&amp;by=Priya&amp;u=priya">/);
+  assert.match(run('/i/ludo/ABCD?by=Priya').body, /content="0;url=\/\?room=ABCD">/);
+});
+
+test('the calendar file has the time, a reminder and the link', () => {
+  const at = Date.UTC(2026, 11, 24, 15, 30);
+  const r = run(`/i/cup/ABCDE.ics?n=${encodeURIComponent('Diwali, Cup')}&at=${at}&end=${at + 3_600_000}`);
+  assert.match(r.headers['content-type'], /^text\/calendar/);
+  const lines = r.body.split('\r\n');
+  for (const want of ['BEGIN:VCALENDAR', 'DTSTART:20261224T153000Z', 'DTEND:20261224T163000Z', 'SUMMARY:🏆 Diwali Cup · Game Baithak', `URL:${ORIGIN}/i/cup/ABCDE`, 'TRIGGER:-PT15M', 'END:VCALENDAR'])
+    assert.ok(lines.includes(want), want);
+  assert.ok(lines.every((l) => Buffer.byteLength(l) <= 75), 'lines of at most 75 bytes');
+  // a long Hindi name is cut into short lines and reads back whole
+  const long = 'दिवाली की रात का बड़ा लूडो कप';
+  const folded = run(`/i/cup/ABCDE.ics?n=${encodeURIComponent(long)}&at=${at}&end=${at + 1}`).body;
+  assert.ok(folded.split('\r\n').every((l) => Buffer.byteLength(l) <= 75));
+  assert.ok(folded.replace(/\r\n /g, '').includes(`SUMMARY:🏆 ${long} · Game Baithak`));
+  // odd times: the cup's page instead of a file
+  for (const q of ['', '?at=1&end=2', `?at=${at}&end=${at}`, `?at=${at}&end=${at + 9 * 86_400_000}`]) assert.match(run(`/i/cup/ABCDE.ics${q}`).headers['content-type'], /text\/html/, q);
 });
