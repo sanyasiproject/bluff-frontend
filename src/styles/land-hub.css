@@ -299,3 +299,14 @@
     transform: translateY(-4px);
   }
 }
+
+/* the smallest phones held sideways: the dock keeps to one row, or it leaves no room for the game tiles */
+@media (orientation: landscape) and (max-width: 639px) {
+  .home-bottom > .home-dock {
+    --dock-w: 58px;
+    flex-wrap: nowrap;
+    gap: 0;
+    padding-right: 4px;
+    padding-left: 4px;
+  }
+}
