@@ -316,7 +316,6 @@
   bottom: 5px;
   width: 25px;
   height: 25px;
-  font-size: 14px;
 }
 
 .nt-feature-top > .lx-i {
@@ -432,8 +431,7 @@
       bottom: 0;
       width: 16px;
       height: 16px;
-      border-width: 1px;
-      font-size: 10px;
+      --lip: 1px;
     }
   }
 }
