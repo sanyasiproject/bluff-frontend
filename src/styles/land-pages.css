@@ -599,6 +599,13 @@
     gap: 4px;
   }
 
+  /* Claim all beside the bar, over its three lines */
+  .lp-pass .pass-head > .pass-all-btn {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+    min-width: 150px;
+  }
+
   .lp-pass .pass-head-tier {
     font-size: clamp(22px, calc(var(--u) * 4.6), 32px);
   }
@@ -692,6 +699,18 @@
 
   .lp-pass .pass-tier-state {
     min-height: 24px;
+  }
+}
+
+/* narrow phones: Claim all takes the place of the how-text, so the card keeps its height and the tiers their Claim buttons */
+@media (orientation: landscape) and (max-width: 620px) {
+  .lp-pass .pass-head > .pass-all-btn {
+    grid-column: 2;
+    grid-row: auto;
+  }
+
+  .lp-pass .pass-head:has(> .pass-all-btn) > .pass-how {
+    display: none;
   }
 }
 
