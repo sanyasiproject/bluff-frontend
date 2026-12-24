@@ -11,6 +11,7 @@ import { AdminSwitches } from './AdminSwitches';
 import { AdminGames } from './AdminGames';
 import { AdminEconomy } from './AdminEconomy';
 import { AdminCups } from './AdminCups';
+import { AdminUsage, useUsageWarnings } from '../usage/AdminUsage';
 import { AdminRooms, takeBackToRooms } from './AdminRooms';
 import { AdminUserPage } from './AdminUserPage';
 import { BackButton } from './BackButton';
@@ -223,8 +224,9 @@ export function AdminPanel({ auth, onBack, onWatch }: { auth: Auth; onBack: () =
   const [error, setError] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   /** Stats first; Users is the search; back from watching a room, Rooms */
-  const [tab, setTab] = useState<'stats' | 'users' | 'switches' | 'games' | 'economy' | 'rooms' | 'cups'>(() => (takeBackToRooms() ? 'rooms' : 'stats'));
+  const [tab, setTab] = useState<'stats' | 'users' | 'switches' | 'games' | 'economy' | 'rooms' | 'cups' | 'usage'>(() => (takeBackToRooms() ? 'rooms' : 'stats'));
   /** where Stats puts its Refresh button, in the header */
+  const warnings = useUsageWarnings(auth.token);
   const [slot, setSlot] = useState<HTMLSpanElement | null>(null);
   useBack(onBack);
 
@@ -277,6 +279,10 @@ export function AdminPanel({ auth, onBack, onWatch }: { auth: Auth; onBack: () =
           <button role="tab" className={cx(tab === 'cups' && 'on')} aria-selected={tab === 'cups'} onClick={() => setTab('cups')}>
             🏆 Cups
           </button>
+          <button role="tab" className={cx(tab === 'usage' && 'on')} aria-selected={tab === 'usage'} onClick={() => setTab('usage')}>
+            <span>📈 Usage</span>
+            {warnings > 0 && <span className="hu-mark" data-no-translate>{warnings}</span>}
+          </button>
         </div>
         <span className="grow" />
         <span className="admin-head-slot" ref={setSlot} />
@@ -293,6 +299,7 @@ export function AdminPanel({ auth, onBack, onWatch }: { auth: Auth; onBack: () =
       {tab === 'economy' && <AdminEconomy auth={auth} onOpenUser={setOpenId} />}
       {tab === 'rooms' && <AdminRooms auth={auth} onWatch={onWatch} />}
       {tab === 'cups' && <AdminCups auth={auth} onLeave={onBack} />}
+      {tab === 'usage' && <AdminUsage token={auth.token} />}
 
       {/* landscape: app switches on the left, the user list on the right */}
       <div className="lp2-admin" hidden={tab !== 'users'}>

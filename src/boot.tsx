@@ -9,6 +9,7 @@ import { unlockSpeech } from './lib/speech';
 import { startI18n } from './lib/i18n/dom';
 import { autoFullscreen } from './lib/orientation';
 import { startTurnedScroll } from './lib/turnedScroll';
+import { countNewBuild } from './usage/newBuild';
 
 for (const type of ['click', 'touchend'] as const) {
   window.addEventListener(type, unlockSpeech, { once: true, capture: true });
@@ -23,6 +24,7 @@ startTurnedScroll();
 
 // Hindi, when chosen, is applied over the rendered page
 startI18n();
+countNewBuild('wide');
 
 // dev only: ?art=1 / ?ogCard / ?ludoPreview / ?chessPreview / ?carromPreview / ?bombPreview / ?seaPreview / ?gomokuPreview / ?sikkaPreview / ?bingoPreview / ?tapuPreview / ?sprintPreview / ?gotiPreview / ?navaPreview / ?rastaPreview / ?ankPreview / ?ultimatePreview / ?wordhuntPreview / ?snakesPreview / ?rmcsPreview / ?homePreview / ?lobbyPreview / ?cupsPreview / ?looksPreview / ?supportPreview show screens on fake data (no server); dropped from production builds
 const q = new URLSearchParams(location.search);
