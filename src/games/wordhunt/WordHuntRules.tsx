@@ -5,7 +5,7 @@ export function wordHuntRuleLines(config?: GameConfig): string[] {
   const grid = config ? gameOpt<number>(config, 'grid') : null;
   const time = config ? gameOpt<number>(config, 'time') : null;
   return [
-    `2 to 4 players, everyone at once, English words. 3 rounds; each round everyone gets the same ${grid ? `${grid} × ${grid}` : '4 × 4 or 5 × 5'} letter grid.`,
+    `2 to 8 players, everyone at once, English words. 3 rounds; each round everyone gets the same ${grid ? `${grid} × ${grid}` : '4 × 4 or 5 × 5'} letter grid.`,
     `Drag through touching letters (across, down or diagonal) to make words, using each tile once. ${time ? `${time} seconds a round.` : '90, 120 or 180 seconds a round (host picks).'}`,
     'Words need 3+ letters on 4 × 4, 4+ letters on 5 × 5. "Qu" is one tile.',
     'Points: 3–4 letters 1, 5 letters 2, 6 letters 3, 7 letters 5, 8 or more 11.',

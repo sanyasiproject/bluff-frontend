@@ -12,7 +12,7 @@ export function gotiRuleLines(): string[] {
     'Classic: kings step one square. Russian and International: kings fly along diagonals and men also capture backward.',
     'International: take the most pieces you can.',
     "You lose when you can't move.",
-    'Draw by agreement, the same position three times, or 40 moves each with no capture (International: 25).',
+    'Draw by agreement, the same position three times, or 40 moves each with only kings moving and no capture (International: 25).',
     'White moves first.',
   ];
 }

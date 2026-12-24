@@ -7,7 +7,7 @@ export function bombRuleLines(config?: GameConfig): string[] {
   const hearts = config ? gameOpt<number>(config, 'hearts') : null;
   const speed = config ? gameOpt<string>(config, 'speed') : null;
   return [
-    `2 to 4 players, everyone at once. Everyone starts with ${hearts ?? '2 or 3'} hearts.`,
+    `2 to 8 players, everyone at once. Everyone starts with ${hearts ?? '2 or 3'} hearts.`,
     `A lit bomb starts with a random player. Its fuse is secret (${speed === 'fast' ? '8 to 20' : speed === 'normal' ? '12 to 30' : '12 to 30, or 8 to 20 on Fast,'} seconds).`,
     'The holder gets a quick task: a sum, the bigger number, the ink colour, the odd one out, counting dots or an arrow. One tap answers it.',
     'Right: the bomb flies to the next player round the table, who gets a new task at once. Wrong: the bomb shakes for a moment and a new task comes.',

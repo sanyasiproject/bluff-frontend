@@ -26,12 +26,20 @@ interface Props {
   onClose: () => void;
 }
 
-/** the practice lesson for a game: Ludo has its own board lesson, the card games a scripted game */
+/** games with a 1-minute practice round */
+export const hasPractice = (kind: GameKind): boolean => kind === 'ludo' || LESSONS[kind].length > 0;
+
+/** the practice round alone: Ludo has its own board lesson, the card games a scripted game */
+export function PracticePage(props: Props) {
+  return props.game === 'ludo' ? <LudoLesson onDone={props.onDone} onClose={props.onClose} /> : <CardTutorialPage {...props} />;
+}
+
+/** the help of a game: its played examples; without them its practice round or rules */
 export function TutorialPage(props: Props) {
   if (hasLearn(props.game)) return <LearnPage kind={props.game} onClose={props.onDone} />;
   if (props.game === 'rang') return <HowToPlay config={RANG_RULES} onClose={props.onDone} />;
   if (isPlugged(props.game) && props.game !== 'ludo') return <RulesSheet game={props.game} onDone={props.onDone} onClose={props.onClose} />;
-  return props.game === 'ludo' ? <LudoLesson onDone={props.onDone} onClose={props.onClose} /> : <CardTutorialPage {...props} />;
+  return <PracticePage {...props} />;
 }
 
 /** a scripted practice game against Raju 🤖: each step waits for one exact tap */

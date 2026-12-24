@@ -13,7 +13,7 @@ export function spikesRuleLines(config?: GameConfig): string[] {
     `Hide behind a crate on the far side from the wall: the squares in its shadow stay clear (green). Even half a body in the red gets hit. A hit costs a ❤️; you have ${SPIKES_LIVES}, and a second of safety after each hit.`,
     ...(size === null || size >= 8 ? ['On 8 × 8 and 10 × 10 the crates move about every 40 seconds: dashed outlines show where they land 2 seconds before, and they never land on a player.'] : []),
     'No spot is safe from every side: wherever you stand, at least one wall reaches you, so keep moving.',
-    'At 0 hearts you are out and float round as a ghost 👻. Last one standing wins; players out on the same strike share the place. After 3 minutes, most hearts left wins.',
+    'At 0 hearts you are out: a ghost 👻 who can only watch. Last one standing wins; players out on the same strike share the place. After 3 minutes, most hearts left wins.',
   ];
 }
 

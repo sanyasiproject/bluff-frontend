@@ -8,7 +8,9 @@ type Out = { type: 'chunk' | 'asset'; fileName: string; name?: string; names?: s
 /** the 9 offline games' tables: taken with everything they load later */
 const TABLES = /\/src\/games\/(ludo\/LudoTable|snakes\/SnakesTable|chess\/ChessTable|gomoku\/GomokuTable|uttt\/UtttTable|dots\/DotsTable|colorwar\/ColorWarTable|carrom\/CarromTable|darts\/DartsTable)\.tsx$/;
 /** the app itself (boot) and the offline screens' chunk (with the engine): taken with what they import at once */
-const SCREENS = /\/src\/(offline\/|boot\.tsx$|lib\/i18n\/)/;
+const SCREENS = /\/src\/(offline\/|boot\.tsx$|lib\/i18n\/(?!hi\.learn\.))/;
+/** the ⓘ samples of 50 games and their Hindi: only downloaded when opened */
+const SAMPLES = /\/src\/(learn\/(games|boards)\/|lib\/i18n\/hi\.learn\.)/;
 /** files from public/ the app shell shows */
 const STATIC = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icons/icon-192.png', '/icons/apple-touch-icon.png'];
 
@@ -23,7 +25,7 @@ export function swPrecache(): Plugin {
       const walk = (name: string, deep: boolean) => {
         if (want.has(name)) return;
         const f = byName.get(name);
-        if (!f) return;
+        if (!f || SAMPLES.test(f.facadeModuleId ?? '')) return;
         want.add(name);
         if (f.type !== 'chunk') return;
         for (const c of f.viteMetadata?.importedCss ?? []) want.add(c);

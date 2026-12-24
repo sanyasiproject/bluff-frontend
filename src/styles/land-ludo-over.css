@@ -304,6 +304,15 @@
   text-align: center;
 }
 
+/* its own panel: the games behind don't show through the words */
+.modal.lu-lesson {
+  padding: 0;
+  border: 1.5px solid var(--lo-gold, #ffd75e);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #2b2066, #170f40);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
 .lu-lesson h3,
 .lu-lesson p {
   margin: 0;

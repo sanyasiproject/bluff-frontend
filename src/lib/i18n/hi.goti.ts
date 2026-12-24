@@ -97,8 +97,8 @@ export const D: Dict = {
     'क्लासिक: राजा एक घर चलता है। रूसी और इंटरनेशनल: राजा तिरछी लाइन पर दूर तक उड़ता है और गोटियाँ पीछे भी काटती हैं।',
   'International: take the most pieces you can.': 'इंटरनेशनल: जितनी ज़्यादा गोटियाँ काट सको, काटो।',
   "You lose when you can't move.": 'जब चाल न बचे तो आप हार जाते हो।',
-  'Draw by agreement, the same position three times, or 40 moves each with no capture (International: 25).':
-    'बराबरी: दोनों की सहमति से, एक ही हालत तीन बार, या दोनों की 40 चालें बिना काटे (इंटरनेशनल: 25)।',
+  'Draw by agreement, the same position three times, or 40 moves each with only kings moving and no capture (International: 25).':
+    'बराबरी: दोनों की सहमति से, एक ही हालत तीन बार, या दोनों की 40-40 चालें जिनमें सिर्फ़ राजा चलें और कुछ न कटे (इंटरनेशनल: 25)।',
   'White moves first.': 'सफ़ेद पहले चलता है।',
 };
 

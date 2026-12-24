@@ -49,7 +49,7 @@ export const D: Dict = {
   '🏆 Last one standing: you!': '🏆 आख़िर तक बचे: आप!',
   // rules
   'Points: apple, orange and banana 1, grapes and mango 2, melon 3.': 'अंक: सेब, संतरा और केला 1, अंगूर और आम 2, तरबूज़ 3।',
-  'At 0 hearts you are out and float round as a ghost 👻. Last one standing wins; players out on the same strike share the place.': '0 दिल होने पर आप बाहर और भूत 👻 बनकर घूमते हैं। आख़िर तक बचा खिलाड़ी जीतता है; एक ही वार में बाहर हुए खिलाड़ी जगह बाँटते हैं।',
+  'At 0 hearts you are out: a ghost 👻 who can only watch. Last one standing wins; players out on the same strike share the place.': '0 दिल होने पर आप बाहर: भूत 👻 बनकर सिर्फ़ देख सकते हैं। आख़िर तक बचा खिलाड़ी जीतता है; एक ही वार में बाहर हुए खिलाड़ी जगह बाँटते हैं।',
   // reaction duel and free movement (rebuild)
   'Fastest sword takes the fruit. Never cut the magnet!': 'सबसे तेज़ तलवार फल ले जाती है। चुंबक कभी मत काटो!',
   Rounds: 'राउंड',
@@ -78,7 +78,7 @@ export const D: Dict = {
   'Fair on any internet: your reaction is timed on your own phone, from the moment the item shows to your tap. Tapping before it shows does nothing.': 'हर इंटरनेट पर बराबर: आपका रिएक्शन आपके अपने फ़ोन पर गिना जाता है, चीज़ दिखने से आपके टैप तक। दिखने से पहले टैप करने से कुछ नहीं होता।',
   'The gap before each item changes, so you can’t guess it. Highest score after the last item wins; equal scores share the place.': 'हर चीज़ से पहले का इंतज़ार बदलता रहता है, तो अंदाज़ा नहीं लगा सकते। आख़िरी चीज़ के बाद सबसे ज़्यादा स्कोर जीतता है; बराबर स्कोर वाले जगह बाँटते हैं।',
   'Run freely, any direction: touch anywhere and drag, and a joystick appears under your thumb; drag further to run faster. On a keyboard, the arrow keys or WASD. Players can pass through each other, not through crates.': 'किसी भी दिशा में खुलकर दौड़ो: कहीं भी छूकर खींचो, अंगूठे के नीचे जॉयस्टिक आ जाता है; ज़्यादा खींचो तो तेज़ दौड़ो। कीबोर्ड पर तीर या WASD। खिलाड़ी एक-दूसरे के आर-पार जा सकते हैं, बक्सों के नहीं।',
-  'At 0 hearts you are out and float round as a ghost 👻. Last one standing wins; players out on the same strike share the place. After 3 minutes, most hearts left wins.': '0 दिल होने पर आप बाहर और भूत 👻 बनकर घूमते हैं। आख़िर तक बचा खिलाड़ी जीतता है; एक ही वार में बाहर हुए खिलाड़ी जगह बाँटते हैं। 3 मिनट के बाद सबसे ज़्यादा दिल वाला जीतता है।',
+  'At 0 hearts you are out: a ghost 👻 who can only watch. Last one standing wins; players out on the same strike share the place. After 3 minutes, most hearts left wins.': '0 दिल होने पर आप बाहर: भूत 👻 बनकर सिर्फ़ देख सकते हैं। आख़िर तक बचा खिलाड़ी जीतता है; एक ही वार में बाहर हुए खिलाड़ी जगह बाँटते हैं। 3 मिनट के बाद सबसे ज़्यादा दिल वाला जीतता है।',
 };
 
 export const P: Pattern[] = [

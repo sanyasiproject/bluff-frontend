@@ -1,14 +1,18 @@
-// "See how to play" samples: every case is short, its sums are right, the signs match the points, it draws, and every line has Hindi. Run: npm run test:learn
+// "See how to play" samples: every game has one, every case is short, its sums are right, the signs match the points, it draws, and every line has Hindi. Run: npm run test:learn (one game: LEARN=ludo npm run test:learn)
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { createServer, type ViteDevServer } from 'vite';
+import type { Dict, Pattern } from '../src/lib/i18n/types.ts';
 import type { LearnGame } from '../src/learn/types.ts';
+import type { GameInfo } from '../src/types.ts';
 
-const KINDS = ['barsaat', 'chess', 'hadd', 'hawa', 'jhoomar'];
+const KINDS = readdirSync(new URL('../src/learn/boards/', import.meta.url)).map((f) => f.replace('.tsx', ''));
 let vite: ViteDevServer;
-let translate: (text: string) => string | null;
+let hindi: { translateLine: (text: string) => string | null; addHindi: (more: Dict, patterns: Pattern[]) => void };
+let words: { HI_DICT: Map<string, string>; HI_PATTERNS: Pattern[] };
 
 before(async () => {
   // the boards belong to the page: just enough of one for their modules to load
@@ -16,7 +20,8 @@ before(async () => {
   const store = { getItem: () => null, setItem() {}, removeItem() {} };
   for (const [k, v] of Object.entries({ window: { ...page, localStorage: store, sessionStorage: store }, history: page.history, localStorage: store, sessionStorage: store, matchMedia: page.matchMedia, Element: class {} })) if (!(k in globalThis)) Object.defineProperty(globalThis, k, { value: v, configurable: true });
   vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } });
-  translate = (await vite.ssrLoadModule('/src/lib/i18n/translate.ts')).translateLine;
+  hindi = (await vite.ssrLoadModule('/src/lib/i18n/translate.ts')) as typeof hindi;
+  words = (await vite.ssrLoadModule('/src/lib/i18n/hi.ts')) as typeof words;
 });
 after(() => vite.close());
 
@@ -31,8 +36,14 @@ const value = (text: string): number => {
 };
 const near = (a: number, b: number) => Math.abs(a - b) <= 0.06;
 
+test('every game has a sample', async () => {
+  const { GAME_CATALOG } = (await vite.ssrLoadModule('/src/types.ts')) as { GAME_CATALOG: readonly GameInfo[] };
+  const { hasLearn } = (await vite.ssrLoadModule('/src/learn/index.ts')) as { hasLearn: (kind: string) => boolean };
+  assert.deepEqual(GAME_CATALOG.map((g) => g.kind).filter((k) => !KINDS.includes(k) || !hasLearn(k)), []);
+});
+
 for (const kind of KINDS)
-  test(`${kind}: every case`, async () => {
+  test(`${kind}: every case`, { skip: !!process.env.LEARN && process.env.LEARN !== kind }, async () => {
     const game: LearnGame = (await vite.ssrLoadModule(`/src/learn/games/${kind}.ts`)).default;
     const bad: string[] = [];
     const lines = new Set([game.goal, ...game.seats.map((s) => s.name)]);
@@ -53,6 +64,7 @@ for (const kind of KINDS)
         if (s.say.length > 118) bad.push(`${at}: a long line`);
         const [left, right] = (s.sum ?? '').split('=').map(value);
         if (right !== undefined && !Number.isNaN(left) && !Number.isNaN(right) && !near(left, right)) bad.push(`${at}: wrong sum "${s.sum}"`);
+        if (s.score && s.score.length > game.seats.length) bad.push(`${at}: more points than players`);
         if (was && s.score)
           s.score.forEach((now, seat) => {
             const signs = (s.pops ?? []).filter((p) => p.seat === seat).reduce((sum, p) => sum + value(p.text), 0);
@@ -66,7 +78,12 @@ for (const kind of KINDS)
         }
       });
     }
-    // numbers and signs alone need no Hindi
-    for (const line of lines) if (/[A-Za-z]{2,}/.test(line) && /[A-Za-z]{2,}/.test((translate(line) ?? line).replace(/2 vs 2|\b[A-H][1-9]\b/g, ''))) bad.push(`no Hindi: ${line}`);
+    // only this game's Hindi beside the app's own, as when its page opens; numbers and signs alone need none
+    const own = (await vite.ssrLoadModule(`/src/lib/i18n/hi.learn.${kind}.ts`)) as { D: Dict; P: Pattern[] };
+    const known = new Set(words.HI_DICT.keys());
+    hindi.addHindi(own.D, own.P);
+    for (const line of lines) if (/[A-Za-z]{2,}/.test(line) && /[A-Za-z]{2,}/.test((hindi.translateLine(line) ?? line).replace(/2 vs 2|\b[A-H][1-9]\b/g, ''))) bad.push(`no Hindi: ${line}`);
+    for (const key of [...words.HI_DICT.keys()]) if (!known.has(key)) words.HI_DICT.delete(key);
+    words.HI_PATTERNS.splice(0, own.P.length);
     assert.deepEqual(bad, []);
   });
