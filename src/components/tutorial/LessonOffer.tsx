@@ -2,6 +2,7 @@ import '../../styles/tutorial.css';
 import { gameName } from '../../lib/tutorial';
 import { gameInfo, isPlugged, type GameKind } from '../../types';
 import { Backdrop } from '../Overlays';
+import { hasLearn } from '../../learn';
 import { listedGames, useSettings } from '../../lib/settings';
 
 /** lobby: the first time someone plays this game, the practice lesson is offered once */
@@ -15,13 +16,13 @@ export function LessonOffer({ game, onPractice, onSkip }: { game: GameKind; onPr
           {gameInfo(game).emoji}
         </span>
         <h3>First time playing {gameName(game)}?</h3>
-        <p className="muted">{`${game === 'ludo' ? 'Learn it in 1 minute: a short walk round the board.' : sheetOnly ? 'The rules in 30 seconds.' : 'Learn it in 1 minute with a practice game against Raju 🤖.'} You can open it again any time from 📘 How to play.`}</p>
+        <p className="muted">{hasLearn(game) ? 'See it on the board with short examples. You can open them again any time with the ⓘ on the game.' : `${game === 'ludo' ? 'Learn it in 1 minute: a short walk round the board.' : sheetOnly ? 'The rules in 30 seconds.' : 'Learn it in 1 minute with a practice game against Raju 🤖.'} You can open it again any time from 📘 How to play.`}</p>
         <div className="confirm-actions">
           <button className="btn ghost" onClick={onSkip}>
             Skip
           </button>
           <button className="btn primary" onClick={onPractice}>
-            {sheetOnly ? 'Show the rules' : 'Practice now'}
+            {hasLearn(game) ? 'Show me' : sheetOnly ? 'Show the rules' : 'Practice now'}
           </button>
         </div>
       </div>
@@ -38,12 +39,13 @@ export function LessonChooser({ onPick, onClose }: { onPick: (game: GameKind) =>
   return (
     <Backdrop onClose={onClose}>
       <h3>📘 How to play</h3>
-      <p className="muted small">Pick a game: a 1-minute practice round, or its rules in 30 seconds.</p>
+      <p className="muted small">Pick a game: a 1-minute practice round, short played examples, or the rules.</p>
       <div className="tut-choices">
         {ordered.map((g) => (
           <button key={g.kind} className="option" onClick={() => onPick(g.kind)}>
             <b>{`${g.emoji} ${g.name}`}</b>
             <span>{g.tagline}</span>
+            {hasLearn(g.kind) && <em className="lx-has">▶️ With examples</em>}
           </button>
         ))}
       </div>

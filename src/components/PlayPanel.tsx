@@ -4,6 +4,7 @@ import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
 import { PriceBox } from '../coins/PriceTag';
 import { openCup } from '../cups/nav';
+import { LearnButton } from '../learn/LearnButton';
 import { useSettings } from '../lib/settings';
 import { gameInfo, type GameKind } from '../types';
 import type { Auth } from '../useAuth';
@@ -161,6 +162,7 @@ export function PlayPanel(p: Props) {
                   {info.minPlayers === info.maxPlayers ? info.maxPlayers : `${info.minPlayers}–${info.maxPlayers}`} players
                 </small>
               </span>
+              <LearnButton kind={info.kind} className="inline end" />
             </div>
             {/* what the game costs; a guest can still open the room (the host can switch games there) */}
             <PriceBox s={settings} kind={info.kind} coins={auth.user?.coins ?? null} />

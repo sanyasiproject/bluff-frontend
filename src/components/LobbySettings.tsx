@@ -1,6 +1,8 @@
 import '../styles/game-suggest.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { GameArt } from '../art/GameArt';
+import { hasLearn } from '../learn';
+import { LearnButton } from '../learn/LearnButton';
 import { Icon } from '../art/icons';
 import { anyPriced, priceOf, talkCost } from '../coins/prices';
 import { PriceTag } from '../coins/PriceTag';
@@ -296,6 +298,7 @@ function GameBrowse({ view, isBluff }: { view: RoomView; isBluff: boolean }) {
                 desc={GAME_DESC[g.kind] ?? g.tagline}
                 onClick={() => (open ? setPick(on || pick === g.kind ? null : g.kind) : setOpen(true))}
               />
+              <LearnButton kind={g.kind} className="on-art" config={on ? view.config : undefined} />
               {pick === g.kind && canSay && (
                 <button type="button" className={cx('sg-btn', cost.price > 0 && 'priced', cant && 'cn-off')} disabled={cant} onClick={() => void suggest(g)}>
                   {cost.price > 0 ? `💬 Suggest · 🪙 ${tagCoins(cost.price)}` : '💬 Suggest'}
@@ -428,8 +431,8 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
               const pick = { ...view.config, game: g.kind };
               const cap = seatLimitOf(g.kind, seatRulesOf(pick, !!view.cupMatch)) * (lobbySides({ ...view, config: pick }) ? 2 : 1);
               return (
+              <div key={g.kind} className="sg-tile">
               <Option
-                key={g.kind}
                 on={view.config.game === g.kind || (g.kind === 'bluff' && isBluff)}
                 disabled={view.players.length > cap}
                 title={`${g.emoji} ${g.name}${gameIsNew(settings, g) ? ' 🆕' : ''}`}
@@ -451,6 +454,8 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
                   setGamesOpen(false);
                 }}
               />
+              <LearnButton kind={g.kind} className="on-art" config={g.kind === view.config.game ? view.config : undefined} />
+              </div>
               );
             })}
           </div>
@@ -713,7 +718,7 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
 
       {!rang && show('help') && (
         <button className="link-btn tut-link" onClick={() => setLesson(view.config.game)}>
-          📘 How to play: 1-minute practice game
+          {hasLearn(view.config.game) ? '▶️ See how to play, with examples' : '📘 How to play: 1-minute practice game'}
         </button>
       )}
       {show('help') && (

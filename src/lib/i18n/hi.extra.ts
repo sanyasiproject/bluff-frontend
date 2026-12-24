@@ -97,7 +97,6 @@ export const D: Dict = {
   'Learn it in 1 minute: a short walk round the board. You can open it again any time from 📘 How to play.': '1 मिनट में सीखें: बोर्ड का एक छोटा चक्कर। 📘 कैसे खेलें से कभी भी फिर खोल सकते हैं।',
   'The rules in 30 seconds. You can open it again any time from 📘 How to play.': '30 सेकंड में नियम। 📘 कैसे खेलें से कभी भी फिर खोल सकते हैं।',
   'Practice now': 'अभी अभ्यास करें',
-  'Pick a game: a 1-minute practice round, or its rules in 30 seconds.': 'एक गेम चुनें: 1 मिनट का अभ्यास, या 30 सेकंड में उसके नियम।',
   'Wait for Raju…': 'Raju का इंतज़ार करें…',
   'Tap the one that glows': 'चमकते वाले पर टैप करें',
   'Practice ·': 'अभ्यास ·',

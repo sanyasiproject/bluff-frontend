@@ -8,6 +8,7 @@ import { cx } from '../lib/cards';
 import { FEATURE_ROTATE_MS, useFeatureRotation, useFeatureSwipe } from '../lib/featureRotation';
 import { gameIsNew, listedGames, useSettings } from '../lib/settings';
 import { homeOrder } from '../lib/favGames';
+import { LearnButton } from '../learn/LearnButton';
 import { GAME_CATALOG, gameInfo, type GameKind, type PublicSettings, type PublicUser } from '../types';
 import '../styles/feature-rotate.css';
 
@@ -79,6 +80,7 @@ export function HomeFeatured({ kind: start, onPlay, onCode, chip, user = null }:
       <div className="nt-feature-top">
         {isNew ? <span className="nt-badge new">New</span> : <span className="nt-badge">Featured</span>}
         {chip}
+        <LearnButton kind={kind} onPlay={onPlay} />
       </div>
       <div className="nt-feature-body">
         <div key={`txt-${kind}`} className="nt-feature-text nt-feature-swap">

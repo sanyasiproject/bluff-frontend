@@ -36,6 +36,8 @@ const LudoPreview = !import.meta.env.DEV
     ? lazy(() => import('./art/OgCard').then((m) => ({ default: m.OgCard })))
     : q.has('ludoPreview')
     ? lazy(() => import('./games/ludo/preview').then((m) => ({ default: m.LudoPreview })))
+    : q.has('learnPreview')
+    ? lazy(() => import('./learn/preview').then((m) => ({ default: m.LearnPreview })))
     : q.has('snakesPreview')
     ? lazy(() => import('./games/snakes/preview').then((m) => ({ default: m.SnakesPreview })))
     : q.has('dartsPreview')

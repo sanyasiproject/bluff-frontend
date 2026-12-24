@@ -38,6 +38,21 @@
   opacity: 1;
 }
 
+.lock-short {
+  display: none;
+}
+
+/* small phones: a short label leaves room for the game's name and its ⓘ */
+@media (max-width: 900px) {
+  .room-top .lock-long {
+    display: none;
+  }
+
+  .room-top .lock-short {
+    display: inline;
+  }
+}
+
 .preset-save {
   display: flex;
   gap: 8px;

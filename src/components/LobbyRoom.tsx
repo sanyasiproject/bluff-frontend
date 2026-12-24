@@ -6,6 +6,7 @@ import { Icon } from '../art/icons';
 import { startCost } from '../coins/prices';
 import { cx } from '../lib/cards';
 import { compactCoins } from '../lib/coins';
+import { LearnButton } from '../learn/LearnButton';
 import { inviteLink, inviteMessage, inviteText } from '../lib/invite';
 import { APP_NAME, gameInfo, levelOf, seatLimitOf, seatRulesOf, type PublicPlayer, type RoomView } from '../types';
 import type { Auth } from '../useAuth';
@@ -74,7 +75,7 @@ const gameChip = (v: RoomView) => (
     <span className="room-chip-art" aria-hidden>
       <GameArt kind={v.config.game} />
     </span>
-    {gameInfo(v.config.game).name}
+    <span className="room-chip-name">{gameInfo(v.config.game).name}</span>
   </>
 );
 
@@ -341,7 +342,10 @@ export function LobbyRoom(props: Props) {
           <small>Room</small>
           <b data-no-translate>{view.code}</b>
         </button>
-        <span className="room-chip game">{gameChip(view)}</span>
+        <span className="room-chip game">
+          {gameChip(view)}
+          <LearnButton kind={view.config.game} config={view.config} className="inline" />
+        </span>
         <LockChip view={view} actions={actions} isHost={isHost} />
         {props.banner && (
           <button type="button" className={cx('room-chip mode', ranked && 'ranked')} onClick={() => setDrawer(true)}>

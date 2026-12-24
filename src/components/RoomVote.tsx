@@ -195,7 +195,15 @@ export function LockChip({ view, actions, isHost }: { view: RoomView; actions: A
         onClick={() => (setPin(cur ?? ''), setOpen(true))}
         aria-label={view.locked ? 'Locked with a PIN' : 'Lock with PIN'}
       >
-        {view.locked ? (isHost && cur ? <>🔒 <span data-no-translate>{cur}</span></> : '🔒 Locked') : '🔒 Lock with PIN'}
+        {view.locked && isHost && cur ? (
+          <>🔒 <span data-no-translate>{cur}</span></>
+        ) : (
+          // small phones show the short label (land-private.css)
+          <>
+            <span className="lock-long">{view.locked ? '🔒 Locked' : '🔒 Lock with PIN'}</span>
+            <span className="lock-short">{view.locked ? '🔒' : '🔒 PIN'}</span>
+          </>
+        )}
       </button>
       {open && (
         <Backdrop center onClose={() => setOpen(false)} panel="pin-ask">

@@ -310,6 +310,23 @@
   }
 }
 
+/* ---------- the ⓘ on Home's boxes and its big card ---------- */
+.nt-home .hub-cell > .lx-i {
+  right: 5px;
+  bottom: 5px;
+  width: 25px;
+  height: 25px;
+  font-size: 14px;
+}
+
+.nt-feature-top > .lx-i {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  flex: none;
+  margin-left: auto;
+}
+
 /* ---------- Home on a short screen (a phone sideways with the browser's bar) ---------- */
 /* the rail is too low for the picture over the words: the picture fills the tile and the name sits on it, so its price always shows */
 @media (orientation: landscape) {
@@ -361,6 +378,10 @@
       font-size: 13px;
     }
 
+    .nt-home .hub-cell > .lx-i {
+      bottom: 30px;
+    }
+
     .nt-home .hub-cell:has(> .fav-game) .hub-art > .hub-new {
       left: 32px;
     }
@@ -393,10 +414,36 @@
       letter-spacing: -0.01em;
     }
   }
+
+  /* the smallest phones: under the price, both close to the tile's edge */
+  @container (max-height: 100px) {
+    .nt-home .hub-art > .cn-tag {
+      top: 0;
+      padding-block: 0;
+    }
+
+    .nt-home .hub-name {
+      max-width: calc(100% - 16px);
+      font-size: 11px;
+    }
+
+    .nt-home .hub-cell > .lx-i {
+      right: 4px;
+      bottom: 0;
+      width: 16px;
+      height: 16px;
+      border-width: 1px;
+      font-size: 10px;
+    }
+  }
 }
 
 /* the big card there: Play and "Have a code?" side by side, so the code button isn't cut off */
 @media (orientation: landscape) and (max-height: 340px) {
+  .nt-feature {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .nt-feature .nt-feature-actions {
     flex-wrap: nowrap;
     gap: 6px;

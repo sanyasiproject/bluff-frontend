@@ -8,6 +8,8 @@ import { isPlugged, RANKS, type GameConfig, type GameKind, type Rank } from '../
 import { BackButton } from '../BackButton';
 import { Hand } from '../Hand';
 import { HowToPlay } from '../HowToPlay';
+import { hasLearn } from '../../learn';
+import { LearnPage } from '../../learn/LearnButton';
 import { BluffBoard, Crazy7Board } from './Boards';
 import { LESSONS, START, type ButtonId, type TableState } from './lessons';
 import { LudoLesson } from '../../games/ludo/LudoLesson';
@@ -26,6 +28,7 @@ interface Props {
 
 /** the practice lesson for a game: Ludo has its own board lesson, the card games a scripted game */
 export function TutorialPage(props: Props) {
+  if (hasLearn(props.game)) return <LearnPage kind={props.game} onClose={props.onDone} />;
   if (props.game === 'rang') return <HowToPlay config={RANG_RULES} onClose={props.onDone} />;
   if (isPlugged(props.game) && props.game !== 'ludo') return <RulesSheet game={props.game} onDone={props.onDone} onClose={props.onClose} />;
   return props.game === 'ludo' ? <LudoLesson onDone={props.onDone} onClose={props.onClose} /> : <CardTutorialPage {...props} />;

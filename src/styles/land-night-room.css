@@ -85,6 +85,36 @@
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
   }
 
+  /* a full bar: a long name gives way, never the ⓘ or what is on the right */
+  .lobby-room .room-chip.game {
+    min-width: 120px;
+  }
+
+  .room-chip-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* small phones: the ⓘ takes the drawing's place; with watchers too, the Ranked chip gives way (every game is ranked) */
+  @media (max-width: 800px) {
+    .lobby-room .room-chip.game {
+      min-width: 76px;
+      padding: 0 5px 0 12px;
+    }
+
+    .room-chip-art,
+    .room-top:has(.room-watch-btn) .room-chip.mode {
+      display: none;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .room-top:has(.lock-chip) .room-chip.mode,
+    .room-top:has(.room-watch-btn) .account-btn .coin-mini {
+      display: none;
+    }
+  }
+
   .lobby-room .room-chip.mode {
     color: var(--nt-dim);
   }

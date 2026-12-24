@@ -12,6 +12,7 @@
     "test:invite": "node --test tools/invite-page.test.ts",
     "test:cups": "node --test tools/cups-when.test.ts tools/cups-keep.test.ts",
     "test:handoff": "node --test tools/handoff.test.ts",
+    "test:learn": "node --test tools/learn.test.ts",
     "og-images": "node tools/og-images.mjs",
     "avatars": "node tools/draw-characters.ts"
   },

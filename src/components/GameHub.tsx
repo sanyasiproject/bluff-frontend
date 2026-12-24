@@ -16,6 +16,7 @@ import { isOfflineKind } from '../offline/games';
 import { GAME_CATEGORIES, type GameCategory, type GameKind } from '../types';
 import type { Auth } from '../useAuth';
 import { FavGameButton } from './FavGameButton';
+import { LearnButton } from '../learn/LearnButton';
 
 type Cat = 'all' | 'new' | 'free' | GameCategory;
 
@@ -112,6 +113,7 @@ export function GameHub({ auth, onPick }: { auth?: Auth; onPick: (kind: GameKind
               </span>
             </button>
             {user && auth && <FavGameButton name={g.name} on={favs.has(g.kind)} onSet={(on) => auth.setFavGame(g.kind, on)} />}
+            <LearnButton kind={g.kind} onPlay={onPick} />
             </div>
           ))}
         </div>

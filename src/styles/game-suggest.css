@@ -56,3 +56,10 @@
     animation: none;
   }
 }
+
+/* the ⓘ makes room for Suggest */
+.sg-tile:has(> .sg-btn) > .lx-i.on-art {
+  top: 46px;
+  right: 10px;
+  left: auto;
+}
