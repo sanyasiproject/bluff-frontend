@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { setMyCoins } from './coins/wallet';
 import { TYPED_MORE_MS } from './lib/common';
+import { quietSeat } from './handoff/swap';
 import { inviteCode } from './lib/invite';
 import { pushPileReaction } from './lib/pileReactions';
 import { request, ServerError, setRejoining, socket } from './lib/socket';
@@ -212,7 +213,7 @@ export function useBluff() {
               viewRef.current = null;
               setView(null);
               if (hadGame) setLostGame({ priced: !!v?.fee });
-              else pushNote('error', err.message);
+              else if (v || !quietSeat) pushNote('error', err.message);
               return;
             }
             // no answer: try again later, then on a fresh connection (which rejoins again)

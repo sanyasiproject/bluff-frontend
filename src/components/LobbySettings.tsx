@@ -11,6 +11,7 @@ import { cx } from '../lib/cards';
 import { formatCoins, compactCoins, stakeLabel } from '../lib/coins';
 import { PluggedHelp, PluggedSettings, pluggedSummary } from '../games/GameOptions';
 import { mindPlayers } from '../games/mindPlayers';
+import { OpenOther } from '../handoff/OpenOther';
 import { VoiceSettings } from './VoiceSettings';
 import { CardRules } from './CardRules';
 import { chatOn, gameDefaults, gameIsNew, gameListed, useSettings } from '../lib/settings';
@@ -800,6 +801,8 @@ export function SettingsDrawer({ isHost, tabs, tab, onTab, banner, children, onC
           </b>
           {!isHost && <span className="muted small">Only the host can change these</span>}
           <span className="grow" />
+          {/* small phones have no room for its icon in the lobby's bar (land-room.css) */}
+          <OpenOther place="pill" />
           <button type="button" className="room-drawer-close" aria-label="Close" onClick={onClose}>
             ✕
           </button>

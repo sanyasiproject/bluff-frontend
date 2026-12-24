@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clearInvite, inviteCode, invitePin } from '../lib/invite';
 import { loadName, loadSavedSession, loadTabSession } from '../lib/storage';
+import { OpenOther } from '../handoff/OpenOther';
 import type { Auth } from '../useAuth';
 import type { Actions, ConnStatus, PendingWatch } from '../useBluff';
 import { AccountCorner } from './AccountCorner';
@@ -180,6 +181,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
         {banner ? <OpsBanner banner={banner} /> : <HomeNotice auth={auth} />}
         <BannerSpotlight banner={banner} />
         <div className="home-corner">
+          <OpenOther place="pill" />
           <LangToggle />
           {/* the Friends pill (friends online, unread messages) beside my coins and avatar */}
           <AccountCorner auth={auth} onOpenAdmin={onOpenAdmin} onJoin={joinFriend} />

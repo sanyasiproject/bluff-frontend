@@ -18,6 +18,7 @@ import { openGameList, SettingsDrawer, summaryBits, type LobbyTab } from './Lobb
 import { MyLookButton } from './MyLooks';
 import { Backdrop } from './Overlays';
 import { QuickChat } from './QuickChat';
+import { OpenOther } from '../handoff/OpenOther';
 import { SeasonStrip } from './SeasonStrip';
 import { useSettings } from '../lib/settings';
 import { Seat } from './tableParts';
@@ -355,6 +356,7 @@ export function LobbyRoom(props: Props) {
               {requests > 0 && <span className="req-dot">{requests}</span>}
             </button>
           )}
+          <OpenOther place="icon" />
           <QuickChat onSend={actions.chat} view={view} />
           <AccountCorner auth={auth} roomCode={view.code} onInvite={actions.invite} onJoin={props.onJoinFriend} showOnline={false} />
         </div>

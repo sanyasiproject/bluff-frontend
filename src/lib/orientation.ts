@@ -18,10 +18,16 @@ export function autoFullscreen() {
   // On Android the back button first only leaves full screen, so a back press seemed to do nothing.
   // When full screen ends without us asking, take it as that back press.
   // switching apps also ends full screen: only count it while the app is still in front a moment later
-  const lost = () =>
+  // a tap on the link to the Upright app stays free: asking for full screen would use it up, and Android needs it to
+  // open the installed app. Full screen ending after it is no back press either
+  let leaving = false;
+  const tapped = (e: Event) => (leaving = e.target instanceof Element && e.target.closest('[data-leaves]') !== null);
+  const lost = () => {
+    if (leaving) return;
     window.setTimeout(() => {
       if (document.visibilityState === 'visible' && document.hasFocus()) stepBack();
     }, 250);
+  };
   if (insideShell()) {
     let on = false;
     window.addEventListener('message', (e) => {
@@ -31,8 +37,8 @@ export function autoFullscreen() {
       on = now;
     });
     // the tap's permission reaches the shell page too, so it may go full screen (the shell skips it in the installed app)
-    window.addEventListener('pointerdown', () => {
-      if (!on) window.parent.postMessage(SHELL_FS_ON, location.origin);
+    window.addEventListener('pointerdown', (e) => {
+      if (!tapped(e) && !on) window.parent.postMessage(SHELL_FS_ON, location.origin);
     }, { capture: true, passive: true });
     return;
   }
@@ -44,8 +50,8 @@ export function autoFullscreen() {
     if (was && !now) lost();
     was = now;
   });
-  window.addEventListener('pointerdown', () => {
-    if (document.fullscreenElement) return;
+  window.addEventListener('pointerdown', (e) => {
+    if (tapped(e) || document.fullscreenElement) return;
     document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
   }, { capture: true, passive: true });
 }

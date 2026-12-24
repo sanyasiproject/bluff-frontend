@@ -31,6 +31,9 @@ export function saveLudoLook(kind: LudoLookKind, id: string): void {
   window.dispatchEvent(new Event(EVENT));
 }
 
+/** something was picked in this app; until then it stays quiet, so looks picked in the other app (Wide ↔ Upright) stay on the seat */
+const picked = (): boolean => (Object.keys(LUDO_LOOKS) as LudoLookKind[]).some((k) => loadPref(KEY(k)) !== null);
+
 /** calls back whenever a pick changes on this phone */
 function onLudoLooksChange(fn: () => void): () => void {
   window.addEventListener(EVENT, fn);
@@ -62,7 +65,7 @@ export function useSendLudoLook(roomKey: string | null, level: number, send: (lo
   useEffect(() => {
     if (!roomKey) return;
     const push = () => void send(loadLudoLooks(level));
-    push();
+    if (picked()) push();
     return onLudoLooksChange(push);
   }, [roomKey, level]);
 }

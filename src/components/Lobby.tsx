@@ -46,6 +46,7 @@ import { SazaTag } from './Saza';
 import { Backdrop } from './Overlays';
 import { PlayerSheet } from './PlayerSheet';
 import { QuickChat } from './QuickChat';
+import { OpenOther } from '../handoff/OpenOther';
 import { LessonOffer } from './tutorial/LessonOffer';
 import { TutorialPage } from './tutorial/TutorialPage';
 import { Avatar } from './Avatar';
@@ -785,6 +786,9 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
       )}
 
       {settingsBody(null)}
+
+      {/* the same login and seat in the other app */}
+      <OpenOther place="row" />
 
       <div className="lobby-actions">
         {isHost && startBlock && <p className="start-block">{startBlock}</p>}

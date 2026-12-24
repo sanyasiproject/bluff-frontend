@@ -28,6 +28,8 @@ Open it in several browser tabs (or a normal + private window) to play as differ
 
 `VITE_SERVER_URL` is baked in at build time, so redeploy the frontend after changing it.
 
+`VITE_OTHER_APP_URL` (optional) = the Upright app's address, for the button that opens it; without it the live Upright site is used.
+
 `vercel.json` adds security headers (Content-Security-Policy, no framing, nosniff, Referrer-Policy, Permissions-Policy). Its `connect-src` names the Render backend (`https://` and `wss://`): **if the backend URL changes, update it there too**, or the app can't reach the server.
 
 ## Invite links
@@ -38,6 +40,14 @@ Open it in several browser tabs (or a normal + private window) to play as differ
 - Shared links go through `/i/room/CODE`, `/i/cup/CODE` and `/i/friend/USERNAME` (`api/i.ts`): WhatsApp shows a picture with the game's name or the cup's prize, then the app opens.
 - A cup's link opens the cup itself, also without an account: game, prize, who is in, when it starts. The account comes after **Join free**, and then you're in.
 - Links carry who sent them: a new friend gets 1,000 coins after a first full game, and the sender a friend spin once that friend has played 5 games on 2 days (`src/bring/`).
+
+## Switching to the Upright app
+
+- One tap opens the Upright app with the same login and, in a room or a running game, the same seat: the **Upright** pill on Home, the lobby (a phone icon in the top bar where it fits, and the pill in the settings panel), Settings and the table's ⋯ menu.
+- The first time it asks "Continue as Priya?" there; after that it goes straight in. Where another account is logged in, it asks first and can stay as it is.
+- The link carries only a random key that works once and for two minutes; the login itself never goes into a link (`src/handoff/`).
+- A friend's invite or a cup's link that wasn't used yet comes along too.
+- Phones: Android opens the installed Upright app from Chrome 158 on, when both apps were installed with the same browser; otherwise its website opens. On an iPhone the website opens over this app.
 
 ## Accounts
 

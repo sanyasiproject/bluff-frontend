@@ -3,6 +3,7 @@ import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { Arrive } from './handoff/Arrive';
 import { unlockAudio } from './lib/sounds';
 import { unlockSpeech } from './lib/speech';
 import { startI18n } from './lib/i18n/dom';
@@ -119,7 +120,9 @@ createRoot(document.getElementById('root')!).render(
           <LudoPreview />
         </Suspense>
       ) : (
-        <App />
+        <Arrive>
+          <App />
+        </Arrive>
       )}
     </ErrorBoundary>
   </StrictMode>,

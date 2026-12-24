@@ -23,6 +23,7 @@ import { NotifyRow } from './NotifyRow';
 import { PasswordCard } from './PasswordCard';
 import { PasswordRequestCard } from './PasswordRequestCard';
 import { LangRow } from './LangRow';
+import { OpenOther } from '../handoff/OpenOther';
 import { VoiceSettings } from './VoiceSettings';
 import { OnlineFriends } from './OnlineFriends';
 import { ReplayPage } from './ReplayPage';
@@ -361,6 +362,7 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
             <NotifyRow auth={auth} />
             <FriendAlertsRow auth={auth} />
             <LangRow />
+            <OpenOther place="row" />
             <VoiceSettings />
             {user.role === 'admin' && onOpenAdmin && (
               <div className="quick-actions">

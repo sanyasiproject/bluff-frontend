@@ -61,12 +61,14 @@ export function startShell() {
   // Chrome's install prompt only reaches this page; pass it through to the game's "Get app" button
   startShellInstall(frame, installed);
 
-  // the game gets the invite link (?room=, ?cup=, ?u=) and keeps it; the shell's own address drops it so a reload doesn't join again
+  // the game gets the invite link (?room=, ?cup=, ?u=, ?from=) and keeps it; the shell's own address drops it so a reload doesn't join again
   const url = new URL(location.href);
   url.searchParams.set('inner', '1');
   frame.src = url.pathname + url.search + url.hash;
   const link = new URLSearchParams(location.search);
-  if (['room', 'cup', 'u'].some((k) => link.has(k))) history.replaceState(null, '', location.pathname + location.hash);
+  // opened from the Upright app: its one-time key goes to the game only (src/handoff)
+  const hash = location.hash.startsWith('#go=') ? '' : location.hash;
+  if (hash !== location.hash || ['room', 'cup', 'u', 'from'].some((k) => link.has(k))) history.replaceState(null, '', location.pathname + hash);
 
   box.appendChild(frame);
   document.body.appendChild(probe);

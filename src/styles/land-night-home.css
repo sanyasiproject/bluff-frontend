@@ -547,6 +547,32 @@
     .nt-home > .home-top:has(> .home-notice) .nt-brand-word {
       display: none;
     }
+
+    /* and the pill to the Upright app keeps its phone only */
+    .nt-home > .home-top:has(> .home-notice) .home-corner > .other-pill {
+      padding: 0 7px;
+
+      > span {
+        display: none;
+      }
+    }
+  }
+
+  @media (max-width: 800px) {
+    .nt-home > .home-top:has(> .home-notice) .home-corner > .other-pill {
+      display: none;
+    }
+  }
+
+  /* the smallest phones: the pill keeps its phone only, so the app's name stays whole */
+  @media (max-width: 620px) {
+    .nt-home > .home-top .home-corner > .other-pill {
+      padding: 0 7px;
+
+      > span {
+        display: none;
+      }
+    }
   }
 
   .screen.home.nt-home .home-stage.nt-stage {

@@ -19,6 +19,8 @@ import { MuteButton, MuteMark } from './MuteButton';
 import { Backdrop } from './Overlays';
 import { GiftRow, ThrowRow } from './PlayerActions';
 import { HowToPlay } from './HowToPlay';
+import { OpenOther } from '../handoff/OpenOther';
+import { loadTabSession } from '../lib/storage';
 import { SeatRank } from './Ranked';
 import { SeatBubble } from './SeatBubble';
 import { RoomCtx, VoteRemoveButton } from './RoomVote';
@@ -198,7 +200,11 @@ export function GameMenu({
   if (rules) return <HowToPlay config={c} onClose={onClose} />;
   return (
     <Backdrop onClose={onClose}>
-      <h3>Room {view.code}</h3>
+      <div className="other-title">
+        <h3>Room {view.code}</h3>
+        {/* only at a real table: a pass-and-play game has no seat to take along */}
+        {loadTabSession()?.code === view.code && <OpenOther place="title" />}
+      </div>
       {view.cupMatch && (
         <>
           <CupRoomChip link={view.cupMatch} />

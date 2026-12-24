@@ -60,6 +60,28 @@
     gap: 8px;
   }
 
+  /* a full bar on a small phone: the icon to the Upright app gives way (the settings panel's head has it too) */
+  @media (max-width: 900px) {
+    .room-top:has(.lock-chip, .room-watch-btn, .friends-pill) .other-icon {
+      display: none;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .room-top .other-icon {
+      display: none;
+    }
+  }
+
+  /* Chrome before 105 has no :has(): always gone on phones */
+  @supports not selector(:has(*)) {
+    @media (max-width: 900px) {
+      .room-top .other-icon {
+        display: none;
+      }
+    }
+  }
+
   /* the room code: a big gold chip; tapping it shares the invite */
   .room-code-chip {
     display: inline-flex;
@@ -673,7 +695,19 @@
     white-space: nowrap;
   }
 
+  /* beside the players' note, on a small phone, the pill to the Upright app keeps its phone only */
+  @media (max-width: 700px) {
+    .room-drawer-head > .muted ~ .other-pill {
+      padding: 0 7px;
+
+      > span {
+        display: none;
+      }
+    }
+  }
+
   .room-drawer-close {
+    flex: none;
     width: 44px;
     height: 44px;
     border: 0;
