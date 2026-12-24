@@ -52,7 +52,6 @@ export const D: Dict = {
   'The host can be voted out only when 3 or more people are playing': 'होस्ट को वोट से तभी हटाया जा सकता है जब 3 या ज़्यादा लोग खेल रहे हों',
   'No vote is waiting for you': 'कोई वोट आपके फ़ैसले का इंतज़ार नहीं कर रहा',
   'Their last cards are still in play. Call them or let them stand first': 'उनके आख़िरी पत्ते अभी खेल में हैं। पहले उन पर Bluff बोलें या उन्हें टिकने दें',
-  "On staked and ranked tables the host can't remove a player mid-game": 'दाँव और रैंक्ड टेबल पर होस्ट गेम के बीच किसी खिलाड़ी को नहीं हटा सकता',
   'Only the host can remove a bot': 'बॉट को सिर्फ़ होस्ट हटा सकता है',
   // watcher talk
   '🗣️ Watchers can talk': '🗣️ देखने वाले बात कर सकते हैं',
@@ -91,7 +90,6 @@ export const P: Pattern[] = [
   [/^Finish games of (\d+) seconds or more to fill these up\. Coins and XP are added as soon as a mission is done\.$/, '$1 सेकंड या ज़्यादा के गेम पूरे करें। मिशन पूरा होते ही सिक्के और XP जुड़ जाते हैं।'],
   [/^every game deals you a secret card\. Do it in a game of (\d+) seconds or more for$/, 'हर गेम में आपको एक सीक्रेट कार्ड मिलता है। इसे $1 सेकंड या ज़्यादा के गेम में पूरा करें, इनाम'],
   [/^Games of (\d+) seconds or more: \+(\d+) a game, \+(\d+) a win, \+(\d+) a mission done\. The pass starts again each new season\.$/, '$1 सेकंड या ज़्यादा के गेम: हर गेम +$2, हर जीत +$3, हर पूरा मिशन +$4। हर नए सीज़न में पास फिर शुरू होता है।'],
-  [/^Only ranked Bluff tables count: logged-in players, no bots, games of (\d+) seconds or more\. Where you finish counts, and so does who you beat\. No daily limit\. Points never go below 0\.$/, 'सिर्फ़ रैंक्ड Bluff टेबल गिनी जाती हैं: लॉग इन खिलाड़ी, कोई बॉट नहीं, $1 सेकंड या ज़्यादा के गेम। आप किस नंबर पर रहे और किसे हराया, दोनों गिने जाते हैं। रोज़ की कोई सीमा नहीं। पॉइंट कभी 0 से नीचे नहीं।'],
   [/^Play a game of (\d+) seconds or more with logged-in friends to get on the board\.$/, 'लिस्ट में आने के लिए लॉग इन दोस्तों के साथ $1 सेकंड या ज़्यादा का एक गेम खेलें।'],
   [/^Play a game of (\d+) seconds or more to get on the board\.$/, 'लिस्ट में आने के लिए $1 सेकंड या ज़्यादा का एक गेम खेलें।'],
   [/^Finished games of (\d+) seconds or more with 2\+ logged-in players count \(not players removed by the host\)\. Points are just for bragging rights, never coins\. A new week starts every Monday\.$/, '$1 सेकंड या ज़्यादा के पूरे गेम, 2+ लॉग इन खिलाड़ियों के साथ, गिने जाते हैं (होस्ट के हटाए खिलाड़ी नहीं)। पॉइंट सिर्फ़ शान के लिए हैं, सिक्के नहीं। हर सोमवार नया हफ़्ता।'],

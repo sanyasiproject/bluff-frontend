@@ -110,7 +110,7 @@ function PresetsSheet({ view, actions, auth, onClose }: { view: RoomView; action
   const apply = async (p: RoomPreset) => {
     setBusy(true);
     await actions.setConfig({ ...p.config, game });
-    // seat the preset's bots in free seats (the table's seats: up to 8 casual, 5 ranked or Pair up)
+    // seat the preset's bots in free seats (the table's seats: up to 8, 5 with Pair up)
     const free = Math.max(0, seatLimitOf(game, seatRulesOf(p.config, !!view.cupMatch)) - view.players.length);
     for (let i = 0; i < Math.min(free, p.bots - bots); i++) await actions.addBot();
     setBusy(false);

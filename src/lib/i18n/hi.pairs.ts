@@ -7,7 +7,6 @@ export const D: Dict = {
   'Two people share a side; either one can play its move': 'एक पक्ष में दो लोग; उसकी चाल दोनों में से कोई भी चल सकता है',
   'Not in real-time games': 'सब एक साथ खेलने वाले खेलों में नहीं',
   'Not in cup matches': 'कप मैचों में नहीं',
-  'Not on ranked tables': 'रैंक्ड टेबल पर नहीं',
   'Turn off 2 vs 2 first': 'पहले 2 बनाम 2 बंद करें',
   Sides: 'पक्ष',
   'Your side': 'आपका पक्ष',

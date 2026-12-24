@@ -57,12 +57,12 @@ export const personSeat = (i: number, name?: string): OfflineSeat => ({ id: seat
 export const botSeat = (k: OfflineKind, i: number, level?: SeatLevel): OfflineSeat => ({ id: seatId(), name: BOTS[i] ?? `Robo ${i + 1}`, bot: level ?? defaultLevel(k) });
 
 /** each option's default from the catalog */
-export const defaultOpts = (k: OfflineKind): OfflineSetup['opts'] => Object.fromEntries(infoOf(k).options.filter((o) => o.id !== 'rated').map((o) => [o.id, o.default]));
+export const defaultOpts = (k: OfflineKind): OfflineSetup['opts'] => Object.fromEntries(infoOf(k).options.map((o) => [o.id, o.default]));
 
 /** a fresh setup: me plus one computer (two people for chess-like 2-seat games is a tap away) */
 export function newSetup(k: OfflineKind, myName?: string): OfflineSetup {
   const opts = defaultOpts(k);
-  if (k === 'chess') Object.assign(opts, { rated: 'no', color: 'white', time: 'none' });
+  if (k === 'chess') Object.assign(opts, { color: 'white', time: 'none' });
   return { kind: k, opts, teams: false, flip: true, seats: [personSeat(0, myName), botSeat(k, 1)] };
 }
 

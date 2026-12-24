@@ -193,7 +193,7 @@ export function LudoPreview() {
     () =>
       ({
         code: 'LUDO', meId: 'me', hostId: 'me', phase: over ? 'over' : 'playing',
-        config: { game: 'ludo', opts: { mode: 'master', twoDice: !!twoAt }, stake: 0, teams: false, voice: false, turnTimer: false, ranked: false } as unknown as GameConfig,
+        config: { game: 'ludo', opts: { mode: 'master', twoDice: !!twoAt }, stake: 0, teams: false, voice: false, turnTimer: false } as unknown as GameConfig,
         players: IDS.map((_, i) => ({ ...player(i), place: over ? [2, 1, 3, 4][i] : null })), watchers: [], turnId: lv.turnId, turnMsLeft: null,
         winnerIds: over ? ['b1'] : [], loserIds: over ? ['me', 'b2', 'b3'] : [], leftPlayers: [], watchRequests: [], swapAsks: [], teams: null, slots: null,
         awards: [], coinResults: null, stopped: false, secrets: [], secret: null, plugged: { kind: 'ludo', ludo: lv },

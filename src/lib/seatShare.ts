@@ -1,5 +1,5 @@
 // Shared seats (Pair up): up to 2 people play one game seat. Tables see that seat as me (meId); chrome about me as a person uses selfId
-import { gameInfo, isPlugged, pairsAllowed, type GameConfig, type PublicPlayer, type RoomView, type WatcherView } from '../types';
+import { gameInfo, pairsAllowed, type GameConfig, type PublicPlayer, type RoomView, type WatcherView } from '../types';
 
 /** the view a table gets: meId is the seat I play for, selfId my own member id when the two differ (app-side only) */
 export type SeatView = RoomView & { selfId?: string };
@@ -69,10 +69,9 @@ export function myPartners(view: RoomView): string[] | null {
 }
 
 /** why the host can't turn on Pair up for this table now, or null when it can */
-export function pairsBlock(config: GameConfig, opts: { teams: boolean; ranked: boolean; cup: boolean }): string | null {
+export function pairsBlock(config: GameConfig, opts: { teams: boolean; cup: boolean }): string | null {
   if (!pairsAllowed(gameInfo(config.game))) return 'Not in real-time games';
   if (opts.cup) return 'Not in cup matches';
-  if (opts.ranked) return 'Not on ranked tables';
   if (opts.teams) return 'Turn off 2 vs 2 first';
   return null;
 }
@@ -81,9 +80,6 @@ export function pairsBlock(config: GameConfig, opts: { teams: boolean; ranked: b
 export function lobbySides(view: RoomView): string[][] | null {
   const c = view.config;
   if (c.pairs !== true || !view.sides) return null;
-  const blocked = pairsBlock(c, { teams: c.teams && c.game !== 'crazy7' && gameInfo(c.game).teams, ranked: rankedTable(c), cup: !!view.cupMatch });
+  const blocked = pairsBlock(c, { teams: c.teams && c.game !== 'crazy7' && gameInfo(c.game).teams, cup: !!view.cupMatch });
   return blocked ? null : view.sides;
 }
-
-/** a ranked Bluff table */
-export const rankedTable = (c: GameConfig): boolean => c.ranked === true && !isPlugged(c.game) && c.game !== 'crazy7' && c.game !== 'rang';

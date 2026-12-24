@@ -23,6 +23,7 @@ import { SeasonStrip } from './SeasonStrip';
 import { useSettings } from '../lib/settings';
 import { Seat } from './tableParts';
 import { OnTable, seatSpots, TableScene } from './TableScene';
+import { RANK_UI } from '../rank/text';
 import { SideCard, sideSpots, type SideSpot } from './LobbySides';
 
 interface Props {
@@ -33,7 +34,7 @@ interface Props {
   tabs: [LobbyTab, string][];
   tab: LobbyTab;
   onTab: (t: LobbyTab) => void;
-  /** casual or ranked strip, on top of the drawer's Game tab */
+  /** the rank strip, on top of the drawer's Game tab (null from older servers) */
   banner: ReactNode;
   /** the open tab's settings blocks */
   settings: ReactNode;
@@ -41,6 +42,7 @@ interface Props {
   teamGame: boolean;
   /** shared seats (Pair up): member ids per side, or null for single seats */
   sides: string[][] | null;
+  /** this game would move rank points now */
   ranked: boolean;
   mustLogIn: boolean;
   coinsOn: boolean;
@@ -343,7 +345,7 @@ export function LobbyRoom(props: Props) {
         <LockChip view={view} actions={actions} isHost={isHost} />
         {props.banner && (
           <button type="button" className={cx('room-chip mode', ranked && 'ranked')} onClick={() => setDrawer(true)}>
-            {ranked ? '🏅 Ranked' : 'Casual'}
+            {RANK_UI.chip}
           </button>
         )}
         <span className="grow" />
@@ -428,11 +430,10 @@ export function LobbyRoom(props: Props) {
               </button>
             )}
             {props.canAddBot && (
-              <button className="btn block" disabled={ranked} onClick={() => { close(); void actions.addBot(); }}>
+              <button className="btn block" onClick={() => { close(); void actions.addBot(); }}>
                 🤖 Add a bot
               </button>
             )}
-            {props.canAddBot && ranked && <p className="muted small">🏅 Ranked tables are for people only</p>}
             {props.invite && (
               <button className="btn block" onClick={() => setSheet({ kind: 'invite' })}>
                 📨 Invite

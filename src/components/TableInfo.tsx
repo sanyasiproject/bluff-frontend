@@ -87,7 +87,7 @@ export function TableInfo({ view, notes = [], mine, tips = [] }: Props) {
     <>
       <button type="button" className={cx('tinfo-btn', badge && 'has-badge')} aria-label="Table info, secret mission and rules" onClick={() => setOpen(true)}>
         <span className="tinfo-code" data-no-translate>
-          {view.config.ranked && '🏅 '}
+          {view.ranked && '🏅 '}
           {view.code}
         </span>
         <span className="tinfo-icon" aria-hidden>

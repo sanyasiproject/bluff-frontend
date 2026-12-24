@@ -5,7 +5,7 @@ export const BASIC_RULES = [
   '2 players, White moves first. Tap a piece, then a square (or drag it). Dots show where it can go, rings show captures.',
   'Checkmate wins: the king is attacked and has no way out. Stalemate, not enough pieces to mate, the same position three times and 50 moves without a capture or pawn move are draws.',
   'Clocks: each side has its own time and gets the increment after every move (5+3 = 5 minutes, +3 seconds a move). Run out of time and you lose.',
-  "Before both sides have moved, a player can abort: nobody wins. You can offer a draw; in casual games you can ask for a takeback.",
+  "Before both sides have moved, a player can abort: nobody wins. You can offer a draw; in games that don't move the chess rating you can ask for a takeback.",
   'Rated games need two logged-in players on a clock. Everyone starts at 800; a "?" means the rating is still settling.',
 ];
 

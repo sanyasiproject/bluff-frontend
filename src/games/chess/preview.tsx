@@ -85,7 +85,7 @@ function TablePreview() {
   }, [tick]);
 
   const view = useMemo(() => {
-    const v = fakeView('chess', { variant: VARIANT, time: TIME, rated: 'yes' }, 2, { kind: 'chess', chess: cv }, over || cv.status === 'over', cv.result?.winner ? [cv.players[cv.result.winner]] : []);
+    const v = fakeView('chess', { variant: VARIANT, time: TIME }, 2, { kind: 'chess', chess: cv }, over || cv.status === 'over', cv.result?.winner ? [cv.players[cv.result.winner]] : []);
     v.players = v.players.map((p) => ({ ...p, look: { pieces: FINISH[p.id === cv.players.w ? 'w' : 'b'] } }));
     return (watch ? { ...v, meId: 'w1', watchers: [{ id: 'w1', name: 'Watcher' }] } : v) as RoomView;
   }, [cv]);

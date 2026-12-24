@@ -51,7 +51,7 @@ export function ChessSeat({ player, name, color, rating, botLevel, diff, lead, s
           {name}
         </b>
         <span className="ch-rating">
-          {rating ? ratingText(rating) : botLevel ? `🤖 Level ${botLevel}` : player?.bot ? 'Bot' : 'Casual'}
+          {rating ? ratingText(rating) : botLevel ? `🤖 Level ${botLevel}` : player?.bot ? 'Bot' : null}
           {diff != null && <em className={cx('ch-diff', diff > 0 ? 'up' : diff < 0 ? 'down' : '')}>{diff > 0 ? `+${diff}` : diff}</em>}
         </span>
         <span className="ch-lead" aria-label={lead.plus ? `${lead.plus} points ahead` : undefined}>

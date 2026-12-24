@@ -17,6 +17,7 @@ import { CardRules } from './CardRules';
 import { chatOn, gameDefaults, gameIsNew, gameListed, useSettings } from '../lib/settings';
 import { WatchTalkRow } from './WatchTalk';
 import { PairsRow } from './SharedSeats';
+import { RANK_UI } from '../rank/text';
 import { lobbySides } from '../lib/seatShare';
 import { getLang } from '../lib/i18n/lang';
 import { sayInRoom } from '../lib/roomChat';
@@ -346,9 +347,7 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
   const fee = view.fee ?? 0;
   const pot = stake * view.players.length;
   const bots = view.players.filter((p) => p.bot);
-  const rankedKnown = typeof view.config.ranked === 'boolean';
   const twists = !view.config.kismat && !view.config.seedhi ? 'classic' : view.config.kismat && view.config.seedhi ? 'chaos' : null;
-  const ranked = isBluff && view.config.ranked === true;
   return (
     <>
       {!isHost && show('game') && <GameBrowse view={view} isBluff={isBluff} />}
@@ -358,6 +357,7 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
           <h2 className="section-title">Game settings</h2>
           <div className="summary-chips">
             <span className="game-chip">{info.emoji} {info.name}</span>
+            {typeof view.ranked === 'boolean' && <span className="ranked-chip">{RANK_UI.chip}</span>}
             {fee > 0 && <span>{COIN_UI.gamePrice(fee)}</span>}
             {fee > 0 ? stake > 0 && <span>{COIN_UI.stakeEach(stake)}</span> : <span>{stake > 0 ? `🪙 ${formatCoins(stake)} each` : '🆓 Free game'}</span>}
             {!rang && !plugged && <span>🎴 {view.config.decks === 2 ? '2 decks' : '1 deck'}</span>}
@@ -389,7 +389,6 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
               </>
             ) : (
               <>
-                {ranked && <span className="ranked-chip">🏅 Ranked</span>}
                 <span>{view.config.bluffRule === 'one' ? '👆 Pick one card' : '🃏 Show all cards'}</span>
                 {view.config.peeks > 0 && <span>🔍 {view.config.peeks} peek{view.config.peeks > 1 ? 's' : ''}</span>}
                 {view.config.shields > 0 && <span>🔒 {view.config.shields} shield{view.config.shields > 1 ? 's' : ''}</span>}
@@ -410,7 +409,7 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
           {/* the 2-sided mind games: what 2, 3 or 4 players play */}
           {plugged && mindPlayers(view.config.game) && <p className="muted small">{`👥 ${mindPlayers(view.config.game)}`}</p>}
           {bots.length > 0 && <p className="muted small">🤖 Bots put in nothing · coins lost to a bot are gone</p>}
-          {ranked && <p className="muted small">🏅 A finished game moves everyone's rank points</p>}
+          {typeof view.ranked === 'boolean' && <p className="muted small">{RANK_UI.summary}</p>}
         </section>
       )}
 
@@ -443,32 +442,18 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
                 }
                 price={priceLine(settings, g.kind)}
                 desc={view.players.length > cap ? `Up to ${cap} players: move someone to watching first` : (GAME_DESC[g.kind] ?? g.tagline)}
-                // ranked kept on from before can't come back while bots sit at the table
                 // a switch to another game takes the admin's option defaults for it
                 // folded: the picked tile opens the list; picking a game folds it again
                 onClick={() => {
                   if (!gamesOpen) return setGamesOpen(true);
                   const defaults = g.kind !== view.config.game ? gameDefaults(settings, g.kind) : undefined;
-                  if (g.kind !== view.config.game) set({ game: g.kind, ...(defaults && { opts: { ...view.config.opts, ...defaults } }), ...(g.kind === 'bluff' && bots.length > 0 && view.config.ranked ? { ranked: false } : {}) });
+                  if (g.kind !== view.config.game) set({ game: g.kind, ...(defaults && { opts: { ...view.config.opts, ...defaults } }) });
                   setGamesOpen(false);
                 }}
               />
               );
             })}
           </div>
-          {/* Bluff only: casual or ranked, as big as the game choice */}
-          {isBluff && coinsOn && rankedKnown && (
-            <div className="seg mode-seg">
-              <Option on={!ranked} disabled={false} title="🎮 Casual" desc="Just for fun · no rank points" onClick={() => ranked && set({ ranked: false })} />
-              <Option
-                on={ranked}
-                disabled={bots.length > 0 && !ranked}
-                title="🏅 Ranked"
-                desc={bots.length > 0 && !ranked ? 'People only: remove the bots first' : 'Rank points move · logged-in players, no bots'}
-                onClick={() => !ranked && set({ ranked: true })}
-              />
-            </div>
-          )}
         </section>
       )}
 
@@ -781,7 +766,7 @@ interface DrawerProps {
   tabs: [LobbyTab, string][];
   tab: LobbyTab;
   onTab: (t: LobbyTab) => void;
-  /** casual or ranked, shown on top of the Game tab */
+  /** the rank strip, shown on top of the Game tab */
   banner?: ReactNode;
   children: ReactNode;
   onClose: () => void;

@@ -37,6 +37,7 @@ import { isRangWild, RangSwapContext, RANG_COLOR_NAME, RANG_HEX, RangCard, RangC
 import { useTimeouts } from '../lib/useTimeouts';
 import { useOverHold } from '../lib/overHold';
 import { stopText } from '../lib/stopRule';
+import { leaveRank } from '../rank/stop';
 import { BUBBLE_MS, plural } from '../lib/common';
 import { watchNoteFor } from '../lib/watchNote';
 
@@ -919,7 +920,7 @@ function RangTableInner({ view, actions, bubbles, auth, notes = [] }: TableProps
 
   return (
     <main className={cx('table c7-table rg-table', myTurn && 'rg-my-turn', spots.length >= 5 && 'many-seats')}>
-      <TableScene ranked={view.config.ranked}>
+      <TableScene ranked={view.ranked}>
         {land && (
           <>
             {opponents.map((p, i) => (
@@ -988,7 +989,7 @@ function RangTableInner({ view, actions, bubbles, auth, notes = [] }: TableProps
         {land && <TableInfo view={view} notes={notes} mine={infoMine} tips={infoTips} />}
         {!land && (
           <>
-            <span className="code-chip">{view.code}</span>
+            <span className={cx('code-chip', view.ranked && 'ranked-code')}>{view.code}</span>
             <span className="c7-chip rg-game-chip">
               🌈<span> Rang</span>
             </span>
@@ -1295,6 +1296,7 @@ function RangTableInner({ view, actions, bubbles, auth, notes = [] }: TableProps
               It counts as a loss
               {view.config.stake > 0 ? ` and you still pay your 🪙 ${formatCoins(view.config.stake)} stake` : ''}.
             </p>
+            {leaveRank(view) && <p className="muted">🏅 {leaveRank(view)}</p>}
             <div className="confirm-actions">
               <button className="btn ghost" onClick={() => setConfirmLeave(false)}>
                 Stay

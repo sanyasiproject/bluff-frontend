@@ -96,7 +96,7 @@ export function RmcsPreview() {
     const rv = { round: t.round, rounds: ROUNDS, phase: t.phase, myRole: watch ? null : t.roles.me, shown, opened: t.opened, endsAt: t.endsAt, scores: t.scores, history: t.history };
     return {
       code: 'RMCS', meId, hostId: 'me', phase: t.over ? 'over' : 'playing',
-      config: { game: 'rmcs', opts: { rounds: ROUNDS }, stake: 0, teams: false, voice: false, turnTimer: false, ranked: false } as unknown as GameConfig,
+      config: { game: 'rmcs', opts: { rounds: ROUNDS }, stake: 0, teams: false, voice: false, turnTimer: false } as unknown as GameConfig,
       players: IDS.map((_, i) => player(i)), watchers: watch ? [{ ...player(0), id: 'w1', name: 'Watcher', bot: false }] : [], turnId: null, turnMsLeft: null,
       winnerIds: t.over ? IDS.filter((id) => t.scores[id] === top) : [], loserIds: [], leftPlayers: [], watchRequests: [], swapAsks: [], teams: null, slots: null,
       awards: [], coinResults: null, stopped: false, secrets: [], secret: null, plugged: { kind: 'rmcs', rmcs: rv },

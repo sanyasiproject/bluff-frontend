@@ -11,7 +11,7 @@ import { loadSetups, saveSetup } from './store';
 
 type Val = string | number | boolean;
 /** options a seat or the phone decides offline */
-const HIDDEN = new Set(['rated', 'color', 'level']);
+const HIDDEN = new Set(['color', 'level']);
 
 interface Props {
   /** why the last Start was refused */

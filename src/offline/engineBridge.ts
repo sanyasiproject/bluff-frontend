@@ -40,7 +40,7 @@ function chessBot(job: ThinkJob): Promise<string> {
 function optsOf(setup: OfflineSetup) {
   if (setup.kind !== 'chess') return setup.opts;
   const host = setup.seats.find((s) => s.bot === undefined)!;
-  return { ...setup.opts, rated: 'no', color: setup.seats[0].id === host.id ? 'white' : 'black' };
+  return { ...setup.opts, color: setup.seats[0].id === host.id ? 'white' : 'black' };
 }
 
 /** why this setup can't start (Classic carrom with 3, teams without 4 ...), or null */

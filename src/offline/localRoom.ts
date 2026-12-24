@@ -35,11 +35,11 @@ export function configOf(setup: OfflineSetup): GameConfig {
   const opts = { ...setup.opts };
   if (setup.kind === 'chess') {
     const lv = setup.seats.find((x) => typeof x.bot === 'number')?.bot;
-    Object.assign(opts, { rated: 'no', color: 'white', ...(typeof lv === 'number' && { level: lv }) });
+    Object.assign(opts, { color: 'white', ...(typeof lv === 'number' && { level: lv }) });
   }
   return {
     game: setup.kind, opts, stake: 0, decks: 1, bluffRule: 'all', peeks: 0, bets: false, teams: setup.teams, handSize: 7, maxPicks: 1, stack7: false,
-    botLevel: roomBotLevel(setup), saza: false, secretLies: false, ranked: false, voice: false, kismat: false, seedhi: false, turnTimer: false, turnSec: 30,
+    botLevel: roomBotLevel(setup), saza: false, secretLies: false, voice: false, kismat: false, seedhi: false, turnTimer: false, turnSec: 30,
     c7Power: false, rangPicks: 1, rangStack: true, rangChallenge: true, rangSwap: false, rangForce: false, rangHand: 7, rangMissed: 2, rangTime: 0, rangDoubles: false, shields: 0,
   } as GameConfig;
 }

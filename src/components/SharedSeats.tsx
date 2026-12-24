@@ -2,17 +2,17 @@
 import '../styles/shared-seats.css';
 import { useEffect, useState } from 'react';
 import { cx } from '../lib/cards';
-import { lobbySides, myPartners, pairsBlock, rankedTable, selfId } from '../lib/seatShare';
+import { lobbySides, myPartners, pairsBlock, selfId } from '../lib/seatShare';
 import { gameInfo, pairsAllowed, type GameConfig, type RoomView } from '../types';
 import type { Actions } from '../useBluff';
 import { Backdrop } from './Overlays';
 
-/** host: 👥 Pair up · 2 per side (turn-based games; off with a reason beside 2 vs 2 or a ranked table) */
+/** host: 👥 Pair up · 2 per side (turn-based games; off with a reason beside 2 vs 2) */
 export function PairsRow({ view, set }: { view: RoomView; set: (patch: Partial<GameConfig>) => void }) {
   const c = view.config;
   // older servers have no shared seats; real-time games can't share a seat
   if (c.pairs === undefined || !pairsAllowed(gameInfo(c.game))) return null;
-  const block = pairsBlock(c, { teams: c.teams && c.game !== 'crazy7' && gameInfo(c.game).teams, ranked: rankedTable(c), cup: !!view.cupMatch });
+  const block = pairsBlock(c, { teams: c.teams && c.game !== 'crazy7' && gameInfo(c.game).teams, cup: !!view.cupMatch });
   const on = c.pairs === true;
   return (
     <section className="panel pairs-panel">

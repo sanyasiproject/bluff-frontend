@@ -9,8 +9,8 @@ export const D: Dict = {
     'शह-मात से जीत: राजा पर हमला है और बचने का रास्ता नहीं। स्टेलमेट, मात देने लायक मोहरे न होना, एक ही स्थिति तीन बार और 50 चालें बिना कटौती या प्यादे की चाल ड्रॉ हैं।',
   'Clocks: each side has its own time and gets the increment after every move (5+3 = 5 minutes, +3 seconds a move). Run out of time and you lose.':
     'घड़ी: हर पक्ष का अपना समय है और हर चाल के बाद बढ़त मिलती है (5+3 = 5 मिनट, हर चाल +3 सेकंड)। समय ख़त्म तो हार।',
-  'Before both sides have moved, a player can abort: nobody wins. You can offer a draw; in casual games you can ask for a takeback.':
-    'दोनों के चलने से पहले खिलाड़ी गेम रद्द कर सकता है: कोई नहीं जीतता। आप ड्रॉ का प्रस्ताव दे सकते हैं; दोस्ताना गेम में चाल वापसी माँग सकते हैं।',
+  "Before both sides have moved, a player can abort: nobody wins. You can offer a draw; in games that don't move the chess rating you can ask for a takeback.":
+    'दोनों के चलने से पहले खिलाड़ी गेम रद्द कर सकता है: कोई नहीं जीतता। आप ड्रॉ का प्रस्ताव दे सकते हैं; जिस गेम से शतरंज रेटिंग नहीं बदलती उसमें चाल वापसी माँग सकते हैं।',
   'Rated games need two logged-in players on a clock. Everyone starts at 800; a "?" means the rating is still settling.':
     'रेटेड गेम के लिए घड़ी के साथ दो लॉग-इन खिलाड़ी चाहिए। सब 800 से शुरू करते हैं; "?" का मतलब रेटिंग अभी पक्की नहीं हुई।',
   'Normal chess with every rule: castling, en passant and promotion.': 'सारे नियमों वाला साधारण शतरंज: कैसलिंग, एन पासां और प्रमोशन।',

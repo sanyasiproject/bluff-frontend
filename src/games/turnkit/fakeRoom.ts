@@ -15,7 +15,7 @@ export const fakeCount = () => Math.min(8, Math.max(2, Number(new URLSearchParam
 export function fakeView(game: string, opts: Record<string, unknown>, n: number, plugged: PluggedView, over: boolean, winners: string[], turnMsLeft: number | null = null): RoomView {
   return {
     code: 'DEV3', meId: 'me', hostId: 'me', phase: over ? 'over' : 'playing',
-    config: { game, opts, stake: 0, teams: false, voice: false, turnTimer: true, turnSec: 30, ranked: false } as unknown as GameConfig,
+    config: { game, opts, stake: 0, teams: false, voice: false, turnTimer: true, turnSec: 30 } as unknown as GameConfig,
     players: FAKE_IDS.slice(0, n).map((_, i) => fakePlayer(i)), watchers: [], turnId: null, turnMsLeft,
     winnerIds: over ? winners : [], loserIds: [], leftPlayers: [], watchRequests: [], swapAsks: [], teams: null, slots: null,
     awards: [], coinResults: null, stopped: false, secrets: [], secret: null, plugged,

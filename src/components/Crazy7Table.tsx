@@ -39,6 +39,7 @@ import { SecretChip } from './SecretMissions';
 import { useTimeouts } from '../lib/useTimeouts';
 import { useOverHold } from '../lib/overHold';
 import { stopText } from '../lib/stopRule';
+import { leaveRank } from '../rank/stop';
 import { BUBBLE_MS, plural } from '../lib/common';
 import { watchNoteFor } from '../lib/watchNote';
 
@@ -640,8 +641,8 @@ export function Crazy7Table({ view, actions, bubbles, auth, notes = [] }: { view
   ];
 
   return (
-    <main className={cx('table c7-table', myTurn && 'my-turn-table', view.config.ranked && 'ranked-table', spots.length >= 5 && 'many-seats')}>
-      <TableScene ranked={view.config.ranked}>
+    <main className={cx('table c7-table', myTurn && 'my-turn-table', view.ranked && 'ranked-table', spots.length >= 5 && 'many-seats')}>
+      <TableScene ranked={view.ranked}>
         {land && (
           <>
             {opponents.map((p, i) => (
@@ -695,7 +696,7 @@ export function Crazy7Table({ view, actions, bubbles, auth, notes = [] }: { view
       </TableScene>
       <header className="topbar">
         {land && <TableInfo view={view} notes={notes} mine={infoMine} tips={infoTips} />}
-        {!land && <span className="code-chip">{view.code}</span>}
+        {!land && <span className={cx('code-chip', view.ranked && 'ranked-code')}>{view.code}</span>}
         {!land && (
           <span className="c7-chip">
             7️⃣<span> Crazy 7</span>
@@ -930,6 +931,7 @@ export function Crazy7Table({ view, actions, bubbles, auth, notes = [] }: { view
               It counts as a loss
               {view.config.stake > 0 ? ` and you still pay your 🪙 ${formatCoins(view.config.stake)} stake` : ''}.
             </p>
+            {leaveRank(view) && <p className="muted">🏅 {leaveRank(view)}</p>}
             <div className="confirm-actions">
               <button className="btn ghost" onClick={() => setConfirmLeave(false)}>
                 Stay

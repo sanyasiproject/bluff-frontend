@@ -38,8 +38,6 @@
 .ch-time-row .mini-seg { flex: 1; }
 
 .ch-levels button { min-width: 30px; }
-.ch-locked { opacity: 0.45; pointer-events: none; }
-.ch-set .warn { color: #ffcc80; }
 
 .ch-variants {
   display: grid;

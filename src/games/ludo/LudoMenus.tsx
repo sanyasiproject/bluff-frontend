@@ -10,6 +10,7 @@ import { isSoundOn, setSoundOn, unlockSpeech } from '../../lib/speech';
 import type { RoomView } from '../../types';
 import type { Actions } from '../../useBluff';
 import { stopText } from '../../lib/stopRule';
+import { leaveRank } from '../../rank/stop';
 
 export type LudoPanel = 'menu' | 'people' | 'requests' | null;
 
@@ -68,7 +69,7 @@ export function LudoMenus({ view, actions, panel, setPanel, leaveWhat = 'Your go
         playing &&
         box(
           'Leave this game?',
-          `${leaveWhat} and it counts as a loss${view.config.stake > 0 ? `; you still pay your 🪙 ${formatCoins(view.config.stake)} stake` : ''}.`,
+          `${leaveWhat} and it counts as a loss${view.config.stake > 0 ? `; you still pay your 🪙 ${formatCoins(view.config.stake)} stake` : ''}.${leaveRank(view) ? ` ${leaveRank(view)}` : ''}`,
           'Stay',
           'Leave game',
           () => void actions.leave(),

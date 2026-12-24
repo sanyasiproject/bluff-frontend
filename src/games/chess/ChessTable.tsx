@@ -203,7 +203,7 @@ function ChessTableInner({ view, actions, bubbles, auth, notes = [], cv }: Table
   const infoMine = (
     <p className="tinfo-counts">
       <span>{`♟️ ${variant?.name ?? 'Chess'} · ${PERF_NAMES[cv.perf] ?? cv.perf}`}</span>
-      <span>{cv.rated ? '🏆 Rated' : '🤝 Casual'}</span>
+      {cv.rated && <span>🏆 Rated</span>}
       {cv.opening && <span data-no-translate>{`📖 ${cv.opening.eco} ${cv.opening.name}`}</span>}
     </p>
   );
@@ -245,7 +245,8 @@ function ChessTableInner({ view, actions, bubbles, auth, notes = [], cv }: Table
         <ChessControls cv={cv} myColor={myColor} live={live} send={(m) => void sendInput(m)} onFlip={() => setFlip((f) => !f)} />
         <p className="ch-meta muted small">
           {variant?.name ?? 'Chess'}
-          {timeId && ` · ${timeText(timeId)}`} · {cv.rated ? 'Rated' : 'Casual'}
+          {timeId && ` · ${timeText(timeId)}`}
+          {cv.rated && ' · Rated'}
         </p>
       </section>
       <PartyChrome

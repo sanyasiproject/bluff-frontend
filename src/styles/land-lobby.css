@@ -130,7 +130,7 @@
     scrollbar-color: rgba(246, 196, 83, 0.35) transparent;
   }
 
-  /* the casual / ranked strip on top of the Game tab */
+  /* the rank strip on top of the Game tab */
   .lobby-scroll .mode-banner {
     margin: 0;
   }

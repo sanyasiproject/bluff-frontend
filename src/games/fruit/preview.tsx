@@ -45,7 +45,7 @@ export function FruitPreview() {
     () =>
       ({
         code: 'FRUT', meId: 'me', hostId: 'me', phase: fv.phase === 'over' ? 'over' : 'playing',
-        config: { game: 'fruit', opts: { rounds }, stake: 0, teams: false, voice: false, turnTimer: false, ranked: false } as unknown as GameConfig,
+        config: { game: 'fruit', opts: { rounds }, stake: 0, teams: false, voice: false, turnTimer: false } as unknown as GameConfig,
         players: ids.map((_, i) => player(i)), watchers: [], turnId: null, turnMsLeft: null,
         winnerIds: winners, loserIds: [], leftPlayers: [], watchRequests: [], swapAsks: [], teams: null, slots: null,
         awards: [], coinResults: null, stopped: false, secrets: [], secret: null, plugged: { kind: 'fruit', fruit: fv },

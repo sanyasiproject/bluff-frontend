@@ -135,7 +135,7 @@ function RecentGames({ games, me, onOpen }: { games: ChessGameSummary[] | null; 
                   {CHESS_PERFS.find((p) => p.id === g.perf)?.icon} {timeText(g.time)} · {side === 'w' ? 'White' : 'Black'} · {reasonText(g.result.reason)}
                 </small>
               </span>
-              {g.rated && diff !== null ? <em className={cx('ch-diff', diff > 0 ? 'up' : diff < 0 ? 'down' : '')}>{diff > 0 ? `+${diff}` : diff}</em> : <small className="muted">{g.rated ? 'Rated' : 'Casual'}</small>}
+              {g.rated && diff !== null ? <em className={cx('ch-diff', diff > 0 ? 'up' : diff < 0 ? 'down' : '')}>{diff > 0 ? `+${diff}` : diff}</em> : g.rated && <small className="muted">Rated</small>}
             </button>
           </li>
         );

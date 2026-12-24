@@ -90,7 +90,7 @@ export function SnakesPreview() {
     () =>
       ({
         code: 'SNKE', meId: 'me', hostId: 'me', phase: over ? 'over' : 'playing',
-        config: { game: 'snakes', opts: {}, stake: 0, teams: false, voice: false, turnTimer: false, ranked: false } as unknown as GameConfig,
+        config: { game: 'snakes', opts: {}, stake: 0, teams: false, voice: false, turnTimer: false } as unknown as GameConfig,
         players: IDS.slice(0, n).map((_, i) => ({ ...player(i), place: over ? overPlace[i] : null })), watchers: [], turnId: sv.turnId, turnMsLeft: null,
         winnerIds: over ? [IDS[overPlace.indexOf(1)]] : [], loserIds: over ? ['b2'] : [], leftPlayers: [], watchRequests: [], swapAsks: [], teams: null, slots: null,
         awards: [], coinResults: null, stopped: false, secrets: [], secret: null, plugged: { kind: 'snakes', snakes: sv },

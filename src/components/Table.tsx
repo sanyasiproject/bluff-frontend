@@ -34,6 +34,7 @@ import { StreakMark, TurnCountdown, useTurnEndsAt } from './TurnTimer';
 import { LiveVoiceButtons, LiveVoiceNotice } from './LiveVoice';
 import { SecretChip } from './SecretMissions';
 import { stopText } from '../lib/stopRule';
+import { leaveRank } from '../rank/stop';
 import { BUBBLE_MS, plural } from '../lib/common';
 import { GameMenu, Seat, SeatSheet, useOnChange } from './tableParts';
 import { watchNoteFor } from '../lib/watchNote';
@@ -501,7 +502,6 @@ export function Table({ view, actions, bubbles, auth, notes = [] }: { view: Room
         team={teamOf(p.id)}
         partner={p.id === partnerId}
         extra={cx(oneCard.includes(p.id) && 'spot')}
-        ranked={view.config.ranked}
         turnEndsAt={p.id === view.turnId ? turnEndsAt : null}
         turnSec={view.config.turnSec}
         seatRef={(el) => {
@@ -609,8 +609,8 @@ export function Table({ view, actions, bubbles, auth, notes = [] }: { view: Room
   );
 
   return (
-    <main className={cx('table bluff-table', crowded && 'crowded', view.config.ranked && 'ranked-table', myTurn && 'my-turn-table', spots.length >= 5 && 'many-seats')}>
-      <TableScene ranked={view.config.ranked}>
+    <main className={cx('table bluff-table', crowded && 'crowded', view.ranked && 'ranked-table', myTurn && 'my-turn-table', spots.length >= 5 && 'many-seats')}>
+      <TableScene ranked={view.ranked}>
         {land && (
           <>
             {around.map((p, i) => (
@@ -653,10 +653,10 @@ export function Table({ view, actions, bubbles, auth, notes = [] }: { view: Room
       </TableScene>
       <header className="topbar">
         {land && <TableInfo view={view} notes={notes} mine={infoMine} tips={infoTips} />}
-        {/* a ranked table says so for the whole game: the room code turns gold (no extra width on a full top bar) */}
+        {/* a game that moves rank says so all the way: the room code turns gold (no extra width on a full top bar) */}
         {!land && (
-        <span className={cx('code-chip', view.config.ranked && 'ranked-code')} aria-label={view.config.ranked ? `Ranked game, room ${view.code}` : undefined}>
-          {view.config.ranked && '🏅 '}
+        <span className={cx('code-chip', view.ranked && 'ranked-code')} aria-label={view.ranked ? `Ranked game, room ${view.code}` : undefined}>
+          {view.ranked && '🏅 '}
           {view.code}
         </span>
         )}
@@ -1005,6 +1005,7 @@ export function Table({ view, actions, bubbles, auth, notes = [] }: { view: Room
               {view.config.stake > 0 ? ` and you still pay your 🪙 ${formatCoins(view.config.stake)} stake` : ''}
               {view.teams ? '. Your team loses the game' : ''}.
             </p>
+            {leaveRank(view) && <p className="muted">🏅 {leaveRank(view)}</p>}
             <div className="confirm-actions">
               <button className="btn ghost" onClick={() => setConfirmLeave(false)}>
                 Stay

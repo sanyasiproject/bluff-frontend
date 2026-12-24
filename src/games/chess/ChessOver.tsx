@@ -71,7 +71,8 @@ export function ChessOver({ view, cv, myColor, onNext, onRematch }: Props) {
     const p = who(c);
     const r = cv.ratings?.[c];
     const d = cv.ratingDiff?.[c];
-    const before = r ? Math.round(r.r) : null;
+    // with the change comes the new rating already
+    const now = r ? Math.round(r.r) : null;
     return (
       <li className={cx("ch-over-row", cv.result?.winner === c && "won")}>
         <Avatar
@@ -84,9 +85,9 @@ export function ChessOver({ view, cv, myColor, onNext, onRematch }: Props) {
           <b data-no-translate>{nameOf(c)}</b>
           <small>{sideName(c)}</small>
         </span>
-        {before !== null && d !== undefined ? (
+        {now !== null && d !== undefined ? (
           <span className="ch-over-rating">
-            {before} → {before + d}
+            {now - d} → {now}
             <em className={cx("ch-diff", d > 0 ? "up" : d < 0 ? "down" : "")}>
               {d > 0 ? `+${d}` : d}
             </em>
@@ -94,12 +95,12 @@ export function ChessOver({ view, cv, myColor, onNext, onRematch }: Props) {
         ) : (
           <span className="ch-over-rating muted">
             {r
-              ? `${before}${r.prov ? "?" : ""}`
+              ? `${now}${r.prov ? "?" : ""}`
               : cv.bots?.[c]
                 ? `🤖 Level ${cv.bots[c]}`
                 : cv.rated
                   ? "Saving…"
-                  : "Casual"}
+                  : null}
           </span>
         )}
       </li>

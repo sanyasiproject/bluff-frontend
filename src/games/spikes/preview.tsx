@@ -63,7 +63,7 @@ export function SpikesPreview() {
     () =>
       ({
         code: 'SPKE', meId: 'me', hostId: 'me', phase: sv.phase === 'over' ? 'over' : 'playing',
-        config: { game: 'spikes', opts: { size, speed: fast ? 'fast' : 'normal' }, stake: 0, teams: false, voice: false, turnTimer: false, ranked: false } as unknown as GameConfig,
+        config: { game: 'spikes', opts: { size, speed: fast ? 'fast' : 'normal' }, stake: 0, teams: false, voice: false, turnTimer: false } as unknown as GameConfig,
         players: ids.map((_, i) => player(i)), watchers: [], turnId: null, turnMsLeft: null,
         winnerIds: sv.phase === 'over' ? ids.filter((id) => sv.places[id] === 1) : [], loserIds: [], leftPlayers: [], watchRequests: [], swapAsks: [], teams: null, slots: null,
         awards: [], coinResults: null, stopped: false, secrets: [], secret: null, plugged: { kind: 'spikes', spikes: sv },

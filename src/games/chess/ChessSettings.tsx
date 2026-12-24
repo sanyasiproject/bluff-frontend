@@ -1,4 +1,4 @@
-// Host's chess settings in the lobby: a variant button (sheet with a diagram per variant), time by speed, Rated, colour, bot level
+// Host's chess settings in the lobby: a variant button (sheet with a diagram per variant), time by speed, whether the chess rating moves, colour, bot level
 import { useState } from 'react';
 import { Choice } from '../../components/LobbySettings';
 import { Backdrop } from '../../components/Overlays';
@@ -10,11 +10,11 @@ import { TIME_GROUPS, timeText } from './texts';
 
 type Val = string | number | boolean;
 
-/** why Rated can't be on in this room, or null when it can */
+/** why this game can't move the chess rating, or null when it does (the server's own rule: two logged-in people on a clock) */
 export function ratedBlock(view: RoomView): string | null {
   const time = gameOpt<string>(view.config, 'time');
-  if (time === 'none') return 'Untimed games are always casual';
-  if (view.players.some((p) => p.bot)) return 'Games with a bot are casual';
+  if (time === 'none') return 'Stays the same without a clock';
+  if (view.players.some((p) => p.bot)) return 'Stays the same against a bot';
   if (view.players.some((p) => !p.registered)) return 'Both players need to be logged in';
   return null;
 }
@@ -24,7 +24,6 @@ export function ChessSettings({ view, pick }: { view: RoomView; pick: (id: strin
   const [sheet, setSheet] = useState(false);
   const variant = gameOpt<string>(c, 'variant') as ChessVariant;
   const time = gameOpt<string>(c, 'time');
-  const rated = gameOpt<string>(c, 'rated');
   const color = gameOpt<string>(c, 'color');
   const level = gameOpt<number>(c, 'level');
   const info = CHESS_VARIANTS.find((v) => v.id === variant);
@@ -69,11 +68,8 @@ export function ChessSettings({ view, pick }: { view: RoomView; pick: (id: strin
       </div>
       <div className="setting-row stacked ch-set">
         <div className="grow">
-          <b>Rated</b>
-          <span className={cx(block && 'warn')}>{block ?? (rated === 'yes' ? 'Wins and losses change your rating' : 'Ratings stay as they are')}</span>
-        </div>
-        <div className={cx(block && 'ch-locked')}>
-          <Choice<Val> value={block ? 'no' : rated} options={[['no', 'Casual'], ['yes', 'Rated']]} onPick={(v) => !block && pick('rated', v)} />
+          <b>📈 Chess rating</b>
+          <span>{block ?? 'Wins and losses change your rating'}</span>
         </div>
       </div>
       <div className="setting-row stacked ch-set">

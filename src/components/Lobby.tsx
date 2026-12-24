@@ -17,8 +17,6 @@ import {
   gameInfo,
   isPlugged,
   levelOf,
-  RANK_DIVISIONS,
-  rankName,
   seatLimitOf,
   seatRulesOf,
   type FriendsResponse,
@@ -59,30 +57,7 @@ import { PresetsButton } from './RoomPresets';
 import { MyLookButton } from './MyLooks';
 import { lobbySides } from '../lib/seatShare';
 import { PairSwapPopup, SidesPanel } from './SharedSeats';
-
-/** a player's division and tier, small, for lobby rows at a ranked table */
-function RankMini({ rank }: { rank: NonNullable<PublicPlayer['rank']> }) {
-  const d = RANK_DIVISIONS.find((x) => x.id === rank.division) ?? RANK_DIVISIONS[0];
-  return (
-    <span className={cx('rank-mini', `rank-${d.id}`)}>
-      {d.emoji} {rankName(rank.points, d.id)}
-    </span>
-  );
-}
-
-/** the gold strip at the top of a ranked lobby: what it is, and where you stand */
-function RankedBanner({ view }: { view: RoomView }) {
-  const me = view.players.find((p) => p.id === view.meId);
-  const d = me?.rank ? (RANK_DIVISIONS.find((x) => x.id === me.rank!.division) ?? RANK_DIVISIONS[0]) : null;
-  return (
-    <section className={cx('mode-banner ranked', d && `rank-${d.id}`)}>
-      <b>🏅 RANKED GAME</b>
-      <span>
-        {me?.rank && d ? `You: ${d.emoji} ${rankName(me.rank.points, d.id)} · win to climb` : me ? 'Log in to play ranked' : 'Watching a ranked game'}
-      </span>
-    </section>
-  );
-}
+import { RankBanner, RankMini } from '../rank/RankBanner';
 
 const TEAM_SLOTS: { team: 'a' | 'b'; label: string; slots: [number, number] }[] = [
   { team: 'a', label: '🔵 Team blue', slots: [0, 2] },
@@ -180,7 +155,7 @@ function SwapPopup({ view, actions }: { view: RoomView; actions: Actions }) {
   );
 }
 
-/** seated players plus watchers (up to 8 seats in a casual room), same limit as the server */
+/** seated players plus watchers (up to 8 seats in a room), same limit as the server */
 const ROOM_LIMIT = 12;
 
 const names = (players: PublicPlayer[]) => players.map((p) => p.name).join(', ');
@@ -195,7 +170,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   const meWatching = view.watchers.find((w) => w.id === view.meId);
   // shared seats (Pair up): member ids per side while it's on, else null
   const sides = lobbySides(view);
-  // the table's seats (seatLimitOf: the game's own limit, up to 8 casual, 5 ranked / cup / Pair up, 2v2 4); 2 people a seat with Pair up
+  // the table's seats (seatLimitOf: the game's own limit, up to 8, 5 in a cup or with Pair up, 2v2 4); 2 people a seat with Pair up
   const maxSeats = seatLimitOf(view.config.game, seatRulesOf(view.config, !!view.cupMatch)) * (sides ? 2 : 1);
   const seatsFull = view.players.length >= maxSeats;
   // back from the lobby leaves the room, like the Leave button
@@ -216,7 +191,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   const coinsOn = auth.accountsOn === true;
   const crazy7 = view.config.game === 'crazy7';
   const rang = view.config.game === 'rang';
-  // Bluff's own settings (ranked, teams, twists…) only show for Bluff
+  // Bluff's own settings (teams, twists…) only show for Bluff
   const plugged = isPlugged(view.config.game);
   // the chosen game's table starts downloading now, so Start opens it at once
   useEffect(() => prefetchTable(view.config.game), [view.config.game]);
@@ -244,12 +219,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   // a guest has no coins to pay it with, unless an admin lets guests play free (never two dice)
   const feeLogin = fee > 0 && (!settings?.coins?.guestsFree || !!parts);
   const bots = view.players.filter((p) => p.bot);
-  // a rated Bluff table (Crazy 7 keeps the setting but ignores it); older servers don't have it
-  const rankedKnown = typeof view.config.ranked === 'boolean';
-  const ranked = isBluff && view.config.ranked === true;
-  // ranked needs everyone seated logged in, at any stake
-  const mustLogIn = stake > 0 || ranked || feeLogin;
-  const rankedGuests = ranked ? view.players.filter((p) => !p.registered && !p.bot) : [];
+  const mustLogIn = stake > 0 || feeLogin;
   const feeOut = feeGuests(view, settings);
   const guests = stake > 0 ? view.players.filter((p) => !p.registered && !p.bot) : [];
   const short = shortPlayers(view);
@@ -274,8 +244,6 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
         ? 'Teams need exactly 4 players'
         : seatsBlock
         ? seatsBlock
-        : rankedGuests.length > 0
-        ? `Ranked games need everyone logged in: ${names(rankedGuests)}`
         : feeOut.length > 0
         ? COIN_UI.mustLogIn(names(feeOut))
         : guests.length > 0
@@ -402,8 +370,8 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   const canInvite = people < ROOM_LIMIT;
   const friendsOnline = friendsNow ? friendsNow.filter((f) => f.online && f.inRoom !== 'here').length : 0;
 
-  const modeBanner =
-    rankedKnown && isBluff && (ranked ? <RankedBanner view={view} /> : <p className="mode-banner casual">🎮 Casual game · no rank points</p>);
+  // older servers don't say
+  const rankBanner = typeof view.ranked === 'boolean' ? <RankBanner view={view} /> : null;
 
   const liveVoice = (
     <>
@@ -625,12 +593,12 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
         tabs={tabs}
         tab={tab}
         onTab={setTabPick}
-        banner={modeBanner || null}
+        banner={rankBanner}
         settings={settingsBody(tab)}
         seatCap={seatCap}
         teamGame={teamGame}
         sides={sides}
-        ranked={ranked}
+        ranked={view.ranked === true}
         mustLogIn={mustLogIn}
         coinsOn={coinsOn}
         watching={!!meWatching}
@@ -671,8 +639,8 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
         <AccountCorner auth={auth} roomCode={view.code} onInvite={actions.invite} onJoin={joinFriend} showOnline={false} />
       </header>
 
-      {/* everyone sees at a glance whether this table is ranked or just for fun (older servers: nothing) */}
-      {modeBanner}
+      {/* every game is ranked: what it is, where I stand and what each place does (older servers: nothing) */}
+      {rankBanner}
       {/* PIN lock for everyone to see, presets for the host (same pieces as the landscape lobby) */}
       <div className="lobby-private-row">
         <LockChip view={view} actions={actions} isHost={isHost} />
@@ -712,7 +680,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
                 <span className="grow">
                   <span data-no-translate>{p.name}</span>
                   {p.id === view.meId && <span className="muted"> (you)</span>} <LevelBadge level={p.level} /> <SazaTag badge={p.saza} /> <StreakMark player={p} /> <MuteMark player={p} />
-                  {ranked && p.rank && <RankMini rank={p.rank} />}
+                  {p.rank && <RankMini rank={p.rank} />}
                   {coinsOn && (
                     <span className={cx('player-coins', ((!p.registered && mustLogIn) || short.includes(p)) && 'warn')}>
                       {p.registered ? `🪙 ${compactCoins(p.coins ?? 0)}` : 'guest'}
@@ -735,12 +703,9 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
           )}
         </ul>
         {isHost && !seatsFull && people < ROOM_LIMIT && (
-          <>
-            <button className="btn block add-bot" disabled={ranked} onClick={() => void actions.addBot()}>
-              🤖 Add a bot
-            </button>
-            {ranked && <p className="muted small add-bot-note">🏅 Ranked tables are for people only</p>}
-          </>
+          <button className="btn block add-bot" onClick={() => void actions.addBot()}>
+            🤖 Add a bot
+          </button>
         )}
         {isHost && view.players.length + view.watchers.length > 1 && (
           <p className="muted small tap-hint">Tap a player to see their profile or make them the host</p>
