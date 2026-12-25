@@ -57,6 +57,9 @@ const OfflineApp = lazy(retryImport(() => import('./offline/OfflineApp').then((m
 /** moves the table already shows; in a landscape game they go to the info panel's log, not a pop-up */
 const QUIET_IN_GAME = ['play', 'pass', 'round', 'room', 'chat', 'bluff'];
 
+/** the longest the intro waits for the seat in a room to come back; then Home shows, with Rejoin */
+const SEAT_WAIT_MS = 15_000;
+
 export default function App() {
   const { status, connectionId, roomKey, view, notes, reactions, bubbles, flyers, invites, replaced, pendingWatch, nudged, rejoining, lostGame, pinAsk, actions } = useBluff();
   const auth = useAuth();
@@ -95,17 +98,25 @@ export default function App() {
   // Home doesn't wait for a sleeping server: it shows at once (from the cached account) with a Connecting… line.
   // Only a tab that was in a room waits, so the room comes back without Home flashing first.
   const [waited, setWaited] = useState(false);
-  const [resuming] = useState(() => loadTabSession() !== null);
+  const [seatRoom] = useState(() => loadTabSession()?.code ?? null);
+  const resuming = seatRoom !== null;
+  // online is not enough: the server is still asked for the seat (after a reload, or just over from the other app)
+  const [seatLate, setSeatLate] = useState(false);
+  const seatDue = resuming && !inRoom && !seatLate && (status === 'online' ? rejoining : navigator.onLine);
+  useEffect(() => {
+    const t = setTimeout(() => setSeatLate(true), SEAT_WAIT_MS);
+    return () => clearTimeout(t);
+  }, []);
   useEffect(() => {
     const t = setTimeout(() => setWaited(true), 4000);
     return () => clearTimeout(t);
   }, []);
   useEffect(() => {
-    if (!introShown) return;
+    if (!introShown || seatDue) return;
     const ready = status === 'online' && !auth.checking;
     const known = !auth.checking || auth.user !== null || waited;
     if (ready || (!resuming && known) || (resuming && waited && status !== 'online' && known)) setBooted(true);
-  }, [status, auth.checking, auth.user, introShown, waited, resuming]);
+  }, [status, auth.checking, auth.user, introShown, waited, resuming, seatDue]);
 
   // once inside a room the invite link has done its job
   useEffect(() => {
@@ -160,7 +171,7 @@ export default function App() {
     // needs no server, so it doesn't wait for the intro
     screen = <OfflineApp onExit={() => setOffline(false)} myName={auth.user?.displayName} />;
   } else if (!booted && !replaced) {
-    screen = <Splash status={status} />;
+    screen = <Splash status={status} line={seatRoom ? `Taking your seat in room ${seatRoom}…` : undefined} />;
   } else if (replaced) {
     screen = (
       <main className="screen center-screen">
