@@ -310,12 +310,44 @@
   }
 }
 
-/* ---------- the ⓘ on Home's boxes and its big card ---------- */
+/* ---------- "How to play" on Home's boxes and its big card ---------- */
 .nt-home .hub-cell > .lx-i {
-  right: 5px;
-  bottom: 5px;
-  width: 25px;
-  height: 25px;
+  right: 6px;
+  bottom: 7px;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px var(--lip) 6px;
+  border-radius: 9px;
+  font-size: 11px;
+  --lip: 2px;
+}
+
+.nt-home .hub-cell > .lx-i > svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* a narrow box: the words only, beside the players */
+.nt-home .hub-cell {
+  container: hub-cell / inline-size;
+}
+
+@container hub-cell (max-width: 199px) {
+  .nt-home .hub-cell > .lx-i {
+    padding: 0 7px var(--lip);
+    font-size: 10.5px;
+  }
+
+  .nt-home .hub-cell > .lx-i > svg {
+    display: none;
+  }
+
+  .nt-home .hub-meta {
+    gap: 3px;
+    margin-left: -3px;
+    padding: 1px 6px 1px 3px;
+    font-size: 10.5px;
+  }
 }
 
 .nt-feature-top > .lx-i {
@@ -324,6 +356,36 @@
   bottom: auto;
   flex: none;
   margin-left: auto;
+}
+
+/* the play panel: the words only, so the players stay on one line */
+.hp-game > .lx-i > svg {
+  display: none;
+}
+
+.hp-game > .lx-i {
+  padding: 0 9px var(--lip);
+  font-size: 12px;
+}
+
+.hp-game small {
+  white-space: nowrap;
+}
+
+/* the room's top bar and the play panel on a small phone: only the question mark */
+@media (orientation: landscape) and (max-width: 700px) {
+  .lx-i.inline {
+    width: 28px;
+    padding: 0 0 var(--lip);
+  }
+
+  .lx-i.inline > span {
+    display: none;
+  }
+
+  .hp-game > .lx-i > svg {
+    display: block;
+  }
 }
 
 /* ---------- Home on a short screen (a phone sideways with the browser's bar) ---------- */
@@ -428,9 +490,11 @@
 
     .nt-home .hub-cell > .lx-i {
       right: 4px;
-      bottom: 0;
-      width: 16px;
-      height: 16px;
+      bottom: 5px;
+      height: 19px;
+      padding: 0 6px var(--lip);
+      border-radius: 7px;
+      font-size: 10px;
       --lip: 1px;
     }
   }

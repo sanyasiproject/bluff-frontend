@@ -298,7 +298,7 @@ function GameBrowse({ view, isBluff }: { view: RoomView; isBluff: boolean }) {
                 desc={GAME_DESC[g.kind] ?? g.tagline}
                 onClick={() => (open ? setPick(on || pick === g.kind ? null : g.kind) : setOpen(true))}
               />
-              <LearnButton kind={g.kind} className="on-art" config={on ? view.config : undefined} />
+              <LearnButton kind={g.kind} className="under" config={on ? view.config : undefined} />
               {pick === g.kind && canSay && (
                 <button type="button" className={cx('sg-btn', cost.price > 0 && 'priced', cant && 'cn-off')} disabled={cant} onClick={() => void suggest(g)}>
                   {cost.price > 0 ? `💬 Suggest · 🪙 ${tagCoins(cost.price)}` : '💬 Suggest'}
@@ -454,7 +454,7 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
                   setGamesOpen(false);
                 }}
               />
-              <LearnButton kind={g.kind} className="on-art" config={g.kind === view.config.game ? view.config : undefined} />
+              <LearnButton kind={g.kind} className="under" config={g.kind === view.config.game ? view.config : undefined} />
               </div>
               );
             })}
