@@ -1,11 +1,13 @@
 // Dev only (?supportPreview=settings|asked|forgot|player|admin): the password request card, Forgot password's ask, and the support
 // chat list as a player and as an admin, on fake data (sending needs a server; without one the error line shows)
+// since the one Support chat: settings|asked show Change password and Contact admin, player the single 🛟 Support chat
 import { useMemo, useState } from 'react';
-import type { PublicUser, SupportChat } from '../types';
+import { LOGIN_ALERT_TEXT, SUPPORT_ID, SUPPORT_NAME, type PublicUser, type SupportChat } from '../types';
 import type { Auth } from '../useAuth';
 import { DmPage } from './DmPage';
 import { ForgotPassword } from './ForgotPassword';
-import { PasswordRequestCard } from './PasswordRequestCard';
+import { ChangePasswordCard } from './ChangePasswordCard';
+import { ContactCard } from './ContactCard';
 import { SupportList } from './SupportChats';
 
 const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
@@ -25,15 +27,14 @@ export function SupportPreview() {
     ? [
         chat({ id: 'u1', displayName: 'Ravi', unread: 2, passwordRequestAt: ago(30), last: msg('u1', 'me', "🔑 I forgot my password and can't log in. Please help me reset it.", 30) }),
         chat({ id: 'u2', displayName: 'Priya', last: msg('me', 'u2', 'Your code is ready, check Settings', 300) }),
+        chat({ id: SUPPORT_ID, displayName: SUPPORT_NAME, username: SUPPORT_ID, admin: true, open: false, last: msg(SUPPORT_ID, 'me', LOGIN_ALERT_TEXT, 600) }),
       ]
-    : [
-        chat({ id: 'a1', displayName: 'Admin Asha', admin: true, unread: 1, last: msg('a1', 'me', 'Hi Meera, I turned a code on for you', 5) }),
-        chat({ id: 'a2', displayName: 'Admin Dev', admin: true, open: false, last: msg('me', 'a2', '🔑 Please help me change my password.', 9000) }),
-      ];
+    : [chat({ id: SUPPORT_ID, displayName: SUPPORT_NAME, username: SUPPORT_ID, admin: true, unread: 1, last: msg(SUPPORT_ID, 'me', LOGIN_ALERT_TEXT, 5) })];
   return (
     <main className="screen" style={{ padding: 16, overflowY: 'auto', height: '100dvh' }}>
       <div style={{ maxWidth: 560, margin: '0 auto' }}>
-        {(what === 'settings' || what === 'asked') && <PasswordRequestCard auth={auth} />}
+        {(what === 'settings' || what === 'asked') && <ChangePasswordCard auth={auth} />}
+        {(what === 'settings' || what === 'asked') && <ContactCard auth={auth} />}
         {what === 'forgot' && <ForgotPassword auth={auth} initialUser="meera" onBack={() => undefined} onDone={() => undefined} />}
         {(what === 'player' || admin) && <SupportList auth={auth} onOpen={setOpen} fake={chats} />}
       </div>

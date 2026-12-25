@@ -5,13 +5,14 @@ import { refreshUnread, useDmUnread } from '../lib/dm';
 import { refreshOnlineFriends, useOnlineFriends } from '../lib/onlineFriends';
 import { chatOn, useSettings } from '../lib/settings';
 import { socket } from '../lib/socket';
-import { useSupportChats } from '../lib/support';
-import { DM_MAX_LENGTH, type DirectMessage, type DmClearedEvent, type DmDeletedEvent, type DmHistoryResponse, type DmReadEvent, type SupportChat } from '../types';
+import { isSupportId, useSupportChats } from '../lib/support';
+import { DM_MAX_LENGTH, SUPPORT_NAME, type DirectMessage, type DmClearedEvent, type DmDeletedEvent, type DmHistoryResponse, type DmReadEvent, type SupportChat } from '../types';
 import type { Auth } from '../useAuth';
 import { Avatar } from './Avatar';
 import { ConfirmBox } from './ConfirmBox';
+import { ContactBar, ContactPop } from './ContactCard';
 import { FullPage } from './FullPage';
-import { visibleSupport } from './SupportChats';
+import { MessageText, SupportFace, visibleSupport } from './SupportChats';
 import '../styles/dm.css';
 
 interface Props {
@@ -63,6 +64,8 @@ export function DmPage({ auth, friend, support, onClose }: Props) {
   const sup = active.support ? (supports.find((c) => c.id === active.id) ?? active.support) : undefined;
   // a player can write back only while the chat is open; admins always can
   const closed = !!sup && sup.admin && !sup.open && !admin;
+  // the one Support chat has no reply box: a player writes through Contact admin, an admin's own holds only the game's notices
+  const mode = isSupportId(active.id) ? (admin ? 'notices' : 'contact') : undefined;
 
   // an ended friendship takes its chat along: off the column, and closed if it's this one
   useEffect(() => {
@@ -88,8 +91,8 @@ export function DmPage({ auth, friend, support, onClose }: Props) {
               {supports.map((c) => (
                 <li key={`s${c.id}`}>
                   <button type="button" className={cx('lp2-dm-friend', c.id === active.id && 'on')} aria-current={c.id === active.id} onClick={() => setActive({ id: c.id, displayName: c.displayName, support: c })}>
-                    <Avatar name={c.displayName} avatar={c.avatar} size="sm" />
-                    <b data-no-translate>{`🛟 ${c.displayName}`}</b>
+                    {isSupportId(c.id) ? <SupportFace /> : <Avatar name={c.displayName} avatar={c.avatar} size="sm" />}
+                    {isSupportId(c.id) ? <b>{SUPPORT_NAME}</b> : <b data-no-translate>{`🛟 ${c.displayName}`}</b>}
                     {c.id !== active.id && (unread.bySupport?.[c.id] ?? c.unread) > 0 && <span className="req-dot">{unread.bySupport?.[c.id] ?? c.unread}</span>}
                   </button>
                 </li>
@@ -114,14 +117,15 @@ export function DmPage({ auth, friend, support, onClose }: Props) {
           </aside>
         )}
         {/* a new thread for each friend, so nothing carries over */}
-        <DmThread key={active.id} auth={auth} friend={active} closed={closed} />
+        <DmThread key={active.id} auth={auth} friend={active} closed={closed && !mode} mode={mode} />
       </div>
     </FullPage>
   );
 }
 
 /** one thread: bubbles, live updates, load older; `closed`: a support chat the player can only read */
-function DmThread({ auth, friend, closed = false }: Omit<Props, 'onClose' | 'support'> & { closed?: boolean }) {
+/** `mode`: the one Support chat, with the Contact admin button (a player) or a quiet line (an admin) in place of the reply box */
+function DmThread({ auth, friend, closed = false, mode }: Omit<Props, 'onClose' | 'support'> & { closed?: boolean; mode?: 'contact' | 'notices' }) {
   const me = auth.user?.id ?? '';
   const [messages, setMessages] = useState<DirectMessage[]>([]);
   const [more, setMore] = useState(false);
@@ -135,6 +139,8 @@ function DmThread({ auth, friend, closed = false }: Omit<Props, 'onClose' | 'sup
   const [picked, setPicked] = useState<string | null>(null);
   /** my message waiting for the delete confirm */
   const [deleting, setDeleting] = useState<DirectMessage | null>(null);
+  /** the Contact admin form is open over the Support chat */
+  const [contactOpen, setContactOpen] = useState(false);
   const toggle = (id: string) => setPicked((p) => (p === id ? null : id));
   const delRef = useRef<HTMLButtonElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -308,7 +314,7 @@ function DmThread({ auth, friend, closed = false }: Omit<Props, 'onClose' | 'sup
                     : undefined
                 }
               >
-                <span className="dm-text" data-no-translate>{m.text}</span>
+                <MessageText m={m} className="dm-text" />
                 <span className="dm-time">{timeOf(m.at)}</span>
               </div>
               {mine && picked === m.id && (
@@ -322,40 +328,58 @@ function DmThread({ auth, friend, closed = false }: Omit<Props, 'onClose' | 'sup
         })}
         <div ref={endRef} />
       </div>
-      <form
-        className="dm-compose"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void send();
-        }}
-      >
-        {error && <p className="form-error">{error}</p>}
-        {dmOff && <p className="muted small dm-off">Private messages are turned off for now</p>}
-        {closed && <p className="muted small dm-off">This chat closed. Request again from Settings if you still need help</p>}
-        <div className="dm-compose-row">
-          <textarea
-            className="input dm-input"
-            rows={1}
-            disabled={dmOff || closed}
-            placeholder="Message"
-            aria-label={`Message ${friend.displayName}`}
-            maxLength={DM_MAX_LENGTH + 20}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              // Enter sends on a computer; Shift+Enter is a new line
-              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                void send();
-              }
-            }}
-          />
-          <button className="btn primary" type="submit" disabled={sending || !text.trim() || left < 0 || dmOff || closed}>
-            Send
-          </button>
+      {mode ? (
+        <div className="dm-compose sup-compose">
+          {error && <p className="form-error">{error}</p>}
+          {mode === 'contact' ? <ContactBar auth={auth} onOpen={() => setContactOpen(true)} /> : <p className="muted small dm-off">Notices from the game. You can't reply here</p>}
         </div>
-        {left < 40 && <p className={cx('muted small dm-left', left < 0 && 'over')}>{left} left</p>}
-      </form>
+      ) : (
+        <form
+          className="dm-compose"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void send();
+          }}
+        >
+          {error && <p className="form-error">{error}</p>}
+          {dmOff && <p className="muted small dm-off">Private messages are turned off for now</p>}
+          {closed && <p className="muted small dm-off">This chat closed. Request again from Settings if you still need help</p>}
+          <div className="dm-compose-row">
+            <textarea
+              className="input dm-input"
+              rows={1}
+              disabled={dmOff || closed}
+              placeholder="Message"
+              aria-label={`Message ${friend.displayName}`}
+              maxLength={DM_MAX_LENGTH + 20}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                // Enter sends on a computer; Shift+Enter is a new line
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  void send();
+                }
+              }}
+            />
+            <button className="btn primary" type="submit" disabled={sending || !text.trim() || left < 0 || dmOff || closed}>
+              Send
+            </button>
+          </div>
+          {left < 40 && <p className={cx('muted small dm-left', left < 0 && 'over')}>{left} left</p>}
+        </form>
+      )}
+      {contactOpen && (
+        <ContactPop
+          auth={auth}
+          onClose={() => setContactOpen(false)}
+          onSent={(m) => {
+            if (!m) return;
+            stick.current = true;
+            setMessages((prev) => merge(prev, [m]));
+          }}
+        />
+      )}
       {deleting && (
         <ConfirmBox
           title="Delete this message for everyone?"

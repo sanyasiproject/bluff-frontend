@@ -45,10 +45,12 @@ interface Props {
   show: (t: LobbyTab) => boolean;
   coinsOn: boolean;
   set: (patch: Partial<GameConfig>) => void;
+  /** false for the co-host: no bot level or stake, and no change to them */
+  isHost?: boolean;
 }
 
 /** host: the registry game's settings (bots, stakes, its own options, teams) */
-export function PluggedSettings({ view, land, show, coinsOn, set }: Props) {
+export function PluggedSettings({ view, land, show, coinsOn, set, isHost = true }: Props) {
   const c = view.config;
   const settings = useSettings();
   const info = gameInfo(c.game);
@@ -56,7 +58,7 @@ export function PluggedSettings({ view, land, show, coinsOn, set }: Props) {
   // cup matches never offer a paid choice
   const choicesOf = (o: GameOptionSpec) => (view.cupMatch ? freeChoices(o) : roomChoices(settings, o, gameOpt<Val>(c, o.id)));
   // a weaker bot (chess level) brings the stake down to what it allows
-  const capped = (next: GameConfig): Partial<GameConfig> => (bots.length > 0 && next.stake > botStakeCap(next) ? { stake: botStakeCap(next) } : {});
+  const capped = (next: GameConfig): Partial<GameConfig> => (isHost && bots.length > 0 && next.stake > botStakeCap(next) ? { stake: botStakeCap(next) } : {});
   const pick = (id: string, value: Val) => {
     // only the option tapped: the lobby adds it to the taps still on their way
     set({ opts: { [id]: value }, ...capped({ ...c, opts: { ...(c.opts ?? {}), [id]: value } }) });
@@ -64,8 +66,8 @@ export function PluggedSettings({ view, land, show, coinsOn, set }: Props) {
   return (
     <section className="panel">
       {!land && <h2 className="section-title">Game settings</h2>}
-      {bots.length > 0 && show('stakes') && c.game !== 'chess' && <BotLevelPicker value={c.botLevel ?? 'expert'} fee={view.fee} onPick={(level) => set({ botLevel: level, ...capped({ ...c, botLevel: level }) })} />}
-      {coinsOn && show('stakes') && (
+      {isHost && bots.length > 0 && show('stakes') && c.game !== 'chess' && <BotLevelPicker value={c.botLevel ?? 'expert'} fee={view.fee} onPick={(level) => set({ botLevel: level, ...capped({ ...c, botLevel: level }) })} />}
+      {isHost && coinsOn && show('stakes') && (
         <StakePicker stake={c.stake} players={view.players.length} config={c} bots={bots.length > 0} isHost limit={stakeLimit(view)} fee={view.fee} give={view.give} onPick={(n) => set({ stake: n })} />
       )}
       {show('game') && c.game === 'chess' && <ChessSettingsLazy view={view} pick={pick} />}

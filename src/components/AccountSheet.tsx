@@ -9,6 +9,7 @@ import { cx } from '../lib/cards';
 import { useSettings } from '../lib/settings';
 import type { Auth } from '../useAuth';
 import { ForgotPassword } from './ForgotPassword';
+import { LegalLine } from './LegalLinks';
 import { Backdrop } from './Overlays';
 
 export type AccountMode = 'login' | 'register';
@@ -118,6 +119,7 @@ export function AccountSheet({ initial, auth, onClose }: { initial: AccountMode;
       <p className="muted small center-text">
         {!auth.guestsAllowed ? 'Your wins, stats and coins are saved to your account.' : freeOnly ? COIN_UI.accountWhy : 'Your wins, stats and coins are saved to your account. Guests can still play without one.'}
       </p>
+      {mode === 'register' && <LegalLine />}
     </Backdrop>
   );
 }

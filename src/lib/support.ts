@@ -1,7 +1,18 @@
 // Asking the admins for a password change (logged in from Settings, logged out from Forgot password) and the support chats
 // it opens: private chats between an admin and a player who aren't friends, on the same message routes and `dm` events
+// since the one Support chat: a player writes to the admins once a day (`sendContact`) and reads the answers under the id 'support'
 import { useEffect, useState } from 'react';
-import { PASSWORD_REQUEST_EVERY_H, type PasswordRequestResponse, type SupportChat, type SupportChatsResponse } from '../types';
+import {
+  LOGIN_ALERT_TEXT,
+  PASSWORD_REQUEST_EVERY_H,
+  SUPPORT_ID,
+  type ContactBody,
+  type ContactResponse,
+  type DirectMessage,
+  type PasswordRequestResponse,
+  type SupportChat,
+  type SupportChatsResponse,
+} from '../types';
 import { api, ApiError, errorText } from './api';
 import { socket } from './socket';
 
@@ -21,6 +32,37 @@ export function nextAskAt(at: string | null | undefined, now = Date.now()): Date
   const next = new Date(new Date(at).getTime() + PASSWORD_REQUEST_EVERY_H * 3_600_000);
   return next.getTime() > now ? next : null;
 }
+
+/** one message a day to the admins, whatever it is about; throws with the server's reason (e.g. written already today) */
+export const sendContact = (token: string | null, body: ContactBody) => api<ContactResponse>('/me/contact', { body, token });
+
+/** `passwordRequestAt` as the account will carry it, from the answer's `nextAt` */
+export const askedAtOf = (nextAt: string): string => new Date(new Date(nextAt).getTime() - PASSWORD_REQUEST_EVERY_H * 3_600_000).toISOString();
+
+/** "You can write again at 9:15 PM", or "… tomorrow at 9:15 PM" */
+export function writeAgainText(next: Date): string {
+  const time = next.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return next.toDateString() === new Date().toDateString() ? `You can write again at ${time}` : `You can write again tomorrow at ${time}`;
+}
+
+/** when my next message to the admins may go (null: now); the screen follows by itself when that time comes */
+export function useNextContact(at: string | null | undefined): Date | null {
+  const [, tick] = useState(0);
+  const next = nextAskAt(at);
+  const due = next?.getTime() ?? 0;
+  useEffect(() => {
+    if (!due) return;
+    const t = window.setTimeout(() => tick((n) => n + 1), Math.max(0, due - Date.now()) + 500);
+    return () => window.clearTimeout(t);
+  }, [due]);
+  return next;
+}
+
+/** the one Support chat of a player (not an account: no profile, no avatar, no username) */
+export const isSupportId = (id: string): boolean => id === SUPPORT_ID;
+
+/** a line the game itself wrote into the Support thread: shown in the app's language, not as typed text */
+export const isGameNotice = (m: DirectMessage): boolean => m.from === SUPPORT_ID && m.text === LOGIN_ALERT_TEXT;
 
 /** my support chats (newest first), read again on every new message, read mark and reconnect; null while loading or logged out */
 export function useSupportChats(token: string | null): SupportChat[] | null {

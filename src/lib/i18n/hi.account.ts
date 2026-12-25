@@ -52,9 +52,19 @@ export const D: Dict = {
   'Any other phone logged in to this account is logged out. This one stays logged in.': 'इस खाते से लॉग इन बाकी हर फ़ोन लॉग आउट हो जाएगा। यह फ़ोन लॉग इन रहेगा।',
   'Password changed. Any other phone logged in to this account is logged out': 'पासवर्ड बदल गया। इस खाते से लॉग इन बाकी हर फ़ोन लॉग आउट हो गया',
   'Save password': 'पासवर्ड सेव करो',
+  // Profile → Change password with the current password, and the server's answers
+  'Enter your current password, then pick a new one.': 'अपना अभी का पासवर्ड डालो, फिर नया पासवर्ड चुनो।',
+  'Current password': 'अभी का पासवर्ड',
+  'Your current password is wrong': 'आपका अभी का पासवर्ड गलत है',
+  'Your new password must be different from the current one': 'नया पासवर्ड अभी वाले से अलग होना चाहिए',
+  'Too many tries. Try again in 15 minutes': 'बहुत बार कोशिश हुई। 15 मिनट बाद फिर कोशिश करो',
+  'Your password was just changed. Log in again': 'आपका पासवर्ड अभी बदला गया है। फिर से लॉग इन करो',
+  'Password changed by the player': 'खिलाड़ी ने पासवर्ड बदला',
 };
 
 export const P: Pattern[] = [
+  // log in: too many wrong tries for one username
+  [/^Too many wrong tries for this account\. Try again in (\d+) minutes?$/, 'इस अकाउंट पर बहुत बार गलत कोशिश हुई। $1 मिनट बाद फिर कोशिश करो'],
   [/^All (\d+)$/, 'सारे $1'],
   [/^on until (.+)$/, '$1 तक चालू'],
   [/^Reset code made, valid until (.+)$/, 'रीसेट कोड बना, $1 तक चलेगा'],

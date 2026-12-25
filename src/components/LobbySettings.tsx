@@ -19,6 +19,7 @@ import { CardRules } from './CardRules';
 import { chatOn, gameDefaults, gameIsNew, gameListed, useSettings } from '../lib/settings';
 import { WatchTalkRow } from './WatchTalk';
 import { PairsRow } from './SharedSeats';
+import { CoHostNote } from './CoHost';
 import { RANK_UI } from '../rank/text';
 import { lobbySides } from '../lib/seatShare';
 import { getLang } from '../lib/i18n/lang';
@@ -26,6 +27,7 @@ import { sayInRoom } from '../lib/roomChat';
 import { watcherMuted } from '../lib/watchTalk';
 import {
   BOT_LEVEL_NAMES,
+  canSetGame,
   GAME_CATALOG,
   gameInfo,
   isPlugged,
@@ -337,6 +339,8 @@ interface BodyProps {
 export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: BodyProps) {
   // remote switches: hidden or switched-off games stay out of the picker (the room's own game stays)
   const settings = useSettings();
+  // the host or the co-host: the game and its rules (stake, bets, bots' level and voice stay the host's)
+  const canGame = canSetGame(view);
   /** the host's game list folds away to the game picked; the arrow opens every game */
   const [gamesOpen, setGamesOpen] = useState(false);
   const land = tab !== null;
@@ -357,9 +361,11 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
   const twists = !view.config.kismat && !view.config.seedhi ? 'classic' : view.config.kismat && view.config.seedhi ? 'chaos' : null;
   return (
     <>
-      {!isHost && show('game') && <GameBrowse view={view} isBluff={isBluff} />}
+      {!canGame && show('game') && <GameBrowse view={view} isBluff={isBluff} />}
+      {/* the co-host: what they may do, and the host's own settings to read */}
+      {canGame && !isHost && show('game') && <CoHostNote view={view} coinsOn={coinsOn} />}
 
-      {!isHost && show('game') && (
+      {!canGame && show('game') && (
         <section className="panel settings-summary">
           <h2 className="section-title">Game settings</h2>
           <div className="summary-chips">
@@ -421,7 +427,7 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
         </section>
       )}
 
-      {isHost && show('game') && (
+      {canGame && show('game') && (
         <section className="panel">
           <button type="button" className="fold-head" aria-expanded={gamesOpen} onClick={() => setGamesOpen((open) => !open)}>
             <h2 className="section-title">Game</h2>
@@ -467,12 +473,12 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
         </section>
       )}
 
-      {isHost && plugged && settingsOpen && <PluggedSettings view={view} land={land} show={show} coinsOn={coinsOn} set={set} />}
+      {canGame && plugged && settingsOpen && <PluggedSettings view={view} land={land} show={show} coinsOn={coinsOn} set={set} isHost={isHost} />}
 
-      {isHost && crazy7 && settingsOpen && (
+      {canGame && crazy7 && settingsOpen && (
         <section className="panel">
           {!land && <h2 className="section-title">Game settings</h2>}
-          {coinsOn && show('stakes') && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} fee={fee} give={view.give} onPick={(n) => set({ stake: n })} />}
+          {isHost && coinsOn && show('stakes') && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} fee={fee} give={view.give} onPick={(n) => set({ stake: n })} />}
           {show('game') && (
           <>
           <SettingRow title="🃏 Cards each" desc="Dealt to every player at the start">
@@ -520,10 +526,10 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
         </section>
       )}
 
-      {isHost && rang && settingsOpen && (
+      {canGame && rang && settingsOpen && (
         <section className="panel">
           {!land && <h2 className="section-title">Game settings</h2>}
-          {coinsOn && show('stakes') && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} fee={fee} give={view.give} onPick={(n) => set({ stake: n })} />}
+          {isHost && coinsOn && show('stakes') && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} fee={fee} give={view.give} onPick={(n) => set({ stake: n })} />}
           {show('game') && (
           <div className="setting-row stacked">
             <div className="grow">
@@ -597,30 +603,30 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
         </section>
       )}
 
-      {isHost && isBluff && settingsOpen && <section className="panel">
+      {canGame && isBluff && settingsOpen && <section className="panel">
         {!land && <h2 className="section-title">Game settings</h2>}
         {/* the bots' level comes first: it sets how much can be staked */}
-        {bots.length > 0 && show('stakes') && <BotLevelPicker value={view.config.botLevel ?? 'expert'} fee={fee} onPick={(level) => set({ botLevel: level })} />}
-        {coinsOn && show('stakes') && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} fee={fee} give={view.give} onPick={(n) => set({ stake: n })} />}
+        {isHost && bots.length > 0 && show('stakes') && <BotLevelPicker value={view.config.botLevel ?? 'expert'} fee={fee} onPick={(level) => set({ botLevel: level })} />}
+        {isHost && coinsOn && show('stakes') && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} fee={fee} give={view.give} onPick={(n) => set({ stake: n })} />}
         {show('game') && (
         <>
         <p className="label">Cards</p>
         <div className="seg">
-          <Option on={view.config.decks === 1} disabled={!isHost} title="1 deck" desc="52 cards" onClick={() => set({ decks: 1 })} />
-          <Option on={view.config.decks === 2} disabled={!isHost} title="2 decks" desc="104 cards" onClick={() => set({ decks: 2 })} />
+          <Option on={view.config.decks === 1} disabled={!canGame} title="1 deck" desc="52 cards" onClick={() => set({ decks: 1 })} />
+          <Option on={view.config.decks === 2} disabled={!canGame} title="2 decks" desc="104 cards" onClick={() => set({ decks: 2 })} />
         </div>
         <p className="label">When someone calls bluff</p>
         <div className="seg">
           <Option
             on={view.config.bluffRule === 'all'}
-            disabled={!isHost}
+            disabled={!canGame}
             title="Show all"
             desc="Every card of that play is turned over"
             onClick={() => set({ bluffRule: 'all' })}
           />
           <Option
             on={view.config.bluffRule === 'one'}
-            disabled={!isHost}
+            disabled={!canGame}
             title="Pick one"
             desc="Caller picks one card to turn over"
             onClick={() => set({ bluffRule: 'one' })}
@@ -642,7 +648,7 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
         <SettingRow title="🔒 Card Shield" desc={`Lock a play of up to ${SHIELD_MAX_CARDS} cards: nobody can call or peek it. Not on your last cards`}>
           <Choice value={view.config.shields ?? 0} options={[[0, 'Off'], [1, '1'], [2, '2'], [3, '3']]} onPick={(n) => set({ shields: n })} />
         </SettingRow>
-        {coinsOn && stake > 0 && (
+        {isHost && coinsOn && stake > 0 && (
           <SettingRow title="🎲 Bet your call" desc="Bet coins on your Bluff calls">
             <Choice value={view.config.bets} options={[[false, 'Off'], [true, 'On']]} onPick={(on) => set({ bets: on })} />
           </SettingRow>
@@ -686,10 +692,10 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
       </section>}
 
       {/* shared seats: one row for every turn-based game */}
-      {isHost && show('game') && <PairsRow view={view} set={set} />}
+      {canGame && show('game') && <PairsRow view={view} set={set} />}
 
       {/* older servers have no turn timer */}
-      {isHost && view.config.turnTimer !== undefined && show('extras') && (
+      {canGame && view.config.turnTimer !== undefined && show('extras') && (
         <section className="panel">
           <div className="setting-row stacked">
             <div className="grow">
@@ -743,7 +749,9 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
 }
 
 /** which settings tabs this player gets: the host can change everything, others read the game and help */
-export function lobbyTabs(isHost: boolean, coinsOn: boolean, hasStakes: boolean): [LobbyTab, string][] {
+export function lobbyTabs(isHost: boolean, coinsOn: boolean, hasStakes: boolean, coHost = false): [LobbyTab, string][] {
+  // the co-host: the game and its rules (Extras), never Stakes
+  if (!isHost && coHost) return [['game', '🎲 Game'], ['extras', '✨ Extras'], ['voice', '🗣️ Voice'], ['help', '📘 Help']];
   return isHost
     ? [['game', '🎲 Game'], ...(hasStakes ? [['stakes', coinsOn ? '🪙 Stakes' : '🤖 Bots'] as [LobbyTab, string]] : []), ['extras', '✨ Extras'], ['voice', '🗣️ Voice'], ['help', '📘 Help']]
     : [['game', '🎲 Game'], ['voice', '🗣️ Voice'], ['help', '📘 Help']];
@@ -773,6 +781,8 @@ export function summaryBits(view: RoomView): string[] {
 
 interface DrawerProps {
   isHost: boolean;
+  /** the co-host changes the game and its rules here */
+  coHost?: boolean;
   tabs: [LobbyTab, string][];
   tab: LobbyTab;
   onTab: (t: LobbyTab) => void;
@@ -783,18 +793,18 @@ interface DrawerProps {
 }
 
 /** landscape: settings in a glass drawer from the right; the host changes them, everyone else reads them */
-export function SettingsDrawer({ isHost, tabs, tab, onTab, banner, children, onClose }: DrawerProps) {
+export function SettingsDrawer({ isHost, coHost = false, tabs, tab, onTab, banner, children, onClose }: DrawerProps) {
   // the phone's back button closes it
   useBack(onClose);
   return (
     <div className="room-drawer-bd" onClick={onClose}>
-      <aside className="room-drawer" role="dialog" aria-modal aria-label={isHost ? 'Settings' : 'Table settings'} onClick={(e) => e.stopPropagation()}>
+      <aside className="room-drawer" role="dialog" aria-modal aria-label={isHost || coHost ? 'Settings' : 'Table settings'} onClick={(e) => e.stopPropagation()}>
         <header className="room-drawer-head">
           <b className="room-drawer-title">
             <Icon name="settings" size={22} className="room-drawer-icon" />
-            {isHost ? 'Settings' : 'Table settings'}
+            {isHost || coHost ? 'Settings' : 'Table settings'}
           </b>
-          {!isHost && <span className="muted small">Only the host can change these</span>}
+          {!isHost && !coHost && <span className="muted small">Only the host can change these</span>}
           <span className="grow" />
           {/* the panel covers the dock's own pill */}
           <OpenOther place="pill" />

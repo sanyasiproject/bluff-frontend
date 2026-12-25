@@ -15,6 +15,7 @@ import { useLandscape } from '../lib/useLandscape';
 import { prefetchTable } from '../games/tableLoaders';
 import { mindSeatsBlock } from '../games/mindPlayers';
 import {
+  canSetGame,
   gameInfo,
   isPlugged,
   levelOf,
@@ -59,6 +60,7 @@ import { MyLookButton } from './MyLooks';
 import { lobbySides } from '../lib/seatShare';
 import { PairSwapPopup, SidesPanel } from './SharedSeats';
 import { RankBanner, RankMini } from '../rank/RankBanner';
+import { CoHostButtons, CoHostTag } from './CoHost';
 
 const TEAM_SLOTS: { team: 'a' | 'b'; label: string; slots: [number, number] }[] = [
   { team: 'a', label: '🔵 Team blue', slots: [0, 2] },
@@ -364,7 +366,8 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   // landscape: the room is the 3D table (LobbyRoom); settings sit in a side drawer with tabs
   const land = useLandscape();
   const hasStakes = coinsOn || ((isBluff || plugged) && bots.length > 0);
-  const tabs = lobbyTabs(isHost, coinsOn, hasStakes);
+  // the co-host gets the game and its rules (Game and Extras), like the host
+  const tabs = lobbyTabs(isHost, coinsOn, hasStakes, canSetGame(view));
   const [tabPick, setTabPick] = useState<LobbyTab>('game');
   const tab = tabs.some(([t]) => t === tabPick) ? tabPick : 'game';
   // 2v2 seats four
@@ -503,6 +506,8 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
           onClose={() => setViewingId(null)}
         >
           <VoteRemoveButton targetId={viewing.id} onDone={() => setViewingId(null)} />
+          {/* the co-host: pass the role on, or give it up */}
+          {!isHost && <CoHostButtons view={view} actions={actions} target={viewing} onDone={() => setViewingId(null)} />}
           {isHost && viewing.id !== view.meId && (
             <div className="host-tools">
               <p className="label">Host tools</p>
@@ -530,6 +535,8 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
                     👑 Make {viewing.name} the host
                   </button>
                   {!viewing.connected && <p className="muted small">They're offline, so they can't be the host right now.</p>}
+                  {/* one person who may pick the game and its rules */}
+                  <CoHostButtons view={view} actions={actions} target={viewing} onDone={() => setViewingId(null)} />
                   {view.watchers.some((w) => w.id === viewing.id) ? (
                     <button className="btn block" disabled={seatsFull} onClick={() => void actions.setWatching(false, viewing.id)}>
                       🎮 Move to playing{seatsFull ? ` · all ${maxSeats} seats taken` : ''}
@@ -703,6 +710,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
                 </span>
               </button>
               {p.id === view.hostId && <span className="tag">Host</span>}
+              <CoHostTag view={view} id={p.id} />
               {!p.connected && <span className="tag dim">offline</span>}
               {friendButton(p.id, p.username)}
               {removeButton(p.id, p.name)}
@@ -750,6 +758,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
                   </span>
                 </button>
                 <span className="tag dim">👀</span>
+                <CoHostTag view={view} id={w.id} />
                 {friendButton(w.id, w.username)}
                 {removeButton(w.id, w.name)}
               </li>

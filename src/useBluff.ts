@@ -9,6 +9,7 @@ import { speak, speakLine, voiceShiftOf } from './lib/speech';
 import { clearSession, forgetTabSession, loadName, loadSavedSession, loadTabSession, saveName, saveSession, type Session } from './lib/storage';
 import {
   ADMIN_ROOM_TEXT,
+  type CoHostBody,
   COIN_TEXT,
   type CoinsBackEvent,
   gameInfo,
@@ -127,6 +128,9 @@ let noteSeq = 0;
 /** waits between rejoin tries when the server doesn't answer (then a fresh connection) */
 const REJOIN_BACKOFF_MS = [1000, 2000, 4000, 8000];
 const wait = (ms: number) => new Promise<void>((done) => window.setTimeout(done, ms));
+
+/** the settings' number on my screen, sent with a change, Start and Play again (nothing for an older server) */
+const revOf = (v: RoomView | null): { rev?: number } => (v?.configRev === undefined ? {} : { rev: v.configRev });
 
 /** an invite link to a different room wins over this tab's old seat */
 function startSession(): Session | null {
@@ -274,7 +278,7 @@ export function useBluff() {
       const want = wantGame.current;
       if (want && v.phase === 'lobby' && v.hostId === v.meId) {
         wantGame.current = null;
-        if (v.config.game !== want) void request('room:config', { ...v.config, game: want }).catch(() => undefined);
+        if (v.config.game !== want) void request('room:config', { ...v.config, game: want, ...revOf(v) }).catch(() => undefined);
       }
     };
     const onAnnounce = (n: Announcement) => {
@@ -595,9 +599,12 @@ export function useBluff() {
       voteApprove: (yes: boolean) => run(() => request('room:voteApprove', { yes })),
       /** host: let watchers chat and talk, or mute them (any time) */
       setWatchTalk: (on: boolean) => run(() => request('room:watchTalk', { on })),
-      setConfig: (config: GameConfig) => run(() => request('room:config', config)),
+      // rev: the settings I saw, so two people changing them at once never undo each other
+      setConfig: (config: GameConfig) => run(() => request('room:config', { ...config, ...revOf(viewRef.current) })),
+      /** the co-host (one person who may pick the game and its rules): give it to someone, or null to take it back or give it up */
+      setCoHost: (memberId: string | null) => run(() => request('room:cohost', { memberId } satisfies CoHostBody)),
       /** fee: the game's price on my screen, so one that just went up is never a surprise */
-      start: () => run(() => request('room:start', { fee: viewRef.current?.fee ?? 0 })),
+      start: () => run(() => request('room:start', { fee: viewRef.current?.fee ?? 0, ...revOf(viewRef.current) })),
       /** lobby: ready to start, or not yet (the host starts once everyone is ready) */
       setReady: (ready: boolean) => run(() => request('room:ready', { ready })),
       /** host: buzz everyone not ready yet (server allows one every NUDGE_COOLDOWN_MS); errors come back to the Buzz button */
@@ -612,7 +619,7 @@ export function useBluff() {
       /** the get-ready banner was seen or answered */
       clearNudge: () => setNudged(null),
       toLobby: () => run(() => request('room:lobby')),
-      rematch: () => run(() => request('room:rematch', { fee: viewRef.current?.fee ?? 0 })),
+      rematch: () => run(() => request('room:rematch', { fee: viewRef.current?.fee ?? 0, ...revOf(viewRef.current) })),
       endGame: () => run(() => request('room:end')),
       /** game over: everything one player put down and still held, for the lie reveal; errors are shown where it was asked */
       playsOf: (playerId: string) => request<PlayerPlays>('room:plays', { playerId }),

@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 import { cssFallbacks } from './tools/cssFallbacks';
 import { swPrecache } from './tools/swPrecache';
 
@@ -31,8 +31,18 @@ function swVersion(): Plugin {
   };
 }
 
+// dev and preview: /privacy and /terms show the static pages, as vercel.json's rewrites do in production
+function legalPages(): Plugin {
+  const use = ({ middlewares }: Pick<ViteDevServer, 'middlewares'>) =>
+    void middlewares.use((req, _res, next) => {
+      req.url = req.url?.replace(/^\/(privacy|terms)(?=$|\?)/, '/$1.html');
+      next();
+    });
+  return { name: 'legal-pages', configureServer: use, configurePreviewServer: use };
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), wakeServer(loadEnv(mode, process.cwd(), 'VITE_').VITE_SERVER_URL?.trim()), swVersion(), swPrecache()],
+  plugins: [react(), wakeServer(loadEnv(mode, process.cwd(), 'VITE_').VITE_SERVER_URL?.trim()), swVersion(), swPrecache(), legalPages()],
   // plain fallbacks for older Android browsers (no dvh / color-mix): tools/cssFallbacks.ts
   css: { postcss: { plugins: [cssFallbacks()] } },
   // keep those fallbacks through minifying: CSS is built for browsers from 2021 on

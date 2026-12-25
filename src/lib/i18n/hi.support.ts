@@ -1,6 +1,7 @@
 import type { Dict, Pattern } from './types';
 
 // asking the admins for a password change (Settings, Forgot password) and the support chats it opens (Friends, the chat page)
+// and Contact admin (one message a day), the one Support chat and the game's notices in it
 export const D: Dict = {
   // Profile → Settings
   '🔑 Password': '🔑 पासवर्ड',
@@ -21,10 +22,36 @@ export const D: Dict = {
   '🛟 Admin': '🛟 एडमिन',
   '🛠 Account': '🛠 अकाउंट',
   'This chat closed. Request again from Settings if you still need help': 'यह चैट बंद हो गई। अब भी मदद चाहिए तो सेटिंग्स से फिर रिक्वेस्ट भेजो',
+  // Contact admin: one message a day (Profile → Settings, and the button under the Support chat)
+  '✉️ Contact admin': '✉️ एडमिन को लिखो',
+  'Your message goes to the admins. You can write once a day.': 'आपका मैसेज एडमिन को जाएगा। दिन में एक बार लिख सकते हो।',
+  '🔑 Password help': '🔑 पासवर्ड में मदद',
+  '🚩 Report a player': '🚩 खिलाड़ी की शिकायत',
+  '💬 Something else': '💬 कुछ और',
+  'What is it about?': 'किस बारे में है?',
+  'Add a note (you can leave this empty)': 'कुछ लिखना हो तो लिखो (खाली भी छोड़ सकते हो)',
+  "The player's name and what happened": 'खिलाड़ी का नाम और क्या हुआ',
+  'Write your message': 'अपना मैसेज लिखो',
+  'Your message': 'आपका मैसेज',
+  'Sent ✓ The admins will answer in 💬 Messages': 'भेज दिया ✓ एडमिन 💬 मैसेज में जवाब देंगे',
+  'Send this message to the admins?': 'यह मैसेज एडमिन को भेजें?',
+  'You can write once a day. They will answer in 💬 Messages.': 'दिन में एक बार लिख सकते हो। जवाब 💬 मैसेज में आएगा।',
+  'Pick what your message is about': 'चुनो कि मैसेज किस बारे में है',
+  'Too many requests, try again in a minute': 'बहुत ज़्यादा रिक्वेस्ट, एक मिनट बाद फिर कोशिश करो',
+  // the one Support chat (a player never sees an admin's name) and the game's own notices in it
+  Support: 'सहायता',
+  "Notices from the game. You can't reply here": 'गेम की तरफ़ से सूचनाएँ। यहाँ जवाब नहीं दे सकते',
+  "⚠️ Someone tried to log in to your account many times today. If it wasn't you, change your password to a strong one: Profile → Settings → Change password.":
+    '⚠️ आज किसी ने आपके अकाउंट में कई बार लॉग इन करने की कोशिश की। अगर वो आप नहीं थे, तो अपना पासवर्ड बदलकर मज़बूत पासवर्ड रखो: प्रोफ़ाइल → सेटिंग्स → पासवर्ड बदलो।',
 };
 
 export const P: Pattern[] = [
   [/^Asked at (.+)$/, 'पूछा: $1'],
   [/^you can ask again tomorrow at (.+)$/, 'कल $1 पर फिर पूछ सकते हो'],
   [/^you can ask again at (.+)$/, '$1 पर फिर पूछ सकते हो'],
+  // Contact admin: when the next message may go, and the server's lines
+  [/^You can write again tomorrow at (.+)$/, 'कल $1 पर फिर लिख सकते हो'],
+  [/^You can write again at (.+)$/, '$1 पर फिर लिख सकते हो'],
+  [/^You asked already\. Try again after (.+)$/, 'आप पहले ही लिख चुके हो। $1 के बाद फिर कोशिश करो'],
+  [/^Write at least (\d+) characters$/, 'कम से कम $1 अक्षर लिखो'],
 ];

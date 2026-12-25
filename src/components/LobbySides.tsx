@@ -3,6 +3,7 @@ import { cx } from '../lib/cards';
 import { selfId } from '../lib/seatShare';
 import type { PublicPlayer, RoomView } from '../types';
 import { Avatar } from './Avatar';
+import { CoHostCrown } from './CoHost';
 
 /** one spot on the rail: a side (its index and people) */
 export interface SideSpot {
@@ -57,6 +58,7 @@ export function SideCard({ view, side, isHost, canMove, onMove, onOpen, onPlayer
                 👑
               </span>
             )}
+            <CoHostCrown view={view} id={p.id} />
             <button type="button" className="side-face" aria-label={`${p.name}'s profile`} disabled={p.bot} onClick={() => onPlayer(p.id)}>
               <Avatar name={p.name} avatar={p.avatar} bot={p.bot} member={p.id} />
               {p.id !== view.hostId && !p.bot && (

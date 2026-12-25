@@ -2,6 +2,7 @@ import type { Dict, Pattern } from './types';
 
 // Private rooms: PIN lock and prompt, presets, remove vote (app lines and the server's announcements), watcher talk, the 15 s reward lines
 export const D: Dict = {
+  'The co-host can only change between games': 'को-होस्ट सिर्फ़ दो गेम के बीच बदला जा सकता है',
   '🔒 This room needs a PIN': '🔒 इस रूम के लिए PIN चाहिए',
   'This room needs a PIN': 'इस रूम के लिए PIN चाहिए',
   'Wrong PIN': 'गलत PIN',
@@ -50,6 +51,7 @@ export const D: Dict = {
   'Only players can start a vote': 'सिर्फ़ खिलाड़ी वोट शुरू कर सकते हैं',
   'Only players can vote': 'सिर्फ़ खिलाड़ी वोट दे सकते हैं',
   'The host can be voted out only when 3 or more people are playing': 'होस्ट को वोट से तभी हटाया जा सकता है जब 3 या ज़्यादा लोग खेल रहे हों',
+  "The host can't be voted out": 'होस्ट को वोट से नहीं हटाया जा सकता',
   'No vote is waiting for you': 'कोई वोट आपके फ़ैसले का इंतज़ार नहीं कर रहा',
   'Their last cards are still in play. Call them or let them stand first': 'उनके आख़िरी पत्ते अभी खेल में हैं। पहले उन पर Bluff बोलें या उन्हें टिकने दें',
   'Only the host can remove a bot': 'बॉट को सिर्फ़ होस्ट हटा सकता है',
@@ -58,6 +60,20 @@ export const D: Dict = {
   'Watchers can talk': 'देखने वाले बात कर सकते हैं',
   'People watching can chat, send emoji and use live voice. Change it any time': 'देखने वाले चैट, इमोजी और लाइव आवाज़ इस्तेमाल कर सकते हैं। कभी भी बदलें',
   'The host muted watchers': 'होस्ट ने देखने वालों को म्यूट किया है',
+  // the co-host: badge, a person's sheet, the co-host's own note, the server's answers
+  'Co-host': 'को-होस्ट',
+  'Make co-host': 'को-होस्ट बनाएँ',
+  'Can pick the game and its rules': 'गेम और उसके नियम चुन सकते हैं',
+  'Take co-host back': 'को-होस्ट वापस लें',
+  'Stop being co-host': 'को-होस्ट छोड़ें',
+  'You are the co-host: you can pick the game and its rules': 'आप को-होस्ट हैं: आप गेम और उसके नियम चुन सकते हैं',
+  'Only the host can do this': 'यह सिर्फ़ होस्ट कर सकता है',
+  'Only the host can change the stake, bets, bots and voice': 'दांव, शर्त, बॉट और आवाज़ सिर्फ़ होस्ट बदल सकता है',
+  'Only the host or the co-host can change the game and its rules': 'गेम और उसके नियम सिर्फ़ होस्ट या को-होस्ट बदल सकते हैं',
+  'Pick a person in this room': 'इस रूम का कोई व्यक्ति चुनें',
+  'A cup match has no co-host': 'कप मैच में को-होस्ट नहीं होता',
+  'The settings just changed. Look again, then tap once more': 'सेटिंग्स अभी-अभी बदली हैं। दोबारा देखें, फिर एक बार और टैप करें',
+  'The settings just changed. Check them, then tap Start again': 'सेटिंग्स अभी-अभी बदली हैं। उन्हें देख लें, फिर दोबारा शुरू करें दबाएँ',
 };
 
 export const P: Pattern[] = [
@@ -100,4 +116,8 @@ export const P: Pattern[] = [
   [/^(\d+) seconds$/, '$1 सेकंड'],
   [/^⭐ Presets · (.+)$/, '⭐ प्रीसेट · $1'],
   [/^Up to (\d+) presets per game: delete one first$/, 'हर खेल के लिए $1 प्रीसेट तक: पहले एक हटाएँ'],
+  // the co-host: room notes and the pass button
+  [/^🎮 (.+) is the co-host now: they can pick the game and its rules$/, '🎮 अब $1 को-होस्ट हैं: वे गेम और उसके नियम चुन सकते हैं'],
+  [/^(.+) is no longer the co-host$/, '$1 अब को-होस्ट नहीं हैं'],
+  [/^Pass co-host to (.+)$/, 'को-होस्ट $1 को दें'],
 ];

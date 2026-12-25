@@ -91,3 +91,71 @@
   padding-top: 12px;
   border-top: 1px solid var(--faint);
 }
+
+/* ---------- Contact admin: one message a day (the card in Settings and the popup over the Support chat) ---------- */
+
+/* what the message is about: three choices that wrap on a narrow card */
+.contact-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.contact-kind {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.contact-kind.on {
+  border-color: var(--gold);
+  background: rgba(246, 196, 83, 0.14);
+}
+
+.input.contact-text {
+  height: auto;
+  min-height: 64px;
+  max-height: 140px;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.35;
+  resize: none;
+}
+
+/* the character count on the left, Send on the right */
+.contact-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.contact-count.over {
+  color: var(--danger);
+}
+
+/* the form as a popup: the card is the popup's own box, solid like a confirm box (a page's glass panel would show the chat through) */
+.modal.contact-pop > .contact-card {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: var(--lo-glass, var(--sheet));
+  box-shadow: var(--land-shadow), var(--lo-shine);
+}
+
+/* ---------- the one Support chat: a buoy for a face, and the bar where the reply box would be ---------- */
+
+.sup-face {
+  background: linear-gradient(145deg, #1f6f8c, #123a4d);
+  font-size: 0.95em;
+}
+
+.sup-compose .dm-off {
+  padding: 6px 4px;
+  text-align: center;
+}

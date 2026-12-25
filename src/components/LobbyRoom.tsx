@@ -8,7 +8,7 @@ import { cx } from '../lib/cards';
 import { compactCoins } from '../lib/coins';
 import { LearnButton } from '../learn/LearnButton';
 import { inviteLink, inviteMessage, inviteText } from '../lib/invite';
-import { APP_NAME, gameInfo, levelOf, seatLimitOf, seatRulesOf, type PublicPlayer, type RoomView } from '../types';
+import { APP_NAME, canSetGame, gameInfo, levelOf, seatLimitOf, seatRulesOf, type PublicPlayer, type RoomView } from '../types';
 import type { Auth } from '../useAuth';
 import type { Actions } from '../useBluff';
 import { AccountCorner } from './AccountCorner';
@@ -26,6 +26,7 @@ import { Seat } from './tableParts';
 import { OnTable, seatSpots, TableScene } from './TableScene';
 import { RANK_UI } from '../rank/text';
 import { SideCard, sideSpots, type SideSpot } from './LobbySides';
+import { CoHostCrown, CoHostTag } from './CoHost';
 
 interface Props {
   view: RoomView;
@@ -83,6 +84,8 @@ const gameChip = (v: RoomView) => (
 export function LobbyRoom(props: Props) {
   const { view, actions, auth, isHost, teamGame, ranked, coinsOn, mustLogIn, onPlayer, onRemove } = props;
   const [drawer, setDrawer] = useState(false);
+  // the host or the co-host: the Settings button and the game picker
+  const canGame = canSetGame(view);
   const season = useSettings()?.season;
   const [sheet, setSheet] = useState<Sheet | null>(null);
   useEffect(() => {
@@ -151,6 +154,7 @@ export function LobbyRoom(props: Props) {
             👑
           </span>
         )}
+        <CoHostCrown view={view} id={p.id} />
         <Seat
           player={p}
           turn={false}
@@ -291,21 +295,21 @@ export function LobbyRoom(props: Props) {
                     {b}
                   </span>
                 ))}
-                {!isHost && (
+                {!canGame && (
                   <i className="room-sign-more" aria-hidden>
                     ›
                   </i>
                 )}
               </button>
-              {isHost && !crowded && settingsGear}
+              {canGame && !crowded && settingsGear}
             </div>
             {/* the buttons under the sign; one line of their own when the table is crowded */}
             <div className="room-sign-tools">
-              {isHost && crowded && settingsGear}
+              {canGame && crowded && settingsGear}
               {isHost && <PresetsButton view={view} actions={actions} auth={auth} />}
               <div className="room-sign-row">
                 {/* not the host: every game at a glance (Table settings on the Game tab, the list open) to suggest one */}
-                {!isHost && (
+                {!canGame && (
                   <button
                     type="button"
                     className="room-gear ghost"
@@ -411,7 +415,7 @@ export function LobbyRoom(props: Props) {
       </footer>
 
       {drawer && (
-        <SettingsDrawer isHost={isHost} tabs={props.tabs} tab={props.tab} onTab={props.onTab} banner={props.banner} onClose={() => setDrawer(false)}>
+        <SettingsDrawer isHost={isHost} coHost={canGame && !isHost} tabs={props.tabs} tab={props.tab} onTab={props.onTab} banner={props.banner} onClose={() => setDrawer(false)}>
           {props.settings}
         </SettingsDrawer>
       )}
@@ -487,6 +491,7 @@ export function LobbyRoom(props: Props) {
                     {w.id === view.meId && <span className="muted"> (you)</span>} <LevelBadge level={w.level} />
                   </span>
                 </button>
+                <CoHostTag view={view} id={w.id} />
                 {isHost && w.id !== view.meId && (
                   <button className="remove-btn" aria-label={`Remove ${w.name}`} onClick={() => { close(); onRemove(w.id, w.name); }}>
                     ✕

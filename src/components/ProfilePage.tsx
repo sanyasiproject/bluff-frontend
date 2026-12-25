@@ -22,10 +22,12 @@ import { RivalsList } from './Rivals';
 import { NameCard } from './NameCard';
 import { NotifyRow } from './NotifyRow';
 import { PasswordCard } from './PasswordCard';
-import { PasswordRequestCard } from './PasswordRequestCard';
+import { ChangePasswordCard } from './ChangePasswordCard';
+import { ContactCard } from './ContactCard';
 import { LangRow } from './LangRow';
 import { OpenOther } from '../handoff/OpenOther';
 import { VoiceSettings } from './VoiceSettings';
+import { LegalRow } from './LegalLinks';
 import { OnlineFriends } from './OnlineFriends';
 import { ReplayPage } from './ReplayPage';
 import { XpGuide } from './XpGuide';
@@ -360,7 +362,9 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
             <NameCard auth={auth} />
             <PasswordCard auth={auth} />
             {/* no reset code on: ask the admins for one */}
-            <PasswordRequestCard auth={auth} />
+            {/* since the Contact admin card: my own password with the current one, and one message a day to the admins */}
+            <ChangePasswordCard auth={auth} />
+            <ContactCard auth={auth} />
             <NotifyRow auth={auth} />
             <FriendAlertsRow auth={auth} />
             <LangRow />
@@ -379,6 +383,7 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
                 </button>
               </div>
             )}
+            <LegalRow />
             {/* logging out inside a room would leave this account on the seat */}
             {roomCode ? (
               <p className="guest-hint">Leave the room first to log out</p>

@@ -1,6 +1,8 @@
 {
   "rewrites": [
-    { "source": "/i/:kind/:code", "destination": "/api/i?kind=:kind&code=:code" }
+    { "source": "/i/:kind/:code", "destination": "/api/i?kind=:kind&code=:code" },
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/terms", "destination": "/terms.html" }
   ],
   "headers": [
     {
