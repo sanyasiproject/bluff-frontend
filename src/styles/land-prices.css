@@ -246,6 +246,10 @@
     line-height: 1.35;
   }
 
+  .option.has-art .option-art > .cn-tag.is-give {
+    color: #0b3600;
+  }
+
   .option.has-art .option-art > .cn-tag.is-free {
     color: #b9ff8f;
   }

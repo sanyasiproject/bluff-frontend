@@ -2,7 +2,7 @@
 import { useMemo, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
-import { anyPriced, priceOf } from '../coins/prices';
+import { anyPriced, giveOf, priceOf } from '../coins/prices';
 import { COIN_UI } from '../coins/text';
 import { cx } from '../lib/cards';
 import { FEATURE_ROTATE_MS, useFeatureRotation, useFeatureSwipe } from '../lib/featureRotation';
@@ -89,7 +89,7 @@ export function HomeFeatured({ kind: start, onPlay, onCode, chip, user = null }:
           <span className="nt-feature-meta">
             <Icon name="friends" size={16} /> {g.minPlayers === g.maxPlayers ? g.maxPlayers : `${g.minPlayers}–${g.maxPlayers}`} players
             {g.teams && ' · 2v2'}
-            {anyPriced(settings) && <b className={cx('nt-feature-price', price === 0 && 'is-free')}>{price > 0 ? COIN_UI.perGame(price) : COIN_UI.free}</b>}
+            {anyPriced(settings) && <b className={cx('nt-feature-price', price === 0 && 'is-free')}>{COIN_UI.gameLine(price, giveOf(settings, kind))}</b>}
           </span>
         </div>
         <div className="nt-feature-actions">

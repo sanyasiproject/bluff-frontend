@@ -3,7 +3,7 @@ import '../styles/land-hub.css';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
-import { anyPriced, priceOf } from '../coins/prices';
+import { anyPriced, giveOf, priceOf } from '../coins/prices';
 import { PriceTag } from '../coins/PriceTag';
 import { COIN_UI } from '../coins/text';
 import { lastGame } from '../games/lastPlayed';
@@ -94,7 +94,7 @@ export function GameHub({ auth, onPick }: { auth?: Auth; onPick: (kind: GameKind
               type="button"
               className={cx('hub-tile', g.kind === last && 'last')}
               style={{ '--c1': g.colors[0], '--c2': g.colors[1], '--i': i } as CSSProperties}
-              aria-label={`${g.name}: ${g.tagline}. ${g.minPlayers === g.maxPlayers ? g.maxPlayers : `${g.minPlayers} to ${g.maxPlayers}`} players${priced ? `. ${COIN_UI.costs(priceOf(settings, g.kind))}` : ''}`}
+              aria-label={`${g.name}: ${g.tagline}. ${g.minPlayers === g.maxPlayers ? g.maxPlayers : `${g.minPlayers} to ${g.maxPlayers}`} players${priced ? `. ${COIN_UI.costs(priceOf(settings, g.kind), giveOf(settings, g.kind))}` : ''}`}
               onClick={() => onPick(g.kind)}
             >
               <span className="hub-art" aria-hidden>

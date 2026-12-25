@@ -524,7 +524,7 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
                 {view.fee ? (
                   COIN_UI.again(startCost(view))
                 ) : (
-                  <>🔁 Play again{view.config.stake > 0 ? ` · 🪙 ${formatCoins(view.config.stake)} each` : ''}</>
+                  <>🔁 Play again{startCost(view) > 0 ? ` · 🪙 ${formatCoins(startCost(view))} each` : ''}</>
                 )}
               </button>
             ) : (
@@ -688,6 +688,13 @@ function CoinSummary({ view, nameOf, startLevel }: { view: RoomView; nameOf: (id
           </div>
         ))}
       {rows.some((r) => r.bonus > 0) && <p className="muted small">🎯 Daily games reward</p>}
+      {/* what this game gave me for playing it */}
+      {!!mine?.give && (
+        <div className="coin-row">
+          <span className="grow">{COIN_UI.gave}</span>
+          <span className="coin-change up">{`+${formatCoins(mine.give)}`}</span>
+        </div>
+      )}
       {/* my first full game after a friend's link */}
       {mine?.welcome && (
         <div className="coin-row">

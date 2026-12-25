@@ -9,6 +9,7 @@ import { Home } from './components/Home';
 import { Lobby } from './components/Lobby';
 import { BonusPopup, InvitePopup } from './components/Popups';
 import { GiftPopup } from './components/GiftPopup';
+import { RescueCard } from './coins/Rescue';
 import { Reactions } from './components/Reactions';
 import { ShopFx } from './components/ShopFx';
 import { RotateGate } from './components/RotateGate';
@@ -257,6 +258,7 @@ export default function App() {
       {auth.bonus > 0 && !invite && <BonusPopup amount={auth.bonus} streak={auth.user?.loginStreak} onClose={auth.clearBonus} />}
       {/* admin gifts after the daily bonus popup */}
       {auth.gifts.length > 0 && auth.bonus === 0 && !invite && <GiftPopup gifts={auth.gifts} onClose={auth.clearGifts} />}
+      {auth.rescue && auth.bonus === 0 && auth.gifts.length === 0 && !invite && <RescueCard paid={auth.rescue} onDone={auth.clearRescue} />}
       {/* new looks after a level-up: only on Home or in a lobby, after the other pop-ups */}
       <LooksUnlockedPopup
         userId={auth.user?.id ?? null}

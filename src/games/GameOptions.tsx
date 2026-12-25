@@ -1,6 +1,6 @@
 // Lobby settings for registry games, drawn from the game's catalog options
 import { BotLevelPicker, Choice, SettingRow, StakePicker, type LobbyTab } from '../components/LobbySettings';
-import { feeParts } from '../coins/prices';
+import { feeParts, stakeLimit } from '../coins/prices';
 import { paidTag, pickedNote } from '../fun/diceText';
 import { serverNow } from '../fun/kit';
 import { freeChoices, paidChoice, roomChoices } from '../fun/prices';
@@ -66,7 +66,7 @@ export function PluggedSettings({ view, land, show, coinsOn, set }: Props) {
       {!land && <h2 className="section-title">Game settings</h2>}
       {bots.length > 0 && show('stakes') && c.game !== 'chess' && <BotLevelPicker value={c.botLevel ?? 'expert'} fee={view.fee} onPick={(level) => set({ botLevel: level, ...capped({ ...c, botLevel: level }) })} />}
       {coinsOn && show('stakes') && (
-        <StakePicker stake={c.stake} players={view.players.length} config={c} bots={bots.length > 0} isHost fee={view.fee} onPick={(n) => set({ stake: n })} />
+        <StakePicker stake={c.stake} players={view.players.length} config={c} bots={bots.length > 0} isHost limit={stakeLimit(view)} fee={view.fee} give={view.give} onPick={(n) => set({ stake: n })} />
       )}
       {show('game') && c.game === 'chess' && <ChessSettingsLazy view={view} pick={pick} />}
       {show('game') &&

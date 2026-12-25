@@ -4,7 +4,7 @@ import { GameArt } from '../art/GameArt';
 import { hasLearn } from '../learn';
 import { LearnButton } from '../learn/LearnButton';
 import { Icon } from '../art/icons';
-import { anyPriced, priceOf, talkCost } from '../coins/prices';
+import { anyPriced, giveOf, priceOf, stakeLimit, talkCost } from '../coins/prices';
 import { PriceTag } from '../coins/PriceTag';
 import { COIN_UI, tagCoins } from '../coins/text';
 import { useMyCoins } from '../coins/wallet';
@@ -127,7 +127,7 @@ interface OptionProps {
 
 /** a game's price in words; nothing while every game is free */
 const priceLine = (s: PublicSettings | null, kind: GameKind): string | undefined =>
-  anyPriced(s) ? (priceOf(s, kind) > 0 ? COIN_UI.perGame(priceOf(s, kind)) : COIN_UI.free) : undefined;
+  anyPriced(s) ? COIN_UI.gameLine(priceOf(s, kind), giveOf(s, kind)) : undefined;
 
 /** a newer setting: title, a few words on what it does, and its switch on the right */
 export function SettingRow({ title, desc, children }: { title: string; desc: string; children: ReactNode }) {
@@ -171,9 +171,10 @@ export function Option({ on, disabled, title, desc, onClick, art, price }: Optio
 }
 
 /** host picks how many coins each player puts in; everyone sees what it means. Bots cap it by their level and put in nothing. fee: the game's own price (RoomView.fee) */
-export function StakePicker({ stake, players, config, bots, isHost, fee = 0, onPick }: { stake: number; players: number; config: GameConfig; bots: boolean; isHost: boolean; fee?: number; onPick: (n: number) => void }) {
+export function StakePicker({ stake, players, config, bots, isHost, limit, fee = 0, give = 0, onPick }: { stake: number; players: number; config: GameConfig; bots: boolean; isHost: boolean; limit?: ReturnType<typeof stakeLimit>; fee?: number; /** coins the game gives for playing it to the end */ give?: number; onPick: (n: number) => void }) {
   const pot = stake * Math.max(players, 2);
   const cap = botStakeCap(config);
+  const coinCap = limit?.cap ?? Infinity;
   // Crazy 7 bots always play their best; Bluff's are named by their level
   const who = config.game === 'crazy7' || config.game === 'rang' ? 'Bots' : `${BOT_LEVEL_NAMES[stakeLevelOf(config)]} bots`;
   return (
@@ -187,7 +188,7 @@ export function StakePicker({ stake, players, config, bots, isHost, fee = 0, onP
               type="button"
               className={cx('stake-chip', s === stake && 'on', s === 0 && fee > 0 && 'none')}
               aria-pressed={s === stake}
-              disabled={bots && s > cap}
+              disabled={(bots && s > cap) || s > coinCap}
               onClick={() => onPick(s)}
             >
               {s === 0 && fee > 0 ? COIN_UI.noStake : stakeLabel(s)}
@@ -203,8 +204,8 @@ export function StakePicker({ stake, players, config, bots, isHost, fee = 0, onP
           </>
         ) : stake === 0 ? (
           <>
-            <b>Free game</b>
-            <span>Just for fun · guests can play</span>
+            <b>{give > 0 ? COIN_UI.gives(give) : 'Free game'}</b>
+            <span>{give > 0 ? COIN_UI.givesShort : 'Just for fun · guests can play'}</span>
           </>
         ) : (
           <>
@@ -215,10 +216,13 @@ export function StakePicker({ stake, players, config, bots, isHost, fee = 0, onP
               {bots ? 'Bots put in nothing · coins lost to a bot are gone' : 'Paid only when the game finishes · log in needed'}
             </span>
             {fee > 0 && <span>{COIN_UI.gamePriceEach(fee)}</span>}
+            {give > 0 && <span>{COIN_UI.gives(give)}</span>}
           </>
         )}
         {/* what the bots allow, inside the box so it never crowds the chips */}
-        {isHost && bots && <span className="stake-bots">🤖 {cap === 0 ? (fee > 0 ? `${who} play only without a stake` : `${who} play only free games`) : `${who} play for up to 🪙 ${compactCoins(cap)}`}</span>}
+        {isHost && bots && cap <= coinCap && <span className="stake-bots">🤖 {cap === 0 ? (fee > 0 ? `${who} play only without a stake` : `${who} play only free games`) : `${who} play for up to 🪙 ${compactCoins(cap)}`}</span>}
+        {/* ... or what the poorest person at the table allows */}
+        {isHost && limit && coinCap < STAKES[STAKES.length - 1] && (!bots || coinCap < cap) && <span className="stake-bots">{COIN_UI.stakeLimit(coinCap, limit.me ? null : limit.name)}</span>}
       </div>
     </>
   );
@@ -362,7 +366,8 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
             <span className="game-chip">{info.emoji} {info.name}</span>
             {typeof view.ranked === 'boolean' && <span className="ranked-chip">{RANK_UI.chip}</span>}
             {fee > 0 && <span>{COIN_UI.gamePrice(fee)}</span>}
-            {fee > 0 ? stake > 0 && <span>{COIN_UI.stakeEach(stake)}</span> : <span>{stake > 0 ? `🪙 ${formatCoins(stake)} each` : '🆓 Free game'}</span>}
+            {fee > 0 ? stake > 0 && <span>{COIN_UI.stakeEach(stake)}</span> : (stake > 0 || !view.give) && <span>{stake > 0 ? `🪙 ${formatCoins(stake)} each` : '🆓 Free game'}</span>}
+            {!!view.give && <span>{COIN_UI.gives(view.give)}</span>}
             {!rang && !plugged && <span>🎴 {view.config.decks === 2 ? '2 decks' : '1 deck'}</span>}
             {plugged ? (
               pluggedSummary(view).map((b) => <span key={b}>{b}</span>)
@@ -467,7 +472,7 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
       {isHost && crazy7 && settingsOpen && (
         <section className="panel">
           {!land && <h2 className="section-title">Game settings</h2>}
-          {coinsOn && show('stakes') && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} fee={fee} onPick={(n) => set({ stake: n })} />}
+          {coinsOn && show('stakes') && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} fee={fee} give={view.give} onPick={(n) => set({ stake: n })} />}
           {show('game') && (
           <>
           <SettingRow title="🃏 Cards each" desc="Dealt to every player at the start">
@@ -518,7 +523,7 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
       {isHost && rang && settingsOpen && (
         <section className="panel">
           {!land && <h2 className="section-title">Game settings</h2>}
-          {coinsOn && show('stakes') && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} fee={fee} onPick={(n) => set({ stake: n })} />}
+          {coinsOn && show('stakes') && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} fee={fee} give={view.give} onPick={(n) => set({ stake: n })} />}
           {show('game') && (
           <div className="setting-row stacked">
             <div className="grow">
@@ -596,7 +601,7 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
         {!land && <h2 className="section-title">Game settings</h2>}
         {/* the bots' level comes first: it sets how much can be staked */}
         {bots.length > 0 && show('stakes') && <BotLevelPicker value={view.config.botLevel ?? 'expert'} fee={fee} onPick={(level) => set({ botLevel: level })} />}
-        {coinsOn && show('stakes') && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} fee={fee} onPick={(n) => set({ stake: n })} />}
+        {coinsOn && show('stakes') && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} fee={fee} give={view.give} onPick={(n) => set({ stake: n })} />}
         {show('game') && (
         <>
         <p className="label">Cards</p>
@@ -751,7 +756,7 @@ export function summaryBits(view: RoomView): string[] {
   // the game's price first; with a stake too the sign says only what it costs, so it stays one short line
   // (and a paid choice, like Ludo's two dice: it is part of that price)
   if (fee > 0 && c.stake > 0) return [COIN_UI.gamePrice(fee), ...(paidChoices(c).length > 0 && !view.cupMatch ? pluggedSummary(view).slice(0, 1) : []), COIN_UI.stakeEach(c.stake)];
-  const bits = [fee > 0 ? COIN_UI.gamePrice(fee) : c.stake > 0 ? `🪙 ${compactCoins(c.stake)} each` : '🆓 Free game'];
+  const bits = [fee > 0 ? COIN_UI.gamePrice(fee) : c.stake > 0 ? `🪙 ${compactCoins(c.stake)} each` : view.give ? COIN_UI.gives(view.give) : '🆓 Free game'];
   if (isPlugged(c.game)) {
     bits.push(...pluggedSummary(view).slice(0, 2));
   } else if (c.game === 'rang') {

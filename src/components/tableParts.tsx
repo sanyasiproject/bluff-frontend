@@ -222,7 +222,7 @@ export function GameMenu({
           ? `Crazy 7 · ${c.handSize} cards each · up to ${c.maxPicks} pick${c.maxPicks > 1 ? 's' : ''}${c.stack7 ? ' · 7s stack' : ''}`
           : `${c.bluffRule === 'one' ? 'Pick one card' : 'Show all cards'}${view.kismat ? ` · 🍀 ${rankPlural(view.kismat)} wild` : c.kismat ? ' · 🍀 Kismat card' : ''}${c.seedhi ? ' · 🪜 Seedhi' : ''}`}{' '}
         ·{' '}
-        {view.fee ? (c.stake > 0 ? `${COIN_UI.gamePrice(view.fee)} · ${COIN_UI.stakeEach(c.stake)}` : COIN_UI.gamePrice(view.fee)) : c.stake > 0 ? `🪙 ${formatCoins(c.stake)} each` : 'Free game'}
+        {view.fee ? (c.stake > 0 ? `${COIN_UI.gamePrice(view.fee)} · ${COIN_UI.stakeEach(c.stake)}` : COIN_UI.gamePrice(view.fee)) : c.stake > 0 ? `🪙 ${formatCoins(c.stake)} each${view.give ? ` · ${COIN_UI.gives(view.give)}` : ''}` : view.give ? COIN_UI.gives(view.give) : 'Free game'}
         {onlyWatchers(view).length > 0 && ` · 👀 ${onlyWatchers(view).length} watching`}
       </p>
       <TapPlaceRow game={c.game} />

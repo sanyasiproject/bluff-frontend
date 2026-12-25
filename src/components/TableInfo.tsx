@@ -36,7 +36,8 @@ export function tableRules(view: RoomView): string[] {
   // a game's price, then the stake; a game with neither is free
   if (view.fee) lines.push(COIN_UI.gamePrice(view.fee));
   if (c.stake > 0) lines.push(`${view.fee ? COIN_UI.stakeEach(c.stake) : `🪙 ${formatCoins(c.stake)} each`} · pot ${compactCoins(c.stake * (view.players.length + view.leftPlayers.length))}`);
-  else if (!view.fee) lines.push('Free game');
+  if (view.give) lines.push(COIN_UI.gives(view.give));
+  else if (!view.fee && c.stake === 0) lines.push('Free game');
   return lines;
 }
 
