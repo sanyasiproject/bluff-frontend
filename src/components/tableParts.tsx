@@ -32,7 +32,7 @@ import { StreakMark, TurnCountdown } from './TurnTimer';
 import { VoiceSettings } from './VoiceSettings';
 import { CupRoomChip } from '../cups/CupRoomChip';
 import { CupPeekButton } from '../cups/CupPeek';
-import { amSeated, onlyWatchers, seatVoice } from '../lib/seatShare';
+import { amSeated, onlyWatchers, seatVoice, selfId } from '../lib/seatShare';
 
 interface SeatProps {
   player: PublicPlayer;
@@ -246,7 +246,8 @@ export function GameMenu({
           </button>
         )}
         {/* a cup match can't be stopped for everyone: a player may only leave (a forfeit) */}
-        {onStop && !view.cupMatch && (
+        {/* with the host away only someone playing may stop it, never a watcher */}
+        {onStop && !view.cupMatch && (view.hostId === selfId(view) || amSeated(view)) && (
           <button className="btn block danger-text" onClick={onStop}>
             ⏹ Stop game for everyone
           </button>

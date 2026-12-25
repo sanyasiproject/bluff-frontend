@@ -41,6 +41,8 @@ export const D: Dict = {
   // the one Support chat (a player never sees an admin's name) and the game's own notices in it
   Support: 'सहायता',
   "Notices from the game. You can't reply here": 'गेम की तरफ़ से सूचनाएँ। यहाँ जवाब नहीं दे सकते',
+  "⚠️ Someone tried to log in to your account many times today. If it wasn't you, ask the admins for a password reset code: Profile → Settings → Contact admin → Password help.":
+    '⚠️ आज किसी ने आपके अकाउंट में कई बार लॉग इन करने की कोशिश की। अगर वो आप नहीं थे, तो एडमिन से पासवर्ड रीसेट कोड माँगें: प्रोफ़ाइल → सेटिंग्स → एडमिन को लिखो → पासवर्ड में मदद।',
   "⚠️ Someone tried to log in to your account many times today. If it wasn't you, change your password to a strong one: Profile → Settings → Change password.":
     '⚠️ आज किसी ने आपके अकाउंट में कई बार लॉग इन करने की कोशिश की। अगर वो आप नहीं थे, तो अपना पासवर्ड बदलकर मज़बूत पासवर्ड रखो: प्रोफ़ाइल → सेटिंग्स → पासवर्ड बदलो।',
 };

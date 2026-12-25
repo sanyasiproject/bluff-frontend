@@ -27,6 +27,7 @@ import { OnTable, seatSpots, TableScene } from './TableScene';
 import { RANK_UI } from '../rank/text';
 import { SideCard, sideSpots, type SideSpot } from './LobbySides';
 import { CoHostCrown, CoHostTag } from './CoHost';
+import { AdminWatchBar } from './AdminWatch';
 
 interface Props {
   view: RoomView;
@@ -262,7 +263,7 @@ export function LobbyRoom(props: Props) {
   const canSit = !!seatSheet && seatSheet.slot !== null && !!me && !slots[seatSheet.slot];
 
   return (
-    <main className={cx('screen lobby lobby-room nt-scope', ranked && 'ranked-room', teamGame && 'teams-room', sideRail && 'pairs-room', !sideRail && spots.length >= 5 && 'many-room')}>
+    <main className={cx('screen lobby lobby-room nt-scope', ranked && 'ranked-room', teamGame && 'teams-room', sideRail && 'pairs-room', !sideRail && spots.length >= 5 && 'many-room', view.adminWatch && 'aw-room')}>
       <TableScene ranked={ranked}>
         {sideRail
           ? [...sideRail.far, null].map((s, i) =>
@@ -373,6 +374,8 @@ export function LobbyRoom(props: Props) {
       <LiveVoiceNotice />
 
       <footer className="room-dock">
+        {/* an admin who came from the Admin section: hidden or shown, a slim row on top of the dock */}
+        {view.adminWatch && <AdminWatchBar view={view} actions={actions} inline />}
         {/* a booked or new season, above the dock on the left (the start note sits on the right) */}
         <div className="room-season">
           <SeasonStrip season={season} compact />
@@ -415,7 +418,7 @@ export function LobbyRoom(props: Props) {
       </footer>
 
       {drawer && (
-        <SettingsDrawer isHost={isHost} coHost={canGame && !isHost} tabs={props.tabs} tab={props.tab} onTab={props.onTab} banner={props.banner} onClose={() => setDrawer(false)}>
+        <SettingsDrawer isHost={isHost} coHost={canGame && !isHost} coHostHere={!!view.coHostId} tabs={props.tabs} tab={props.tab} onTab={props.onTab} banner={props.banner} onClose={() => setDrawer(false)}>
           {props.settings}
         </SettingsDrawer>
       )}

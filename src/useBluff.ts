@@ -9,6 +9,7 @@ import { speak, speakLine, voiceShiftOf } from './lib/speech';
 import { clearSession, forgetTabSession, loadName, loadSavedSession, loadTabSession, saveName, saveSession, type Session } from './lib/storage';
 import {
   ADMIN_ROOM_TEXT,
+  type AdminShowBody,
   type CoHostBody,
   COIN_TEXT,
   type CoinsBackEvent,
@@ -537,6 +538,8 @@ export function useBluff() {
       /** admin Rooms: watch any room (no PIN, no host's yes); true once I'm in */
       adminWatch: async (code: string, name: string) =>
         (await run(async () => enter(await request<Entered>('admin:watch', { code }), name))) !== null,
+      /** an admin who came from the Admin section: show me to everyone as a watcher (on), or hide me again */
+      adminShow: (on: boolean) => run(() => request('admin:show', { on } satisfies AdminShowBody)),
       /** cups: my seat in my match's room (the server opens it if needed); true once I'm in */
       cupPlay: async (id: string, match: string) => (await run(async () => intoCupRoom(await request<Entered>('cup:play', { id, match })))) !== null,
       /** cups: watch a match (board: one board of a team match); true once I'm in */

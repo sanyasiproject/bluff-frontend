@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { startCost } from '../coins/prices';
 import { COIN_UI } from '../coins/text';
 import { useOfflinePlay } from '../offline/context';
@@ -11,6 +11,7 @@ import { nextGameReward, titleOf } from '../lib/progress';
 import { LevelBadge } from './LevelBadge';
 import {
   BET_STEPS,
+  COHOST,
   MIN_REWARD_GAME_LABEL,
   backsClaim,
   missionOf,
@@ -35,6 +36,9 @@ import { isLast, placeText } from '../rank/places';
 import { RankGain, RankWhy } from '../rank/RankResult';
 import { CupGameOverBar } from '../cups/CupGameOverBar';
 import { matesOf, selfId, sharesSeat } from '../lib/seatShare';
+import { createPortal } from 'react-dom';
+import { amCoHost, coHostOn, CoHostTag, isCoHost } from './CoHost';
+import { RoomCtx } from './RoomVote';
 
 /** open popups, newest last: Escape closes only the top one */
 const openPopups: HTMLElement[] = [];
@@ -479,6 +483,8 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
               </li>
             ))}
           </ol>
+          {/* the co-host between games: the lobby's buttons, behind one small button */}
+          <CoHostOver />
         </div>
         <div className="go-side">
           <SazaResult view={view} nameOf={nameOf} onPick={onPickSaza} />
@@ -540,6 +546,68 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
         )}
       </div>
     </Backdrop>
+  );
+}
+
+/** the result page has no person sheet: one small button (the host, or the co-host) opens the room's people with the lobby's co-host buttons */
+function CoHostOver() {
+  const room = useContext(RoomCtx);
+  const [open, setOpen] = useState(false);
+  // the room's own view: me as a person, never a table's shared-seat id
+  const view = room?.view;
+  if (!room || !view || view.phase !== 'over' || !coHostOn(view)) return null;
+  const host = view.meId === view.hostId;
+  if (!host && !amCoHost(view)) return null;
+  // every real person but the host: players, seat partners and watchers, each once
+  const people = [...view.players, ...matesOf(view), ...view.watchers].filter((p, i, all) => !('bot' in p && p.bot) && p.id !== view.hostId && all.findIndex((x) => x.id === p.id) === i);
+  if (people.length === 0) return null;
+  const give = (memberId: string | null) => {
+    setOpen(false);
+    void room.actions.setCoHost(memberId);
+  };
+  return (
+    <>
+      <button type="button" className="btn small ghost" style={{ alignSelf: 'center' }} onClick={() => setOpen(true)}>
+        {`${COHOST.icon} ${COHOST.name}`}
+      </button>
+      {/* drawn at the page's top level, so the result box never clips it */}
+      {open &&
+        createPortal(
+          <Backdrop onClose={() => setOpen(false)}>
+            <h3>{`${COHOST.icon} ${COHOST.name}`}</h3>
+            <p className="muted small">Can pick the game and its rules</p>
+            <ul className="player-list">
+              {people.map((p) => (
+                <li key={p.id} className="player-row">
+                  <Avatar name={p.name} avatar={p.avatar} size="sm" />
+                  <span className="grow">
+                    <span data-no-translate>{p.name}</span>
+                    {p.id === view.meId && <span className="muted"> (you)</span>}
+                  </span>
+                  <CoHostTag view={view} id={p.id} />
+                  {host ? (
+                    isCoHost(view, p.id) ? (
+                      <button className="btn small" onClick={() => give(null)}>{`${COHOST.icon} Take co-host back`}</button>
+                    ) : (
+                      <button className="btn small primary" onClick={() => give(p.id)}>{`${COHOST.icon} Make co-host`}</button>
+                    )
+                  ) : p.id === view.meId ? (
+                    <button className="btn small" onClick={() => give(null)}>
+                      Stop being co-host
+                    </button>
+                  ) : (
+                    <button className="btn small primary" onClick={() => give(p.id)}>{`Pass co-host to ${p.name}`}</button>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <button className="btn ghost block" onClick={() => setOpen(false)}>
+              Close
+            </button>
+          </Backdrop>,
+          document.body,
+        )}
+    </>
   );
 }
 

@@ -74,6 +74,19 @@ export const D: Dict = {
   'A cup match has no co-host': 'कप मैच में को-होस्ट नहीं होता',
   'The settings just changed. Look again, then tap once more': 'सेटिंग्स अभी-अभी बदली हैं। दोबारा देखें, फिर एक बार और टैप करें',
   'The settings just changed. Check them, then tap Start again': 'सेटिंग्स अभी-अभी बदली हैं। उन्हें देख लें, फिर दोबारा शुरू करें दबाएँ',
+  // with a co-host in the room: who changes the game and the settings
+  'The host or the co-host changes the game: tap one to suggest it': 'गेम होस्ट या को-होस्ट बदलते हैं: सुझाने के लिए किसी पर टैप करो',
+  'The host or the co-host changes the game': 'गेम होस्ट या को-होस्ट बदलते हैं',
+  'Only the host or the co-host can change these': 'इन्हें सिर्फ़ होस्ट या को-होस्ट बदल सकते हैं',
+  // an admin who came from the Admin section: the bar, its switch and the server's answer
+  '🕵️ You are hidden. Nobody in this room can see you': '🕵️ आप छिपे हुए हैं। इस रूम में कोई आपको नहीं देख सकता',
+  '👀 Everyone can see you are watching': '👀 सब देख सकते हैं कि आप देख रहे हैं',
+  'Show me to everyone': 'मुझे सबको दिखाएँ',
+  'Hide me again': 'मुझे फिर से छिपाएँ',
+  'You are hidden here. Turn on "Show me to everyone" first': 'आप यहाँ छिपे हुए हैं। पहले "मुझे सबको दिखाएँ" चालू करें',
+  // Stop with the host away, and the timer of a game that counts for rank
+  'Only someone playing can end the game': 'गेम सिर्फ़ वही ख़त्म कर सकता है जो खेल रहा है',
+  'This game counts for rank, so every turn has a timer': 'यह गेम रैंक में गिना जाता है, इसलिए हर बारी पर टाइमर चलता है',
 };
 
 export const P: Pattern[] = [
@@ -120,4 +133,7 @@ export const P: Pattern[] = [
   [/^🎮 (.+) is the co-host now: they can pick the game and its rules$/, '🎮 अब $1 को-होस्ट हैं: वे गेम और उसके नियम चुन सकते हैं'],
   [/^(.+) is no longer the co-host$/, '$1 अब को-होस्ट नहीं हैं'],
   [/^Pass co-host to (.+)$/, 'को-होस्ट $1 को दें'],
+  // Stop with the host away: the wait, and the room's note
+  [/^The host is away\. You can end the game in (\d+)s$/, 'होस्ट अभी यहाँ नहीं है। आप $1 सेकंड में गेम ख़त्म कर सकते हैं'],
+  [/^(.+) stopped the game: the host was away$/, '$1 ने गेम रोका: होस्ट यहाँ नहीं था'],
 ];

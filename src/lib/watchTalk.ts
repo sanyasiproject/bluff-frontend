@@ -8,13 +8,20 @@ export function amWatching(view: RoomView): boolean {
   return !amSeated(view) && view.watchers.some((w) => w.id === selfId(view));
 }
 
+/** an admin who opened the room from the Admin section and is still hidden: no chat, throws, voice or seat until they show themselves */
+export const adminHidden = (view: RoomView | null | undefined): boolean => !!view && view.adminWatch?.shown === false;
+
 /** I'm watching and the host muted watchers (older servers: never) */
 export function watcherMuted(view: RoomView | null | undefined): boolean {
+  // a hidden admin reads the room but sends nothing, like a muted watcher
+  if (adminHidden(view)) return true;
   return !!view && view.watchTalk === false && amWatching(view);
 }
 
 /** me as a live voice member: a seated person, or a watcher while the host lets watchers talk (older servers: players only) */
 export function voiceSelf(view: RoomView): { id: string; name: string; registered: boolean; live?: boolean; mic?: boolean } | null {
+  // a hidden admin is in nobody's voice
+  if (adminHidden(view)) return null;
   const me = selfId(view);
   const seat = view.players.find((p) => p.id === me);
   if (seat) return seat.bot ? null : seat;

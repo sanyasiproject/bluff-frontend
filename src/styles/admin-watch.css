@@ -1,0 +1,129 @@
+/* ---------- the hidden admin's bar (AdminWatchBar): one slim line, the words and one button ---------- */
+
+.aw-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 8px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  padding: 2px 3px 2px 12px;
+  border: 1px solid rgba(255, 197, 49, 0.5);
+  border-radius: 16px;
+  background: rgba(20, 10, 46, 0.94);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* shown to everyone: a calmer green edge */
+.aw-bar.shown {
+  border-color: rgba(120, 220, 150, 0.55);
+}
+
+.aw-text {
+  min-width: 0;
+  text-align: center;
+}
+
+.aw-btn {
+  flex: none;
+  min-height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold, #f5c84b);
+  color: #1a1206;
+  font: inherit;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.aw-btn:disabled {
+  opacity: 0.6;
+}
+
+/* ---------- at a table: under the top bar's middle, clear of the top buttons and of the hand and buttons below ---------- */
+
+.aw-fixed {
+  position: fixed;
+  top: calc(48px + env(safe-area-inset-top));
+  left: 50%;
+  z-index: 44;
+  transform: translateX(-50%);
+}
+
+/* tablets and laptops: the tables' top bar is taller there */
+@media (min-height: 560px) {
+  .aw-fixed {
+    top: calc(62px + env(safe-area-inset-top));
+  }
+}
+
+@media (min-height: 760px) {
+  .aw-fixed {
+    top: calc(76px + env(safe-area-inset-top));
+  }
+}
+
+/* a sheet or popup is open: it has the screen (the result page keeps the bar) */
+body:has(.backdrop:not(.lo-over-bd)) .aw-fixed {
+  display: none;
+}
+
+/* the result page: the bar on the top edge, and the page starts under it */
+body:has(.lo-over-bd) .aw-fixed {
+  top: max(4px, env(safe-area-inset-top));
+}
+
+body:has(.aw-fixed) .backdrop.lo-over-bd {
+  padding-top: calc(38px + env(safe-area-inset-top));
+}
+
+@media (orientation: landscape) {
+  body:has(.aw-fixed) .lo-over .reveal.gameover {
+    max-height: calc(100dvh - 46px - env(safe-area-inset-top));
+  }
+}
+
+/* other small lines that use the same strip step down, or step aside for the bar */
+body:has(.aw-fixed) .seat-held {
+  top: calc(82px + env(safe-area-inset-top));
+}
+
+body:has(.aw-fixed) .lu-watch-note {
+  display: none;
+}
+
+@media (orientation: landscape) {
+  body:has(.aw-fixed):has(main.table.lu-table) .toasts {
+    top: calc(max(6px, env(safe-area-inset-top)) + clamp(46px, 10dvh, 64px) + 34px);
+  }
+}
+
+/* ---------- in the lobby: part of the page, so it covers nothing ---------- */
+
+.aw-inline {
+  max-width: 100%;
+  margin: 0 auto 8px;
+}
+
+@media (orientation: landscape) {
+  /* a row of its own across the top of the dock; the dock grows by it */
+  .room-dock > .aw-inline {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin: 0 0 -6px;
+  }
+
+  /* the table ends above the taller dock */
+  .lobby-room.aw-room .plane {
+    bottom: calc(var(--dock-h) + var(--safe-b) + 22px);
+  }
+}

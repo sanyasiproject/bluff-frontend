@@ -6,7 +6,6 @@ import { LOGIN_ALERT_TEXT, SUPPORT_ID, SUPPORT_NAME, type PublicUser, type Suppo
 import type { Auth } from '../useAuth';
 import { DmPage } from './DmPage';
 import { ForgotPassword } from './ForgotPassword';
-import { ChangePasswordCard } from './ChangePasswordCard';
 import { ContactCard } from './ContactCard';
 import { SupportList } from './SupportChats';
 
@@ -33,7 +32,6 @@ export function SupportPreview() {
   return (
     <main className="screen" style={{ padding: 16, overflowY: 'auto', height: '100dvh' }}>
       <div style={{ maxWidth: 560, margin: '0 auto' }}>
-        {(what === 'settings' || what === 'asked') && <ChangePasswordCard auth={auth} />}
         {(what === 'settings' || what === 'asked') && <ContactCard auth={auth} />}
         {what === 'forgot' && <ForgotPassword auth={auth} initialUser="meera" onBack={() => undefined} onDone={() => undefined} />}
         {(what === 'player' || admin) && <SupportList auth={auth} onOpen={setOpen} fake={chats} />}

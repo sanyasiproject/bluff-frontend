@@ -54,13 +54,14 @@ import { LiveMark, LiveVoiceButtons, LiveVoiceNotice, useVoiceOn } from './LiveV
 import { useOnlineFriends } from '../lib/onlineFriends';
 import { MuteMark } from './MuteButton';
 import { LockChip } from './RoomVote';
-import { liveCount, voiceSelf, watcherMuted } from '../lib/watchTalk';
+import { adminHidden, liveCount, voiceSelf, watcherMuted } from '../lib/watchTalk';
 import { PresetsButton } from './RoomPresets';
 import { MyLookButton } from './MyLooks';
 import { lobbySides } from '../lib/seatShare';
 import { PairSwapPopup, SidesPanel } from './SharedSeats';
 import { RankBanner, RankMini } from '../rank/RankBanner';
 import { CoHostButtons, CoHostTag } from './CoHost';
+import { AdminWatchBar } from './AdminWatch';
 
 const TEAM_SLOTS: { team: 'a' | 'b'; label: string; slots: [number, number] }[] = [
   { team: 'a', label: '🔵 Team blue', slots: [0, 2] },
@@ -171,6 +172,8 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   const voiceOn = useVoiceOn();
   // anyone can sit out and watch, or take a free seat again
   const meWatching = view.watchers.find((w) => w.id === view.meId);
+  // an admin who came from the Admin section and is still hidden from the room
+  const hiddenAdmin = adminHidden(view);
   // shared seats (Pair up): member ids per side while it's on, else null
   const sides = lobbySides(view);
   // the table's seats (seatLimitOf: the game's own limit, up to 8, 5 in a cup or with Pair up, 2v2 4); 2 people a seat with Pair up
@@ -406,7 +409,8 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
     />
   );
 
-  const modeRow = (
+  // a hidden admin can't sit down: no Play / Watch switch until they show themselves
+  const modeRow = hiddenAdmin ? null : (
     <section className="mode-row">
       <span className="grow">{meWatching ? "You're watching" : "You're playing"}</span>
       <div className="mini-seg" role="group" aria-label="Play or watch">
@@ -618,7 +622,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
         coinsOn={coinsOn}
         watching={!!meWatching}
         watchNote={
-          meWatching ? (!meWatching.byChoice ? 'Seats are full · you get the next free one' : seatsFull ? `All ${maxSeats} seats are taken right now` : null) : null
+          meWatching && !hiddenAdmin ? (!meWatching.byChoice ? 'Seats are full · you get the next free one' : seatsFull ? `All ${maxSeats} seats are taken right now` : null) : null
         }
         seatsFull={seatsFull}
         canAddBot={isHost && !seatsFull && people < ROOM_LIMIT}
@@ -664,6 +668,8 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
       </div>
       {liveVoice}
       {invite}
+      {/* an admin who came from the Admin section: hidden or shown, and the switch */}
+      {view.adminWatch && <AdminWatchBar view={view} actions={actions} inline />}
       {modeRow}
 
       <section className="panel">
@@ -736,7 +742,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
           <h2 className="section-title">
             Watching <span className="muted">{view.watchers.length}</span>
           </h2>
-          {view.watchers.some((w) => w.id === view.meId) && (
+          {view.watchers.some((w) => w.id === view.meId) && !hiddenAdmin && (
             <p className="muted small watch-note">
               {!meWatching?.byChoice
                 ? 'Seats are full · you get the next free one'

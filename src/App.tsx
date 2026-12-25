@@ -41,6 +41,7 @@ import { useLiveCups } from './cups/kit';
 import { closeCups, openCups, useCupNav } from './cups/nav';
 import { amSeated, seatView } from './lib/seatShare';
 import { SharedSeatTag } from './components/SharedSeats';
+import { AdminWatchBar } from './components/AdminWatch';
 
 // screens Home doesn't need are downloaded when first opened (Home prefetches the likely ones when idle)
 const AdminPanel = lazy(retryImport(() => import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel }))));
@@ -233,6 +234,8 @@ export default function App() {
       <ReconnectOverlay show={!!view && !replaced && (status !== 'online' || rejoining)} seated={amSeated(view)} />
       {lostGame && <LostGameCard priced={lostGame.priced} onHome={actions.clearLostGame} />}
       {view && !replaced && <SeatHeld view={view} />}
+      {/* an admin who came from the Admin section: hidden or shown, over any table and the result page (the lobby has it in its own layout) */}
+      {view && !replaced && view.adminWatch && (view.phase !== 'lobby' || !!view.cupMatch) && <AdminWatchBar view={view} actions={actions} />}
       {/* sharing a seat: who I play it with, small, over any table */}
       {view && !replaced && view.phase !== 'lobby' && <SharedSeatTag view={view} />}
       {/* sideways at a table: only errors and big moments pop up; every move is in the table info panel */}

@@ -28,6 +28,7 @@ import { watcherMuted } from '../lib/watchTalk';
 import {
   BOT_LEVEL_NAMES,
   canSetGame,
+  RANKED_TIMER_TEXT,
   GAME_CATALOG,
   gameInfo,
   isPlugged,
@@ -314,7 +315,9 @@ function GameBrowse({ view, isBluff }: { view: RoomView; isBluff: boolean }) {
           );
         })}
       </div>
-      {open && <p className="muted small sg-hint">{canSay ? 'Only the host changes the game: tap one to suggest it' : 'Only the host changes the game'}</p>}
+      {/* with a co-host in the room, the hint names both */}
+      {open && view.coHostId && <p className="muted small sg-hint">{canSay ? 'The host or the co-host changes the game: tap one to suggest it' : 'The host or the co-host changes the game'}</p>}
+      {open && !view.coHostId && <p className="muted small sg-hint">{canSay ? 'Only the host changes the game: tap one to suggest it' : 'Only the host changes the game'}</p>}
       {open && canSay && cant && <p className="cn-have warn">{cost.login ? COIN_UI.talkLogin : COIN_UI.talkNeed(cost.price)}</p>}
       {note && (
         <p key={note.key} className="sg-note" role="status">
@@ -713,6 +716,8 @@ export function SettingsBody({ view, isHost, coinsOn, tab, set, onLesson }: Body
               />
             )}
           </div>
+          {/* off, but this game counts for rank: every turn is timed anyway */}
+          {!view.config.turnTimer && view.ranked === true && <p className="muted small">{RANKED_TIMER_TEXT}</p>}
         </section>
       )}
 
@@ -783,6 +788,8 @@ interface DrawerProps {
   isHost: boolean;
   /** the co-host changes the game and its rules here */
   coHost?: boolean;
+  /** the room has a co-host (someone else): the read-only note names both */
+  coHostHere?: boolean;
   tabs: [LobbyTab, string][];
   tab: LobbyTab;
   onTab: (t: LobbyTab) => void;
@@ -793,7 +800,7 @@ interface DrawerProps {
 }
 
 /** landscape: settings in a glass drawer from the right; the host changes them, everyone else reads them */
-export function SettingsDrawer({ isHost, coHost = false, tabs, tab, onTab, banner, children, onClose }: DrawerProps) {
+export function SettingsDrawer({ isHost, coHost = false, coHostHere = false, tabs, tab, onTab, banner, children, onClose }: DrawerProps) {
   // the phone's back button closes it
   useBack(onClose);
   return (
@@ -804,7 +811,7 @@ export function SettingsDrawer({ isHost, coHost = false, tabs, tab, onTab, banne
             <Icon name="settings" size={22} className="room-drawer-icon" />
             {isHost || coHost ? 'Settings' : 'Table settings'}
           </b>
-          {!isHost && !coHost && <span className="muted small">Only the host can change these</span>}
+          {!isHost && !coHost && <span className="muted small">{coHostHere ? 'Only the host or the co-host can change these' : 'Only the host can change these'}</span>}
           <span className="grow" />
           {/* the panel covers the dock's own pill */}
           <OpenOther place="pill" />

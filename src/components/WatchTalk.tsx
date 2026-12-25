@@ -1,7 +1,8 @@
 // Watcher talk: the host's "Watchers can talk" switch (lobby settings and the table menu) and the muted note watchers see
 import { useContext, useState } from 'react';
 import { cx } from '../lib/cards';
-import { WATCH_TALK_TEXT } from '../types';
+import { ADMIN_WATCH_TEXT, WATCH_TALK_TEXT } from '../types';
+import { adminHidden } from '../lib/watchTalk';
 import { RoomCtx } from './RoomVote';
 import { selfId } from '../lib/seatShare';
 
@@ -56,5 +57,7 @@ export function WatchTalkMenuButton() {
 
 /** in place of the chat box for a watcher the host muted */
 export function WatchMutedNote() {
-  return <p className="muted small watch-muted-note">{WATCH_TALK_TEXT.refused}</p>;
+  // a hidden admin reads their own reason, not the host's mute
+  const hidden = adminHidden(useContext(RoomCtx)?.view);
+  return <p className="muted small watch-muted-note">{hidden ? ADMIN_WATCH_TEXT.first : WATCH_TALK_TEXT.refused}</p>;
 }
