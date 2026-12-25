@@ -44,8 +44,8 @@ test('every game has a sample', async () => {
 
 test('the voice: words for every picture, in English and in Hindi', async () => {
   const bad: string[] = [];
-  for (const f of readdirSync(new URL('../src/learn/talk/', import.meta.url))) {
-    const kind = f.replace('.ts', '');
+  for (const kind of KINDS) {
+    if (process.env.LEARN && process.env.LEARN !== kind) continue;
     const game: LearnGame = (await vite.ssrLoadModule(`/src/learn/games/${kind}.ts`)).default;
     const { loadTalk } = (await vite.ssrLoadModule('/src/learn/index.ts')) as { loadTalk: (kind: string) => Promise<Talk | null> };
     const talk = await loadTalk(kind);
