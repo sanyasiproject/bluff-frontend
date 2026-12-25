@@ -1,6 +1,7 @@
 import { VoteRemoveButton } from './RoomVote';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { feeGuests, feeParts, shortPlayers, startCost } from '../coins/prices';
+import { feeGuests, feeParts, readyCost, shortPlayers, startCost } from '../coins/prices';
+import { ReadyCoins } from '../coins/PriceTag';
 import { COIN_UI } from '../coins/text';
 import { partsText } from '../fun/diceText';
 import { api, errorText } from '../lib/api';
@@ -215,6 +216,7 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   const settings = useSettings();
   const fee = view.fee ?? 0;
   const cost = startCost(view);
+  const myCost = readyCost(view);
   const parts = feeParts(view, settings);
   // a guest has no coins to pay it with, unless an admin lets guests play free (never two dice)
   const feeLogin = fee > 0 && (!settings?.coins?.guestsFree || !!parts);
@@ -451,14 +453,20 @@ export function Lobby({ view, actions, auth, nudged = null }: { view: RoomView; 
   ) : seated ? (
     seated.ready ? (
       // ready: tapping again asks everyone to wait a minute
-      <button className="btn ready-btn grow" onClick={() => void actions.setReady(false)}>
-        <span>✅ You're ready</span>
+      <button className={cx('btn ready-btn grow', myCost > 0 && 'cn-costs')} onClick={() => void actions.setReady(false)}>
+        <span className="cn-ready-line">
+          <span>✅ You're ready</span>
+          <ReadyCoins cost={myCost} />
+        </span>
         <small>Waiting for the host · tap to wait</small>
       </button>
     ) : (
-      <button className={cx('btn primary grow shine ready-go', showNudge && 'nudge-glow')} onClick={() => void actions.setReady(true)}>
-        <span>👍 I'm ready</span>
-        <small>{fee > 0 && seated.registered ? COIN_UI.whenStarts(cost) : feeLogin ? COIN_UI.guest : 'Host starts when all are ready'}</small>
+      <button className={cx('btn primary grow shine ready-go', showNudge && 'nudge-glow', myCost > 0 && 'cn-costs')} onClick={() => void actions.setReady(true)}>
+        <span className="cn-ready-line">
+          <span>{myCost > 0 ? COIN_UI.readyPay : "👍 I'm ready"}</span>
+          <ReadyCoins cost={myCost} />
+        </span>
+        {myCost === 0 && <small>{feeLogin ? COIN_UI.guest : 'Host starts when all are ready'}</small>}
         {/* what the price is made of, when a paid choice is in it */}
         {parts && <small>{partsText(parts)}</small>}
       </button>
