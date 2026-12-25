@@ -6,7 +6,7 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { createServer, type ViteDevServer } from 'vite';
 import type { Dict, Pattern } from '../src/lib/i18n/types.ts';
-import type { LearnGame } from '../src/learn/types.ts';
+import type { LearnGame, Talk } from '../src/learn/types.ts';
 import type { GameInfo } from '../src/types.ts';
 
 const KINDS = readdirSync(new URL('../src/learn/boards/', import.meta.url)).map((f) => f.replace('.tsx', ''));
@@ -40,6 +40,28 @@ test('every game has a sample', async () => {
   const { GAME_CATALOG } = (await vite.ssrLoadModule('/src/types.ts')) as { GAME_CATALOG: readonly GameInfo[] };
   const { hasLearn } = (await vite.ssrLoadModule('/src/learn/index.ts')) as { hasLearn: (kind: string) => boolean };
   assert.deepEqual(GAME_CATALOG.map((g) => g.kind).filter((k) => !KINDS.includes(k) || !hasLearn(k)), []);
+});
+
+test('the voice: words for every picture, in English and in Hindi', async () => {
+  const bad: string[] = [];
+  for (const f of readdirSync(new URL('../src/learn/talk/', import.meta.url))) {
+    const kind = f.replace('.ts', '');
+    const game: LearnGame = (await vite.ssrLoadModule(`/src/learn/games/${kind}.ts`)).default;
+    const { loadTalk } = (await vite.ssrLoadModule('/src/learn/index.ts')) as { loadTalk: (kind: string) => Promise<Talk | null> };
+    const talk = await loadTalk(kind);
+    if (!talk) bad.push(`${kind}: not in learn/index.ts`);
+    if (Object.keys(talk ?? {}).join() !== game.cases.map((c) => c.id).join()) bad.push(`${kind}: other cases than the sample`);
+    for (const c of game.cases) {
+      if (talk?.[c.id]?.length !== c.steps.length) bad.push(`${kind} ${c.id}: ${talk?.[c.id]?.length} texts for ${c.steps.length} pictures`);
+      talk?.[c.id]?.forEach(([en, hi], i) => {
+        // digits and signs are read out differently on every phone; a dot inside a sentence would cut it
+        if (!/^[A-Z][A-Za-z’'‘,.:!? -]+[.!?]$/.test(en)) bad.push(`${kind} ${c.id}.${i}: English "${en}"`);
+        if (!/^[\u0900-\u097F,!? -]+[।!?]$/.test(hi)) bad.push(`${kind} ${c.id}.${i}: Hindi "${hi}"`);
+        if (en.length > 200 || hi.length > 200) bad.push(`${kind} ${c.id}.${i}: too long (${en.length}, ${hi.length})`);
+      });
+    }
+  }
+  assert.deepEqual(bad, []);
 });
 
 for (const kind of KINDS)
