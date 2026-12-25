@@ -64,6 +64,13 @@ test('the voice: words for every picture, in English and in Hindi', async () => 
   assert.deepEqual(bad, []);
 });
 
+test('the speeds: iPhones and Safari get a smaller number, or 2x would sound like 4x', async () => {
+  const { rateOf } = (await vite.ssrLoadModule('/src/learn/voice.ts')) as { rateOf: (speed: number, vendor?: string) => number };
+  const { SPEEDS } = (await vite.ssrLoadModule('/src/learn/player.ts')) as { SPEEDS: number[] };
+  assert.deepEqual(SPEEDS.map((x) => Number(rateOf(x, 'Google Inc.').toFixed(3))), [0.95, 1.188, 1.425, 1.9]);
+  assert.deepEqual(SPEEDS.map((x) => Number(rateOf(x, 'Apple Computer, Inc.').toFixed(3))), [0.95, 1.083, 1.167, 1.333]);
+});
+
 for (const kind of KINDS)
   test(`${kind}: every case`, { skip: !!process.env.LEARN && process.env.LEARN !== kind }, async () => {
     const game: LearnGame = (await vite.ssrLoadModule(`/src/learn/games/${kind}.ts`)).default;
