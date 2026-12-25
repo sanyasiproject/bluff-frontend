@@ -60,28 +60,6 @@
     gap: 8px;
   }
 
-  /* a full bar on a small phone: the icon to the Upright app gives way (the settings panel's head has it too) */
-  @media (max-width: 900px) {
-    .room-top:has(.lock-chip, .room-watch-btn, .friends-pill) .other-icon {
-      display: none;
-    }
-  }
-
-  @media (max-width: 600px) {
-    .room-top .other-icon {
-      display: none;
-    }
-  }
-
-  /* Chrome before 105 has no :has(): always gone on phones */
-  @supports not selector(:has(*)) {
-    @media (max-width: 900px) {
-      .room-top .other-icon {
-        display: none;
-      }
-    }
-  }
-
   /* the room code: a big gold chip; tapping it shares the invite */
   .room-code-chip {
     display: inline-flex;
@@ -547,7 +525,8 @@
     bottom: 0;
     z-index: 6;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    /* the left side keeps its three buttons whole; on a small phone Start gives the room */
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: 10px;
     min-height: calc(var(--dock-h) + var(--safe-b));
@@ -582,6 +561,53 @@
 
   .room-dock .leave-btn {
     min-width: 84px;
+  }
+
+  /* the way to the Upright app: as tall as its neighbours, "Open Upright" where there is room */
+  .room-dock .other-pill {
+    min-height: 46px;
+    padding: 0 14px 0 10px;
+    font-size: 14px;
+  }
+
+  @media (min-width: 900px) {
+    .room-dock .other-pill > span {
+      display: none;
+    }
+
+    .room-dock .other-pill > .other-open {
+      display: inline;
+    }
+  }
+
+  /* phones: its picture above its name, so Start keeps its width */
+  @media (max-width: 860px) {
+    .room-dock .other-pill {
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      padding: 0 9px;
+      font-size: 11.5px;
+    }
+  }
+
+  /* small phones: Invite in two lines as well */
+  @media (max-width: 730px) {
+    .room-dock-left {
+      gap: 6px;
+    }
+
+    .room-dock .leave-btn {
+      padding: 0 10px;
+    }
+
+    .room-dock .room-invite {
+      width: min-content;
+      padding: 0 9px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      white-space: normal;
+    }
   }
 
   .room-dock-mid {
@@ -781,6 +807,18 @@
 @media (orientation: landscape) and (max-width: 660px) {
   .room-code-chip > :not(b) {
     display: none;
+  }
+}
+
+/* 568 wide: Play / Watch and Buzz closer, so Start keeps its words */
+@media (orientation: landscape) and (max-width: 600px) {
+  .room-dock .mode-row .mini-seg button {
+    padding: 0 8px;
+  }
+
+  .lobby-room .room-dock-right .buzz-btn {
+    min-width: 0;
+    padding: 0 10px;
   }
 }
 

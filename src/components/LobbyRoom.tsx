@@ -362,7 +362,6 @@ export function LobbyRoom(props: Props) {
               {requests > 0 && <span className="req-dot">{requests}</span>}
             </button>
           )}
-          <OpenOther place="icon" />
           <QuickChat onSend={actions.chat} view={view} />
           <AccountCorner auth={auth} roomCode={view.code} onInvite={actions.invite} onJoin={props.onJoinFriend} showOnline={false} />
         </div>
@@ -399,6 +398,7 @@ export function LobbyRoom(props: Props) {
               📨 Invite
             </button>
           )}
+          <OpenOther place="pill" />
         </div>
         <div className="room-dock-mid">{props.modeRow}</div>
         {/* why Start is locked (or why I watch), a pill floating above the Start button */}

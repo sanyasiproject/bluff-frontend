@@ -791,7 +791,7 @@ export function SettingsDrawer({ isHost, tabs, tab, onTab, banner, children, onC
           </b>
           {!isHost && <span className="muted small">Only the host can change these</span>}
           <span className="grow" />
-          {/* small phones have no room for its icon in the lobby's bar (land-room.css) */}
+          {/* the panel covers the dock's own pill */}
           <OpenOther place="pill" />
           <button type="button" className="room-drawer-close" aria-label="Close" onClick={onClose}>
             ✕
