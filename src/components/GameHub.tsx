@@ -46,7 +46,10 @@ export function GameHub({ auth, onPick }: { auth?: Auth; onPick: (kind: GameKind
   const change = (c: Partial<typeof filter>) => setFilter((f) => ({ ...f, ...c }));
   // other games: the rail starts at its first one
   const rail = useRef<HTMLDivElement>(null);
-  useEffect(() => rail.current?.scrollTo({ left: 0 }), [filter, cat]);
+  // in braces: newer Chrome's scrollTo answers with a promise, and React would take it for this effect's clean-up
+  useEffect(() => {
+    rail.current?.scrollTo({ left: 0 });
+  }, [filter, cat]);
   return (
     <section className="hub" aria-label="Games">
       <nav className="hub-chips" role="tablist" aria-label="Game types">
