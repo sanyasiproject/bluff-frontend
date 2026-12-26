@@ -1,0 +1,212 @@
+/* admin Queries tab: one row per player who wrote to the admins, and a player's thread as a page (phone sideways first) */
+
+/* the red count on the tab: threads waiting for an answer */
+.aq-badge {
+  display: inline-block;
+  min-width: 16px;
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: #ff5c5c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+}
+
+.aq-count.some {
+  color: var(--gold);
+}
+
+.aq-empty {
+  margin: 24px 0;
+}
+
+.aq-more {
+  align-self: center;
+}
+
+/* ---------- the list ---------- */
+
+/* a row always fits: the text side gives way, the Waiting mark and the time stay whole */
+.admin-user-row.aq-row {
+  min-width: 0;
+  border-left: 4px solid transparent;
+}
+
+.aq-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* name, @username and the tag; they wrap on a narrow row */
+.aq-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  min-width: 0;
+}
+
+.aq-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aq-tag {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: rgba(64, 196, 255, 0.16);
+  color: #81d4fa;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.aq-tag.pw {
+  background: rgba(246, 196, 83, 0.18);
+  color: var(--gold);
+}
+
+.aq-tag.report {
+  background: rgba(229, 72, 77, 0.2);
+  color: #ff9a9d;
+}
+
+/* the newest line, cut to one line */
+.aq-last {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aq-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.aq-when {
+  white-space: nowrap;
+}
+
+.aq-wait {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #ff5c5c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* waiting rows read stronger: a gold edge, a bold name, the newest line in full colour */
+.admin-user-row.aq-row.waiting {
+  border-left-color: var(--gold);
+  background: rgba(246, 196, 83, 0.08);
+}
+
+.aq-row.waiting .aq-name {
+  font-weight: 900;
+}
+
+.aq-row.waiting .aq-last {
+  color: var(--ink);
+}
+
+/* ---------- a player's thread ---------- */
+
+/* who the player is: a card above the messages (upright), a pinned column beside them (sideways, below) */
+.aq-who {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.aq-who-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.aq-who-name {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.aq-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.aq-facts .lv {
+  vertical-align: 0;
+}
+
+.aq-fact {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.aq-open {
+  align-self: flex-start;
+}
+
+/* an admin's name, small above their bubble on the right */
+.aq-by {
+  align-self: flex-end;
+  margin: 6px 4px 1px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* the game's own notice: plain, in the middle */
+.aq-note {
+  align-self: center;
+  max-width: 92%;
+  margin: 6px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+@media (orientation: landscape) {
+  .aq-page .aq-who {
+    position: sticky;
+    top: calc(var(--lp2-head) + 4px);
+    flex: 0 0 clamp(170px, 28%, 250px);
+    max-height: calc(100dvh - var(--lp2-head) - 16px);
+    padding: 10px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--land-edge);
+    border-radius: 16px;
+    background: var(--land-panel);
+    box-shadow: var(--land-shadow);
+  }
+
+  .aq-page .aq-open {
+    align-self: stretch;
+  }
+}

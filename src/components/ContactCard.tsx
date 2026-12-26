@@ -1,10 +1,11 @@
 // One message a day to the admins (password help, a report, anything else): the card in Profile → Settings and the button under
 // the 🛟 Support chat. A player never sees who the admins are; the answer comes in the Support chat
+// since 2026-12-26: CONTACT_PER_DAY messages a day ("N of 5 messages left today"); password help moved to PasswordRequestCard
 import { useEffect, useState } from 'react';
 import { ApiError, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
-import { askedAtOf, sendContact, useNextContact, writeAgainText } from '../lib/support';
-import { CONTACT_MIN_LENGTH, CONTACT_TEXT, DM_MAX_LENGTH, type ContactKind, type DirectMessage } from '../types';
+import { afterContact, contactLeftOf, contactLeftText, sendContact, useNextContact, writeAgainText } from '../lib/support';
+import { CONTACT_LIMIT_TEXT, CONTACT_MIN_LENGTH, CONTACT_TEXT, DM_MAX_LENGTH, type ContactKind, type DirectMessage } from '../types';
 import type { Auth } from '../useAuth';
 import { ConfirmBox } from './ConfirmBox';
 import { Backdrop } from './Overlays';
@@ -12,7 +13,6 @@ import '../styles/support.css';
 
 /** what the message is about, and the words in the empty box */
 const KINDS: { kind: ContactKind; label: string; hint: string }[] = [
-  { kind: 'password', label: '🔑 Password help', hint: 'Add a note (you can leave this empty)' },
   { kind: 'report', label: '🚩 Report a player', hint: "The player's name and what happened" },
   { kind: 'other', label: '💬 Something else', hint: 'Write your message' },
 ];
@@ -29,6 +29,9 @@ export function ContactCard({ auth, onSent }: { auth: Auth; onSent?: (message: D
   const next = useNextContact(user?.passwordRequestAt);
   // admins are the ones who answer
   if (!user || user.role === 'admin') return null;
+  // messages left today; an older server doesn't say, so its once-a-day wait stays
+  const left = contactLeftOf(user);
+  const locked = left === undefined ? !!next : left <= 0;
 
   const count = [...text.trim()].length;
   const picked = KINDS.find((k) => k.kind === kind);
@@ -47,7 +50,7 @@ export function ContactCard({ auth, onSent }: { auth: Auth; onSent?: (message: D
       const body = text.trim();
       const res = await sendContact(auth.token, body ? { kind, text: body } : { kind });
       // shown at once; the next account read brings the server's time
-      auth.takeUser({ ...user, passwordRequestAt: askedAtOf(res.nextAt) });
+      auth.takeUser(afterContact(user, res));
       setText('');
       setKind(null);
       setSent(true);
@@ -64,15 +67,21 @@ export function ContactCard({ auth, onSent }: { auth: Auth; onSent?: (message: D
   return (
     <section className="panel stack-tight contact-card">
       <h3 className="section-title">✉️ Contact admin</h3>
-      {sent && next && <p className="form-note">Sent ✓ The admins will answer in 💬 Messages</p>}
-      {next ? (
-        <p className="muted small">{writeAgainText(next)}</p>
+      {sent && (next || left !== undefined) && <p className="form-note">Sent ✓ The admins will answer in 💬 Messages</p>}
+      {locked ? (
+        <p className="muted small contact-limit">{left === undefined && next ? writeAgainText(next) : CONTACT_LIMIT_TEXT}</p>
       ) : (
         <>
-          <p className="muted small">Your message goes to the admins. You can write once a day.</p>
+          {left === undefined ? (
+            <p className="muted small">Your message goes to the admins. You can write once a day.</p>
+          ) : (
+            <p className="muted small">
+              <span>Your message goes to the admins.</span> <b className="contact-left">{contactLeftText(left)}</b>
+            </p>
+          )}
           <div className="contact-kinds" role="group" aria-label="What is it about?">
             {KINDS.map((k) => (
-              <button key={k.kind} type="button" className={cx('contact-kind', kind === k.kind && 'on')} aria-pressed={kind === k.kind} onClick={() => (setKind(k.kind), setError(''))}>
+              <button key={k.kind} type="button" className={cx('contact-kind', kind === k.kind && 'on')} aria-pressed={kind === k.kind} onClick={() => (setKind(k.kind), setError(''), setSent(false))}>
                 {k.label}
               </button>
             ))}
@@ -99,7 +108,7 @@ export function ContactCard({ auth, onSent }: { auth: Auth; onSent?: (message: D
       {asking && (
         <ConfirmBox
           title="Send this message to the admins?"
-          body="You can write once a day. They will answer in 💬 Messages."
+          body={left === undefined ? 'You can write once a day. They will answer in 💬 Messages.' : 'They will answer in 💬 Messages.'}
           action="Send"
           danger={false}
           onCancel={() => setAsking(false)}

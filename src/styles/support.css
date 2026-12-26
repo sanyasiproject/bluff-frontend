@@ -159,3 +159,29 @@
   padding: 6px 4px;
   text-align: center;
 }
+
+/* ---------- since 2026-12-26: five messages a day, the password request card and the ✉️ link on the profile ---------- */
+
+/* "3 of 5 messages left today" beside the card's first line */
+.contact-left {
+  color: var(--gold);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* the same line under the Support chat's reply box */
+.sup-left {
+  margin: 4px 2px 0;
+  text-align: right;
+}
+
+/* the ✉️ link scrolls to the card: upright, clear of the pinned page head and tabs */
+.lp-settings .contact-card {
+  scroll-margin-top: 4px;
+}
+
+@media (orientation: portrait) {
+  .lp-settings .contact-card {
+    scroll-margin-top: 136px;
+  }
+}

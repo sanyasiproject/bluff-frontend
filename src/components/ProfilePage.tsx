@@ -22,6 +22,7 @@ import { RivalsList } from './Rivals';
 import { NameCard } from './NameCard';
 import { NotifyRow } from './NotifyRow';
 import { PasswordCard } from './PasswordCard';
+import { PasswordRequestCard } from './PasswordRequestCard';
 import { ContactCard } from './ContactCard';
 import { LangRow } from './LangRow';
 import { OpenOther } from '../handoff/OpenOther';
@@ -44,6 +45,7 @@ import { ProfileTabs, useProfileTab } from './ProfileTabs';
 import { Rolling } from './Rolling';
 import { Icon } from '../art/icons';
 import { plural } from '../lib/common';
+import { reducedMotion } from '../lib/motion';
 
 interface Props {
   auth: Auth;
@@ -72,6 +74,13 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
   const [badgesOpen, setBadgesOpen] = useState(false);
   /** Stats · Social · Looks · Settings; the last one used on this phone */
   const [tab, setTab] = useProfileTab();
+  /** the ✉️ Contact admin link was tapped: Settings opens and its card comes into view */
+  const [toContact, setToContact] = useState(false);
+  useEffect(() => {
+    if (!toContact || tab !== 'settings') return;
+    setToContact(false);
+    document.querySelector('.lp-settings .contact-card')?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [toContact, tab]);
 
   useEffect(() => {
     void auth.refresh();
@@ -160,6 +169,19 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
           <button className="link-btn" onClick={() => setGuideOpen(true)}>
             How to earn XP ›
           </button>
+          {/* on every tab: the way to the admins (they answer, so not for them) */}
+          {user.role !== 'admin' && (
+            <button
+              type="button"
+              className="link-btn contact-link"
+              onClick={() => {
+                setTab('settings');
+                setToContact(true);
+              }}
+            >
+              ✉️ Contact admin
+            </button>
+          )}
         </section>
 
         <ProfileTabs tab={tab} onPick={setTab} requests={auth.friendRequests} />
@@ -361,6 +383,7 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
             <NameCard auth={auth} />
             <PasswordCard auth={auth} />
             {/* no reset code on: ask the admins for one */}
+            <PasswordRequestCard auth={auth} />
             {/* since the Contact admin card: my own password with the current one, and one message a day to the admins */}
             <ContactCard auth={auth} />
             <NotifyRow auth={auth} />

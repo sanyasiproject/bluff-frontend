@@ -13,6 +13,8 @@ import { AdminEconomy } from './AdminEconomy';
 import { AdminCups } from './AdminCups';
 import { AdminUsage, useUsageWarnings } from '../usage/AdminUsage';
 import { AdminRooms, takeBackToRooms } from './AdminRooms';
+import { AdminQueries } from './AdminQueries';
+import { useAdminQueries } from '../lib/adminQueries';
 import { AdminUserPage } from './AdminUserPage';
 import { BackButton } from './BackButton';
 import { ConfirmBox } from './ConfirmBox';
@@ -224,9 +226,11 @@ export function AdminPanel({ auth, onBack, onWatch }: { auth: Auth; onBack: () =
   const [error, setError] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   /** Stats first; Users is the search; back from watching a room, Rooms */
-  const [tab, setTab] = useState<'stats' | 'users' | 'switches' | 'games' | 'economy' | 'rooms' | 'cups' | 'usage'>(() => (takeBackToRooms() ? 'rooms' : 'stats'));
+  const [tab, setTab] = useState<'stats' | 'users' | 'queries' | 'switches' | 'games' | 'economy' | 'rooms' | 'cups' | 'usage'>(() => (takeBackToRooms() ? 'rooms' : 'stats'));
   /** where Stats puts its Refresh button, in the header */
   const warnings = useUsageWarnings(auth.token);
+  /** what players wrote to the admins: read when the panel opens and on every change, for the Queries tab and its badge */
+  const inbox = useAdminQueries(auth.token);
   const [slot, setSlot] = useState<HTMLSpanElement | null>(null);
   useBack(onBack);
 
@@ -264,6 +268,10 @@ export function AdminPanel({ auth, onBack, onWatch }: { auth: Auth; onBack: () =
           <button role="tab" className={cx(tab === 'users' && 'on')} aria-selected={tab === 'users'} onClick={() => setTab('users')}>
             👥 Users
           </button>
+          <button role="tab" className={cx(tab === 'queries' && 'on')} aria-selected={tab === 'queries'} onClick={() => setTab('queries')}>
+            <span>📨 Queries</span>
+            {inbox.waiting > 0 && <span className="aq-badge" aria-label={`${inbox.waiting} waiting`} data-no-translate>{inbox.waiting}</span>}
+          </button>
           <button role="tab" className={cx(tab === 'switches' && 'on')} aria-selected={tab === 'switches'} onClick={() => setTab('switches')}>
             ⚙️ Switches
           </button>
@@ -298,6 +306,7 @@ export function AdminPanel({ auth, onBack, onWatch }: { auth: Auth; onBack: () =
       {tab === 'games' && <AdminGames auth={auth} />}
       {tab === 'economy' && <AdminEconomy auth={auth} onOpenUser={setOpenId} />}
       {tab === 'rooms' && <AdminRooms auth={auth} onWatch={onWatch} />}
+      {tab === 'queries' && <AdminQueries auth={auth} inbox={inbox} />}
       {tab === 'cups' && <AdminCups auth={auth} onLeave={onBack} />}
       {tab === 'usage' && <AdminUsage token={auth.token} />}
 

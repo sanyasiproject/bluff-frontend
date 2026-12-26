@@ -1,8 +1,10 @@
 // Asking the admins for a password change (logged in from Settings, logged out from Forgot password) and the support chats
 // it opens: private chats between an admin and a player who aren't friends, on the same message routes and `dm` events
 // since the one Support chat: a player writes to the admins once a day (`sendContact`) and reads the answers under the id 'support'
+// since 2026-12-26: CONTACT_PER_DAY messages a day (`contactLeftOf`), and the password request has its own card again
 import { useEffect, useState } from 'react';
 import {
+  CONTACT_PER_DAY,
   LOGIN_ALERT_TEXT,
   PASSWORD_REQUEST_EVERY_H,
   SUPPORT_ID,
@@ -10,6 +12,7 @@ import {
   type ContactResponse,
   type DirectMessage,
   type PasswordRequestResponse,
+  type PublicUser,
   type SupportChat,
   type SupportChatsResponse,
 } from '../types';
@@ -38,6 +41,20 @@ export const sendContact = (token: string | null, body: ContactBody) => api<Cont
 
 /** `passwordRequestAt` as the account will carry it, from the answer's `nextAt` */
 export const askedAtOf = (nextAt: string): string => new Date(new Date(nextAt).getTime() - PASSWORD_REQUEST_EVERY_H * 3_600_000).toISOString();
+
+/** messages to the admins left today; undefined from an older server (then the once-a-day rule stays) */
+export const contactLeftOf = (user: PublicUser | null | undefined): number | undefined =>
+  typeof user?.contactLeft === 'number' ? Math.max(0, user.contactLeft) : undefined;
+
+/** "3 of 5 messages left today" */
+export const contactLeftText = (left: number): string => `${left} of ${CONTACT_PER_DAY} messages left today`;
+
+/** my account right after a message went: the answer's `left`, or one less when the answer doesn't say */
+export function afterContact(user: PublicUser, res: Pick<ContactResponse, 'nextAt' | 'left'>): PublicUser {
+  const had = contactLeftOf(user);
+  const left = typeof res.left === 'number' ? res.left : had === undefined ? undefined : Math.max(0, had - 1);
+  return { ...user, passwordRequestAt: askedAtOf(res.nextAt), ...(left === undefined ? {} : { contactLeft: left }) };
+}
 
 /** "You can write again at 9:15 PM", or "… tomorrow at 9:15 PM" */
 export function writeAgainText(next: Date): string {

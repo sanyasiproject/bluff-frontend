@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { api, errorText } from '../lib/api';
+import { api, ApiError, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
 import { refreshUnread, useDmUnread } from '../lib/dm';
 import { refreshOnlineFriends, useOnlineFriends } from '../lib/onlineFriends';
 import { chatOn, useSettings } from '../lib/settings';
 import { socket } from '../lib/socket';
-import { isSupportId, useSupportChats } from '../lib/support';
-import { DM_MAX_LENGTH, SUPPORT_NAME, type DirectMessage, type DmClearedEvent, type DmDeletedEvent, type DmHistoryResponse, type DmReadEvent, type SupportChat } from '../types';
+import { contactLeftOf, contactLeftText, isSupportId, useSupportChats } from '../lib/support';
+import { CONTACT_LIMIT_TEXT, DM_MAX_LENGTH, SUPPORT_NAME, type DirectMessage, type DmClearedEvent, type DmDeletedEvent, type DmHistoryResponse, type DmReadEvent, type SupportChat } from '../types';
 import type { Auth } from '../useAuth';
 import { Avatar } from './Avatar';
 import { ConfirmBox } from './ConfirmBox';
@@ -65,6 +65,7 @@ export function DmPage({ auth, friend, support, onClose }: Props) {
   // a player can write back only while the chat is open; admins always can
   const closed = !!sup && sup.admin && !sup.open && !admin;
   // the one Support chat has no reply box: a player writes through Contact admin, an admin's own holds only the game's notices
+  // since 2026-12-26 a player's has the reply box again (see DmThread), while messages are left today
   const mode = isSupportId(active.id) ? (admin ? 'notices' : 'contact') : undefined;
 
   // an ended friendship takes its chat along: off the column, and closed if it's this one
@@ -125,6 +126,7 @@ export function DmPage({ auth, friend, support, onClose }: Props) {
 
 /** one thread: bubbles, live updates, load older; `closed`: a support chat the player can only read */
 /** `mode`: the one Support chat, with the Contact admin button (a player) or a quiet line (an admin) in place of the reply box */
+/** since 2026-12-26 a player's Support chat has the reply box and "N of 5 messages left today" under it; at 0 the limit line */
 function DmThread({ auth, friend, closed = false, mode }: Omit<Props, 'onClose' | 'support'> & { closed?: boolean; mode?: 'contact' | 'notices' }) {
   const me = auth.user?.id ?? '';
   const [messages, setMessages] = useState<DirectMessage[]>([]);
@@ -141,6 +143,14 @@ function DmThread({ auth, friend, closed = false, mode }: Omit<Props, 'onClose' 
   const [deleting, setDeleting] = useState<DirectMessage | null>(null);
   /** the Contact admin form is open over the Support chat */
   const [contactOpen, setContactOpen] = useState(false);
+  // since 2026-12-26 a player's Support chat has its reply box back while messages are left today (an older server keeps the button)
+  const contactLeft = mode === 'contact' ? contactLeftOf(auth.user) : undefined;
+  const reply = contactLeft !== undefined;
+  const refreshMe = auth.refresh;
+  // written from another phone today: the account read brings the count
+  useEffect(() => {
+    if (mode === 'contact') void refreshMe();
+  }, [mode, refreshMe]);
   const toggle = (id: string) => setPicked((p) => (p === id ? null : id));
   const delRef = useRef<HTMLButtonElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -256,8 +266,14 @@ function DmThread({ auth, friend, closed = false, mode }: Omit<Props, 'onClose' 
       stick.current = true;
       setMessages((prev) => merge(prev, [res.message]));
       setText('');
+      // one of the day's messages to the admins is used: shown at once, then the account read brings the server's count
+      if (reply && auth.user) {
+        auth.takeUser({ ...auth.user, contactLeft: Math.max(0, contactLeft - 1) });
+        void refreshMe();
+      }
     } catch (err) {
       setError(errorText(err));
+      if (reply && err instanceof ApiError && err.status === 429) void refreshMe();
     } finally {
       setSending(false);
     }
@@ -328,10 +344,15 @@ function DmThread({ auth, friend, closed = false, mode }: Omit<Props, 'onClose' 
         })}
         <div ref={endRef} />
       </div>
-      {mode ? (
+      {mode && !reply ? (
         <div className="dm-compose sup-compose">
           {error && <p className="form-error">{error}</p>}
           {mode === 'contact' ? <ContactBar auth={auth} onOpen={() => setContactOpen(true)} /> : <p className="muted small dm-off">Notices from the game. You can't reply here</p>}
+        </div>
+      ) : reply && contactLeft <= 0 ? (
+        <div className="dm-compose sup-compose sup-limit">
+          {error && <p className="form-error">{error}</p>}
+          <p className="muted small dm-off">{CONTACT_LIMIT_TEXT}</p>
         </div>
       ) : (
         <form
@@ -342,13 +363,13 @@ function DmThread({ auth, friend, closed = false, mode }: Omit<Props, 'onClose' 
           }}
         >
           {error && <p className="form-error">{error}</p>}
-          {dmOff && <p className="muted small dm-off">Private messages are turned off for now</p>}
+          {dmOff && !reply && <p className="muted small dm-off">Private messages are turned off for now</p>}
           {closed && <p className="muted small dm-off">This chat closed. Request again from Settings if you still need help</p>}
           <div className="dm-compose-row">
             <textarea
               className="input dm-input"
               rows={1}
-              disabled={dmOff || closed}
+              disabled={(dmOff && !reply) || closed}
               placeholder="Message"
               aria-label={`Message ${friend.displayName}`}
               maxLength={DM_MAX_LENGTH + 20}
@@ -362,11 +383,12 @@ function DmThread({ auth, friend, closed = false, mode }: Omit<Props, 'onClose' 
                 }
               }}
             />
-            <button className="btn primary" type="submit" disabled={sending || !text.trim() || left < 0 || dmOff || closed}>
+            <button className="btn primary" type="submit" disabled={sending || !text.trim() || left < 0 || (dmOff && !reply) || closed}>
               Send
             </button>
           </div>
           {left < 40 && <p className={cx('muted small dm-left', left < 0 && 'over')}>{left} left</p>}
+          {reply && <p className="muted small sup-left">{contactLeftText(contactLeft)}</p>}
         </form>
       )}
       {contactOpen && (

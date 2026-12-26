@@ -1,12 +1,14 @@
 // Dev only (?supportPreview=settings|asked|forgot|player|admin): the password request card, Forgot password's ask, and the support
 // chat list as a player and as an admin, on fake data (sending needs a server; without one the error line shows)
 // since the one Support chat: settings|asked show Change password and Contact admin, player the single 🛟 Support chat
+// since 2026-12-26: settings shows the request card and Contact admin with 3 of 5 left, asked the same on an older server (no count)
 import { useMemo, useState } from 'react';
 import { LOGIN_ALERT_TEXT, SUPPORT_ID, SUPPORT_NAME, type PublicUser, type SupportChat } from '../types';
 import type { Auth } from '../useAuth';
 import { DmPage } from './DmPage';
 import { ForgotPassword } from './ForgotPassword';
 import { ContactCard } from './ContactCard';
+import { PasswordRequestCard } from './PasswordRequestCard';
 import { SupportList } from './SupportChats';
 
 const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
@@ -16,7 +18,7 @@ const chat = (over: Partial<SupportChat> & Pick<SupportChat, 'id' | 'displayName
 export function SupportPreview() {
   const what = new URLSearchParams(location.search).get('supportPreview') || 'settings';
   const admin = what === 'admin';
-  const [user, setUser] = useState(() => ({ id: 'me', username: 'meera', displayName: 'Meera', role: admin ? 'admin' : 'user', resetCodeOn: false, passwordRequestAt: what === 'asked' ? ago(60) : null }) as unknown as PublicUser);
+  const [user, setUser] = useState(() => ({ id: 'me', username: 'meera', displayName: 'Meera', role: admin ? 'admin' : 'user', resetCodeOn: false, passwordRequestAt: what === 'asked' ? ago(60) : null, ...(what === 'asked' ? {} : { contactLeft: 3 }) }) as unknown as PublicUser);
   const auth = useMemo(
     () => new Proxy({ user, token: null, checking: false, takeUser: setUser } as Record<string, unknown>, { get: (t, k: string) => (k in t ? t[k] : async () => null) }) as unknown as Auth,
     [user],
@@ -32,6 +34,7 @@ export function SupportPreview() {
   return (
     <main className="screen" style={{ padding: 16, overflowY: 'auto', height: '100dvh' }}>
       <div style={{ maxWidth: 560, margin: '0 auto' }}>
+        {(what === 'settings' || what === 'asked') && <PasswordRequestCard auth={auth} />}
         {(what === 'settings' || what === 'asked') && <ContactCard auth={auth} />}
         {what === 'forgot' && <ForgotPassword auth={auth} initialUser="meera" onBack={() => undefined} onDone={() => undefined} />}
         {(what === 'player' || admin) && <SupportList auth={auth} onOpen={setOpen} fake={chats} />}
