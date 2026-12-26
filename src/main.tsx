@@ -1,6 +1,7 @@
 import { markFxLite } from './lib/fxLite';
 import { showDiag } from './lib/diag';
 import { insideShell, startShell, wantsShell } from './lib/landscapeShell';
+import { watchBuild } from './lib/freshBuild';
 // styles load with the page so the intro screen is styled from the first paint
 import './styles.css';
 // night lobby design system: tokens and shared pieces (both apps)
@@ -52,6 +53,8 @@ import './styles/voice-pick.css';
 import './styles/nudge.css';
 // what games and messages cost, on the lobby, the trays and Home (after coin-prices.css's own look)
 import './styles/land-prices.css';
+// Royal card club: Cinzel on titles, buttons and win lines
+import './styles/royal-type.css';
 // tablets drop backdrop blur (must stay after every other style)
 import './styles/fx-lite.css';
 
@@ -64,18 +67,8 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 
 // a page left open across a deploy asks for chunks that are gone: reload to get the new build,
 // at most once a minute so a chunk that is really missing shows the error screen instead of a reload loop
-const CHUNK_RELOAD_GAP_MS = 60_000;
-window.addEventListener('vite:preloadError', (e) => {
-  try {
-    const last = Number(sessionStorage.getItem('bluff.chunkReload') ?? 0);
-    if (Date.now() - last < CHUNK_RELOAD_GAP_MS) return;
-    sessionStorage.setItem('bluff.chunkReload', String(Date.now()));
-  } catch {
-    return;
-  }
-  e.preventDefault();
-  location.reload();
-});
+// (lib/freshBuild.ts since 2026-12-26: "Getting the new version…" in place of the error screen, and a new build is picked up by itself)
+watchBuild();
 
 // touch phones and tablets: the app runs inside a frame that turns sideways when the phone is upright,
 // so the game opens in landscape even with the rotation lock on (lib/landscapeShell.ts)
