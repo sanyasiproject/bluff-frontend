@@ -28,7 +28,8 @@ export function ContactCard({ auth, onSent }: { auth: Auth; onSent?: (message: D
   const [error, setError] = useState('');
   const next = useNextContact(user?.passwordRequestAt);
   // admins are the ones who answer
-  if (!user || user.role === 'admin') return null;
+  // since 2026-12-26 admins get this too: their message goes to the other admins and shows in Queries
+  if (!user) return null;
   // messages left today; an older server doesn't say, so its once-a-day wait stays
   const left = contactLeftOf(user);
   const locked = left === undefined ? !!next : left <= 0;

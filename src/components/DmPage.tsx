@@ -66,7 +66,8 @@ export function DmPage({ auth, friend, support, onClose }: Props) {
   const closed = !!sup && sup.admin && !sup.open && !admin;
   // the one Support chat has no reply box: a player writes through Contact admin, an admin's own holds only the game's notices
   // since 2026-12-26 a player's has the reply box again (see DmThread), while messages are left today
-  const mode = isSupportId(active.id) ? (admin ? 'notices' : 'contact') : undefined;
+  // (an admin's own Support chat works like a player's now)
+  const mode = isSupportId(active.id) ? 'contact' : undefined;
 
   // an ended friendship takes its chat along: off the column, and closed if it's this one
   useEffect(() => {

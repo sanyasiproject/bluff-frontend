@@ -22,7 +22,8 @@ export function PasswordRequestCard({ auth }: { auth: Auth }) {
   const [error, setError] = useState('');
   const user = auth.user;
   // admins make the codes themselves
-  if (!user || user.resetCodeOn || user.role === 'admin') return null;
+  // since 2026-12-26 admins get this too: their message goes to the other admins and shows in Queries
+  if (!user || user.resetCodeOn) return null;
   const at = user.passwordRequestAt ? new Date(user.passwordRequestAt) : null;
   // messages left today; an older server doesn't say, so its wait between asks stays
   const left = contactLeftOf(user);

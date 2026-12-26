@@ -170,7 +170,8 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
             How to earn XP ›
           </button>
           {/* on every tab: the way to the admins (they answer, so not for them) */}
-          {user.role !== 'admin' && (
+          {/* admins too, since 2026-12-26 */}
+          {(
             <button
               type="button"
               className="link-btn contact-link"

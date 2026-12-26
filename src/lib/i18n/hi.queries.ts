@@ -3,6 +3,7 @@ import type { Dict, Pattern } from './types';
 // since 2026-12-26: five messages a day to the admins, the password request card (Profile → Settings), the Support chat's
 // reply box, and Admin → 📨 Queries (the one inbox every admin shares)
 export const D: Dict = {
+  'This is your own message. Another admin can answer it': 'यह आपका अपना मैसेज है। कोई दूसरा एडमिन इसका जवाब दे सकता है',
   // Profile → Settings: the password request card
   '🔑 Request password change': '🔑 पासवर्ड बदलने की रिक्वेस्ट',
   'Forgot it or want a new one? Ask the admins. They send you a reset code.': 'पासवर्ड भूल गए या नया चाहिए? एडमिन से कहो। वे आपको रीसेट कोड भेजेंगे।',
